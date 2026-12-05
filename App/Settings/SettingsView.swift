@@ -9,10 +9,8 @@ struct SettingsView: View {
     let store: TimeStore
     /// Last export failure; cleared by the next export attempt.
     @State private var exportProblem: String?
-    @State private var hotkeys = HotkeySettingsViewModel(
-        palette: KeyboardShortcuts.getShortcut(for: .togglePalette)?.keyCombo,
-        journal: KeyboardShortcuts.getShortcut(for: .openJournal)?.keyCombo
-    )
+    /// Recorder glue: Core's duplicate rule plus rollback, kept out of the view (`HotkeyAssignment`).
+    @State private var hotkeys = HotkeyAssignment()
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
@@ -65,26 +63,15 @@ struct SettingsView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: Space.x2) {
             LabeledContent {
-                KeyboardShortcuts.Recorder(for: name) { apply($0, to: action, name: name) }
+                KeyboardShortcuts.Recorder(for: name) { hotkeys.didRecord($0, for: action) }
             } label: {
                 Text(title).typeRole(.body).foregroundStyle(Color.textPrimary)
             }
-            if let error = hotkeys.error(for: action) {
+            if let error = hotkeys.viewModel.error(for: action) {
                 ErrorStrip(error)
             }
-            Button(resetTitle) {
-                KeyboardShortcuts.reset(name)
-                apply(KeyboardShortcuts.getShortcut(for: name), to: action, name: name)
-            }
-            .buttonStyle(.ghost)
-        }
-    }
-
-    /// The library saves the shortcut before calling us, so on rejection we put the old one back.
-    private func apply(_ shortcut: KeyboardShortcuts.Shortcut?, to action: HotkeyAction, name: KeyboardShortcuts.Name) {
-        let previous = hotkeys.shortcut(for: action)
-        if !hotkeys.assign(shortcut?.keyCombo, to: action) {
-            KeyboardShortcuts.setShortcut(previous.map(KeyboardShortcuts.Shortcut.init), for: name)
+            Button(resetTitle) { hotkeys.reset(action) }
+                .buttonStyle(.ghost)
         }
     }
 }
