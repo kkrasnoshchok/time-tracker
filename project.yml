@@ -30,6 +30,43 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
+  # The same app under its own bundle id, for the UI tests only: its UserDefaults (hotkeys) and the
+  # running real app stay untouched. See App/Support/UITestMode.swift.
+  TimeTrackerUITestHost:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: TimeTrackerCore
+      - package: KeyboardShortcuts
+    settings:
+      base:
+        PRODUCT_NAME: TimeTrackerUITestHost
+        PRODUCT_MODULE_NAME: TimeTracker
+        PRODUCT_BUNDLE_IDENTIFIER: dev.hesoyam.TimeTracker.uitest
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1.1"
+        CURRENT_PROJECT_VERSION: "2"
+        INFOPLIST_KEY_CFBundleDisplayName: Time Tracker UI Test
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Automatic
+  TimeTrackerUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UITests]
+    dependencies:
+      - target: TimeTrackerUITestHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.hesoyam.TimeTrackerUITests
+        TEST_TARGET_NAME: TimeTrackerUITestHost
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Automatic
   TimeTrackerTests:
     type: bundle.unit-test
     platform: macOS
@@ -52,3 +89,11 @@ schemes:
     test:
       targets:
         - TimeTrackerTests
+  # Separate scheme: UI tests move the real mouse, so the everyday `-scheme TimeTracker` run skips them.
+  TimeTrackerUITests:
+    build:
+      targets:
+        TimeTrackerUITestHost: all
+    test:
+      targets:
+        - TimeTrackerUITests
