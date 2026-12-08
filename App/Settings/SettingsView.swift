@@ -63,7 +63,11 @@ struct SettingsView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: Space.x2) {
             LabeledContent {
-                KeyboardShortcuts.Recorder(for: name) { hotkeys.didRecord($0, for: action) }
+                HotkeyRecorderField(
+                    name: name,
+                    onChange: { hotkeys.didRecord($0, for: action) },
+                    onClear: { hotkeys.clear(action) }
+                )
             } label: {
                 Text(title).typeRole(.body).foregroundStyle(Color.textPrimary)
             }

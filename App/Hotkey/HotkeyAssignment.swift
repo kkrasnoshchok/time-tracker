@@ -64,6 +64,13 @@ final class HotkeyAssignment {
         didRecord(storage.shortcut(for: name), for: action)
     }
 
+    /// The ⊗ button of the recorder: remove the shortcut and run it through the same rule as a recorded one.
+    func clear(_ action: HotkeyAction) {
+        guard let name = names[action] else { return }
+        storage.setShortcut(nil, for: name)
+        didRecord(nil, for: action)
+    }
+
     func reset(_ action: HotkeyAction) {
         reset(action, to: names[action]?.defaultShortcut)
     }

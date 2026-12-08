@@ -227,3 +227,84 @@ enum CarbonProbe {
         return true
     }
 }
+
+// MARK: - Clear button
+
+struct HotkeyRecorderLayoutTests {
+    @Test func clearZoneIsTheTrailingStripOfTheRecorder() {
+        let zone = HotkeyRecorderLayout.clearZone(in: CGRect(x: 0, y: 0, width: 130, height: 24))
+        #expect(zone == CGRect(x: 102, y: 0, width: 28, height: 24))
+    }
+
+    @Test func clearZoneKeepsTheRecordersOrigin() {
+        let zone = HotkeyRecorderLayout.clearZone(in: CGRect(x: 10, y: 4, width: 200, height: 30))
+        #expect(zone == CGRect(x: 182, y: 4, width: 28, height: 30))
+    }
+
+    @Test func clearZoneNeverExceedsANarrowRecorder() {
+        let zone = HotkeyRecorderLayout.clearZone(in: CGRect(x: 0, y: 0, width: 20, height: 24))
+        #expect(zone == CGRect(x: 0, y: 0, width: 20, height: 24))
+    }
+
+    private let bounds = CGRect(x: 0, y: 0, width: 130, height: 24)
+    private let middle = CGPoint(x: 60, y: 12)
+    private let overCross = CGPoint(x: 120, y: 12)
+
+    @Test func clickOnTheCrossClearsASetShortcut() {
+        #expect(HotkeyRecorderLayout.click(at: overCross, in: bounds, hasShortcut: true, isRecording: false) == .clear)
+        #expect(HotkeyRecorderLayout.click(at: overCross, in: bounds, hasShortcut: true, isRecording: true) == .clear)
+    }
+
+    @Test func clickOnTheCrossZoneWithoutAShortcutStartsRecording() {
+        #expect(HotkeyRecorderLayout.click(at: overCross, in: bounds, hasShortcut: false, isRecording: false) == .focus)
+    }
+
+    @Test func clickOnTheFieldStartsRecordingWithOrWithoutAShortcut() {
+        #expect(HotkeyRecorderLayout.click(at: middle, in: bounds, hasShortcut: true, isRecording: false) == .focus)
+        #expect(HotkeyRecorderLayout.click(at: middle, in: bounds, hasShortcut: false, isRecording: false) == .focus)
+    }
+
+    @Test func clickOnTheFieldWhileRecordingKeepsRecording() {
+        #expect(HotkeyRecorderLayout.click(at: middle, in: bounds, hasShortcut: true, isRecording: true) == .ignore)
+    }
+
+    @Test func clickOutsideTheFieldIsIgnored() {
+        let outside = CGPoint(x: 200, y: 12)
+        #expect(HotkeyRecorderLayout.click(at: outside, in: bounds, hasShortcut: true, isRecording: false) == .ignore)
+    }
+}
+
+@MainActor
+struct HotkeyClearTests {
+    private let palette = KeyboardShortcuts.Name("fakePaletteClear")
+    private let journal = KeyboardShortcuts.Name("fakeJournalClear")
+    private let ctrlOptT = KeyboardShortcuts.Shortcut(.t, modifiers: [.control, .option])
+    private let ctrlOptJ = KeyboardShortcuts.Shortcut(.j, modifiers: [.control, .option])
+
+    @Test func clearRemovesTheShortcutAndLeavesTheOtherActionAlone() {
+        let storage = FakeShortcutStorage()
+        storage.values = [palette.rawValue: ctrlOptT, journal.rawValue: ctrlOptJ]
+        let assignment = HotkeyAssignment(names: [.palette: palette, .journal: journal], storage: storage)
+
+        assignment.clear(.palette)
+
+        #expect(storage.values[palette.rawValue] == nil)
+        #expect(storage.values[journal.rawValue] == ctrlOptJ)
+        #expect(assignment.viewModel.shortcut(for: .palette) == nil)
+        #expect(assignment.viewModel.shortcut(for: .journal) == ctrlOptJ.keyCombo)
+        #expect(assignment.viewModel.error(for: .palette) == nil)
+    }
+
+    @Test func clearedComboCanGoToTheOtherActionAfterwards() {
+        let storage = FakeShortcutStorage()
+        storage.values = [palette.rawValue: ctrlOptT, journal.rawValue: ctrlOptJ]
+        let assignment = HotkeyAssignment(names: [.palette: palette, .journal: journal], storage: storage)
+
+        assignment.clear(.palette)
+        storage.values[journal.rawValue] = ctrlOptT  // the recorder saves T for the journal
+        assignment.didRecord(ctrlOptT, for: .journal)
+
+        #expect(storage.values[journal.rawValue] == ctrlOptT)
+        #expect(assignment.viewModel.error(for: .journal) == nil)
+    }
+}
