@@ -17,11 +17,11 @@
 - Автор учит Swift (опыт JS/TS/React Native): после каждой задачи кратко объяснять новые концепции через аналогии с TypeScript/React.
 
 ## Процесс (spec-driven, BMAD)
-- BMAD 6.12.4 (модули `core` и `bmm`, версия закреплена) ведёт идею → spec → задачи → реализацию. Навыки лежат в `.claude/skills/bmad-*`, конфиг в `_bmad/`, артефакты в `_bmad-output/`.
-- Не знаешь, с чего начать: `bmad-help`. Фича: `bmad-prd` → `bmad-ux` / `bmad-architecture` → `bmad-create-epics-and-stories` → `bmad-sprint-planning` → `bmad-build` → `bmad-code-review`. Мелочи: `bmad-spec` + `bmad-build`.
+- BMAD runtime: 7.2.1 (`core-tools` и `method`); актуальные навыки и порядок работы определяет установленный `bmad`. Конфигурация в `_bmad/`, перенесённые артефакты — в `_bmad-output/initiative-time-tracker/`. Навыки v6 в `.claude/skills/bmad-*` сохранены исторически; их полная совместимость с v7 не проверена.
+- Для выбора актуального workflow используй установленный `bmad`; прежняя цепочка v6 сохранена в архиве и не является инструкцией для новых задач.
 - Superpowers остаётся набором отдельных навыков (TDD, отладка, ревью), но spec и планы пишем через BMAD. Старые спеки лежат в `docs/superpowers/`.
 - Обновление BMAD: только осознанно, с пересмотром архива по правилу про сторонний код; внешние модули не ставим.
-- Статус эпика (`epic-N` в `sprint-status.yaml`) переключаем в `done` вручную, одной строкой, когда закрыта последняя история или в конце ретро. `sprint_status.py update` ставит только `epic-N-retrospective`, поэтому без этого шага ключ эпика зависает в `in-progress`.
+- Исторический `sprint-status.yaml` находится в архиве v6. Актуальный статус перенесённых задач проверяй инструментами установленного BMAD 7; открытые действия ретроспектив отдельно сохраняют свои статусы.
 - Личные настройки BMAD (имя, язык) в `_bmad/custom/config.user.toml`, он в `.gitignore`.
 - Дорожная карта: `docs/superpowers/specs/2026-11-01-bmad-and-ui-roadmap-design.md`.
 

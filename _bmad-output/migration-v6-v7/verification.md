@@ -9,3 +9,9 @@
 - Legacy BMM config paths remain installer-managed historical configuration; the v7 initiative and backlog are the active migrated locations. Historical paths in archived material remain historical.
 - 14 open/in-progress retrospective actions are carried forward; all 35 original actions and the original statuses remain in the archived sprint file. Retrospectives and standalone specs are retained.
 - No application code or user application data was changed; no push was performed. Verification is structural and does not assert that historical application behavior was retested.
+
+## Cross-provider review and follow-up (2026-12-10)
+
+- Claude identified legacy skills referring to the removed v6 runtime path. Those references now point to the preserved archived `memlog.py`; legacy skills as a whole have not been verified against v7.
+- `CLAUDE.md` now identifies the installed runtime and archived v6 status; `explain-change` points to the migrated initiative.
+- `tickets.py status` also reports unadopted historical runs, and the initiative is marked historically done while 14 retrospective actions remain open/in progress. These statuses do not imply fresh application verification. Archived references and installer-managed BMM paths remain historical.

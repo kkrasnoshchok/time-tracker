@@ -18,7 +18,7 @@ One workflow step per session keeps context clean. Do the lesson, then stop. Do 
 Pick the first that applies:
 
 1. The user named a spec folder, a branch, or a commit range: use it.
-2. No argument and `_bmad-output/specs/` has spec folders: take the most recently modified one that has a `SPEC.md`, and say which one you picked.
+2. No argument: inspect `_bmad-output/initiative-time-tracker/` for the relevant story or specification; select the most recently modified suitable change and state which one you picked. Historical v6 material is under `archive-v6/`.
 3. Otherwise: the diff of the current branch against `main` (`git diff main...HEAD`, `git log main..HEAD`).
 
 For a spec, read `SPEC.md` (why, capabilities `CAP-N`, constraints, non-goals) and `.memlog.md` (decisions and their reasons). Find its commits from the memlog or `git log` on the touched paths. If the range is genuinely ambiguous, ask once, in one line, before reading further. Read the actual diff and the final state of the touched files; do not explain code you have not read.
