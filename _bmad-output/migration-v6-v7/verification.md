@@ -15,3 +15,4 @@
 - Claude identified legacy skills referring to the removed v6 runtime path. Those references now point to the preserved archived `memlog.py`; legacy skills as a whole have not been verified against v7.
 - `CLAUDE.md` now identifies the installed runtime and archived v6 status; `explain-change` points to the migrated initiative.
 - `tickets.py status` also reports unadopted historical runs, and the initiative is marked historically done while 14 retrospective actions remain open/in progress. These statuses do not imply fresh application verification. Archived references and installer-managed BMM paths remain historical.
+- Review confirmed the legacy memlog path works, but did not test complete v6 skill compatibility. Claude Code skill precedence for colliding local v6 and global v7 names is unverified. Legacy installer manifests still describe v6 and may not reflect the installed runtime; avoid treating them as v7 evidence.

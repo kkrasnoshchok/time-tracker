@@ -17,7 +17,7 @@ Lead by questioning, not lecturing. Ask one question at a time, press on weak po
 
 ## Conventions
 
-- Scripts live in two places — run each from the exact path written, never assume co-location: the shared core scripts (`memlog.py`, `resolve_customization.py`, `resolve_config.py`) are installed by BMad core at `{project-root}/_bmad/scripts/` and are never bundled here; this skill's own `resolve_personas.py` is at `{skill-root}/scripts/`.
+- Scripts live in separate places — run each from its exact path: the preserved v6 `memlog.py` is at `{project-root}/_bmad-output/initiative-time-tracker/archive-v6/memlog.py`; `resolve_customization.py` and `resolve_config.py` are under `{project-root}/_bmad/scripts/`; this skill's own `resolve_personas.py` is at `{skill-root}/scripts/`. Compatibility of this legacy skill with BMAD 7 has not been verified.
 - `{workflow.<name>}` resolves to fields in the merged `customize.toml` `[workflow]` table.
 
 ## On Activation
