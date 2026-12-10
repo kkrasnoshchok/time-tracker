@@ -1,4 +1,5 @@
 ---
+ticket: 2
 title: 'Entry detail and add-entry sheet'
 type: 'feature'
 created: '2026-11-07'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-5-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-5-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 5.2 of `_bmad-output/planning-artifacts/epics.md`: `EntryDetailView`, `AddEntrySheet` and `EntryFormFields` use a system grouped `Form`, system fonts, `.red` and default-accent buttons, so fixing a forgotten timer does not look like the rest of the app.
+**Problem:** Story 5.2 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: `EntryDetailView`, `AddEntrySheet` and `EntryFormFields` use a system grouped `Form`, system fonts, `.red` and default-accent buttons, so fixing a forgotten timer does not look like the rest of the app.
 
 **Approach:** Rebuild the three views on tokens and base components: field groups are `card()`s over `surface-canvas`, text inputs are `InputField`/`InputFieldShell`, text uses `typeRole`, the problem line is `ErrorStrip` (Core message, «Всё равно» ghost action for overlap only), the sheet has one primary button («Добавить»), everything else is ghost. Native `Picker` and `DatePicker` stay (the platform cannot restyle them). The ProblemBanner decision (message + optional action) becomes a pure tested helper. Behavior (autosave in detail, overlap rules, draft binding) does not change. The three files join the guard list.
 
@@ -61,3 +62,38 @@ Code review 2026-11-08, diff `06c2f68..e4fc517`, four layers (Blind Hunter, Edge
 - «Guard list says three files, diff adds four», «red-first claim unprovable» — fixing means editing the spec/frozen text; not a code defect.
 - «ScrollView padding/background placement», «no dark mode / Dynamic Type check», «`labelsHidden()` loses VoiceOver label» — low/cosmetic (the `DatePicker`/`Picker` titles are kept), design session territory.
 - «`messageIsTheCoreMessage` is tautological» — low; the helper is a pass-through by design.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the edit form and the add sheet in the design language,
+So that fixing a forgotten timer feels like the rest of the app.
+
+*Covers: FR7, UX-DR24, UX-DR22, UX-DR5, UX-DR6, UX-DR8.*
+
+**Acceptance Criteria:**
+
+**Given** Entry detail and the add-entry sheet
+**When** they are rendered
+**Then** fields use the input-field style, groups sit on cards over `surface-canvas`, and text uses only token type roles
+**And** each has at most one primary button (the sheet's confirm); the others are ghost
+**And** Tab order follows reading order and every control is keyboard reachable
+
+**Given** a save or overlap problem
+**When** it occurs in `EntryFormFields` / `ProblemBanner`
+**Then** the error strip shows the Core message, with «Всё равно» as a ghost action for overlap, and no `.red`
+
+**Given** the end time of a long entry is edited and saved
+**When** the Journal is shown
+**Then** the row and the day total update (flow 3 of `EXPERIENCE.md`)
+**And** `App/Journal/EntryDetailView.swift`, `AddEntrySheet.swift`, `EntryFormFields.swift` are added to the guard list and pass
+**And** the Swift concepts (`Form`/`formStyle`, sheets, `Binding` of a draft struct) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R7 (FR7)

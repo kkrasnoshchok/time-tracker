@@ -1,4 +1,5 @@
 ---
+ticket: 3
 title: '«долго» rule and note'
 type: 'feature'
 created: '2026-11-05'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-3-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 3.3 of `_bmad-output/planning-artifacts/epics.md`: a forgotten timer or an entry of 8 hours or more is not marked in the Journal, so it goes unnoticed. The Journal row also has no VoiceOver cue (the running state lost its «идёт» text in 3.1; deferred to this story).
+**Problem:** Story 3.3 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: a forgotten timer or an entry of 8 hours or more is not marked in the Journal, so it goes unnoticed. The Journal row also has no VoiceOver cue (the running state lost its «идёт» text in 3.1; deferred to this story).
 
 **Approach:** Add a pure, public, UI-free rule in `TimeTrackerCore` (`start`, `end`, injected `now`): long when the full duration is 8 h or more. `EntryRow` shows a gray `caption` «долго» beside the duration when the rule holds, and gets one combined accessibility label that reads title, category, duration, «долго» and the running state together. Story 4.3 reuses the rule.
 
@@ -65,3 +66,38 @@ Code review of commits a611e59..fc03c5f (2026-11-05); layers: Blind Hunter, Edge
 - `JournalEntriesView.swift` is outside the token guard, so the run proves nothing for it (blind-hunter) — false as a defect: the spec says explicitly the file joins the guard in Story 3.4.
 - No previews or snapshots for the long and running variants (blind-hunter) — low: there is no preview or snapshot harness in the project.
 - `EntryRowText` tests do not cover `nil` title together with a category (edge-case-hunter) — low: the branches are independent and each is covered.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want an entry of 8 hours or more marked «долго»,
+So that a forgotten timer is noticed and fixed.
+
+*Covers: FR8, UX-DR25, NFR2, NFR3. The pure rule is created here and reused by Story 4.3.*
+
+**Acceptance Criteria:**
+
+**Given** the rule as a pure function of `start`, `end` and an injected `now` from `TimeProvider`
+**When** unit tests run (seen failing first)
+**Then** 7h59m gives no note and 8h00m gives «долго», for finished entries (`end − start`) and running ones (`now − start`)
+**And** an entry spanning midnight uses its full duration
+**And** no `Date()` and no `sleep` appear in the code or tests
+
+**Given** a Journal row whose entry is 8 hours or more
+**When** it is rendered
+**Then** a gray `caption` «долго» sits beside the duration, with no color, icon, alarm or notification
+
+**Given** the author edits the end time so the duration is under 8 hours
+**When** the change is saved
+**Then** the row's duration and the day total update and «долго» disappears
+**And** VoiceOver reads the note together with the duration
+**And** the Swift concepts (pure functions, protocol-injected clock, Swift Testing `#expect`) are explained via TypeScript/React analogies (dependency injection, fake timers)
+
+
+
+## Migrated requirement trace
+
+- R8 (FR8)

@@ -1,4 +1,6 @@
 ---
+baseline_revision: c99a87f8b4635967b555a5c2555db98a62022fa4
+ticket: 3
 title: 'Primary button, ghost button and card'
 type: 'feature'
 created: '2026-11-02'
@@ -7,8 +9,8 @@ baseline_commit: 'c99a87f8b4635967b555a5c2555db98a62022fa4'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/DESIGN.md'
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/ux-time-tracker-2026-11-01/DESIGN.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -17,7 +19,7 @@ context:
 
 **Problem:** `App/` has tokens (Story 1.2) but no shared button or card, so each screen would hand-build actions and groups and drift apart.
 
-**Approach:** Add `PrimaryButtonStyle`, `GhostButtonStyle` and a `card()` container in `App/Design/`, built only from tokens. Put the state rules (normal, pressed, disabled, focused) in a pure, tested function. Add a `#Preview` component gallery showing every state. Story 1.3 of `_bmad-output/planning-artifacts/epics.md`.
+**Approach:** Add `PrimaryButtonStyle`, `GhostButtonStyle` and a `card()` container in `App/Design/`, built only from tokens. Put the state rules (normal, pressed, disabled, focused) in a pure, tested function. Add a `#Preview` component gallery showing every state. Story 1.3 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 ## Boundaries & Constraints
 
@@ -104,3 +106,37 @@ let a = ButtonAppearance.resolve(isEnabled: true, isPressed: true, isFocused: tr
 
 **Manual checks:**
 - Open `ComponentGallery.swift` canvas: eight button states and the card match the Always rules; Tab (Full Keyboard Access) shows the focus ring.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want pill buttons and a hairline card,
+So that actions and groups look the same on every screen.
+
+*Covers: FR1, UX-DR5, UX-DR6, UX-DR7, UX-DR27.*
+
+**Acceptance Criteria:**
+
+**Given** the primary button style
+**When** rendered in a preview
+**Then** it has Espresso fill, white `caption` text, pill shape, padding 8×16
+**And** it shows normal, pressed, disabled and keyboard-focus states with no glow
+
+**Given** the ghost button style
+**When** rendered
+**Then** it is transparent with a 1px `border-ghost` outline, `text-primary` `caption` text, pill, padding 8×16, with the same four states
+
+**Given** the card container
+**When** rendered over `surface-canvas`
+**Then** it is white, radius 16, hairline ring, padding 16, with no shadow
+**And** a component gallery preview (SwiftUI `#Preview`) shows all three components in their states
+**And** the Swift concepts (`ButtonStyle`, `#Preview`) are explained via TypeScript/React analogies (styled component, Storybook)
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)

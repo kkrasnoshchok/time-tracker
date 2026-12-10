@@ -1,13 +1,15 @@
 ---
+ticket: story-window-fixes-and-journal-hotkey
 title: 'Window fixes and Journal hotkey'
 type: 'feature'
 created: '2026-11-01'
 status: 'done'
 baseline_commit: '638d29a9377bd99732980e23dcca4fc842bc0f81'
+baseline_revision: '638d29a9377bd99732980e23dcca4fc842bc0f81'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/specs/spec-window-fixes-and-journal-hotkey/SPEC.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/spec-window-fixes-and-journal-hotkey/spec-window-fixes-and-journal-hotkey.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

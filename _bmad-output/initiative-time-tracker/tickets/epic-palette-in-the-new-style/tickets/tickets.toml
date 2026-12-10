@@ -1,0 +1,43 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Opaque paper panel and 60px field"
+description = "Historical story: Opaque paper panel and 60px field; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R4"]
+v6_key = "2-1-opaque-paper-panel-and-60px-field"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Category token in the typed line"
+description = "Historical story: Category token in the typed line; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R4"]
+v6_key = "2-2-category-token-in-the-typed-line"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Running row, suggestion rows and prompts"
+description = "Historical story: Running row, suggestion rows and prompts; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R4"]
+v6_key = "2-3-running-row-suggestion-rows-and-prompts"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Palette verification and guard"
+description = "Historical story: Palette verification and guard; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R4"]
+v6_key = "2-4-palette-verification-and-guard"
+hitl = false
+risk = "low"

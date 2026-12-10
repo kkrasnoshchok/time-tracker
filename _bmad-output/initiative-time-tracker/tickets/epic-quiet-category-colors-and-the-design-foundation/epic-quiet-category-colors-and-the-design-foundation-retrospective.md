@@ -16,7 +16,7 @@ Verdict note: the recorded verdict is **accepted-with-open-items** (human overri
 - **Diff range:** `43697ff^..8067e1f` (8 commits, no merges). Inferred from the first story commit `43697ff` and the last `8067e1f`. Uncommitted working-tree changes at retro time (1-6 review patches: `scripts/test-check-tokens.sh`, fixture `token-layer-mixed/`, and edits to `spec-1-6`, `deferred-work.md`, `sprint-status.yaml`) are outside the range; I read them separately.
 - **Unfinished stories per `detect-epic --epic 1`:** `1-2-semantic-design-tokens`, `1-3-primary-button-ghost-button-and-card`, `1-4-input-field-badge-and-error-strip`, `1-5-category-dot-and-token-tones-on-existing-dots` (all `review` in `sprint-status.yaml:34-37`; all `status: 'done'` in their spec files). The user chose to retro the epic as is (interactive confirmation, 2026-11-02).
 - **Evidence inventory:**
-  - Available: epic spec with story ACs (`_bmad-output/planning-artifacts/epics.md`, Epic 1 section), epic context, six story specs with Review Findings, `deferred-work.md`, sprint status, full git range.
+  - Available: epic spec with story ACs (`_bmad-output/initiative-time-tracker/archive-v6/epics.md`, Epic 1 section), epic context, six story specs with Review Findings, `deferred-work.md`, sprint status, full git range.
   - Missing: session logs (not supplied, so process analysis rests on commits and spec Review Findings only). No previous retrospective and no `action_items` key in `sprint-status.yaml`. `git_evidence.py` reported `stories: []` for every commit because no commit subject names a story id, so per-story attribution comes from commit subjects and spec files instead.
   - Not run: `bmad-review` (the six stories each had their own multi-lens code review recorded in their specs). The diff-scope lenses were run inline, narrowed to story boundaries and the deferred items.
 
@@ -88,7 +88,7 @@ All items are proposed for the author to apply; none was applied by this retro.
 
 ## Acceptance verdict
 
-- **Criteria:** declared (story ACs and epic goal in `_bmad-output/planning-artifacts/epics.md`, Epic 1 section; constraints in `epic-1-context.md`).
+- **Criteria:** declared (story ACs and epic goal in `_bmad-output/initiative-time-tracker/archive-v6/epics.md`, Epic 1 section; constraints in `epic-1-context.md`).
 - **Human override (2026-11-02): accepted-with-open-items.** Vadym overrode the machine verdict after seeing the pending-stories list; the sprint-status drift is tracked as A1 and the other open items as A2 to A6.
 - **Machine verdict: rejected.** Evidence: `pending_stories` is non-empty (`1-2-semantic-design-tokens`, `1-3-primary-button-ghost-button-and-card`, `1-4-input-field-badge-and-error-strip`, `1-5-category-dot-and-token-tones-on-existing-dots`), so the rubric forces rejected.
 - **What the evidence shows otherwise:** every story spec is `done` and reviewed, tests, guard and lint are green (F2), and the open items are deferred and tracked (F3 to F7, F11). On that evidence the epic reads as **accepted-with-open-items** once A1 is applied. The human override above is the recorded verdict.

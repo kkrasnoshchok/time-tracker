@@ -1,0 +1,65 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Category tone mapping with an App test target"
+description = "Historical story: Category tone mapping with an App test target; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R2"]
+v6_key = "1-1-category-tone-mapping-with-an-app-test-target"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Semantic design tokens"
+description = "Historical story: Semantic design tokens; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1"]
+v6_key = "1-2-semantic-design-tokens"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Primary button, ghost button and card"
+description = "Historical story: Primary button, ghost button and card; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1"]
+v6_key = "1-3-primary-button-ghost-button-and-card"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Input field, badge and error strip"
+description = "Historical story: Input field, badge and error strip; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R7"]
+v6_key = "1-4-input-field-badge-and-error-strip"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Category dot and token; tones on existing dots"
+description = "Historical story: Category dot and token; tones on existing dots; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R2"]
+v6_key = "1-5-category-dot-and-token-tones-on-existing-dots"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Token guard script"
+description = "Historical story: Token guard script; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1"]
+v6_key = "1-6-token-guard-script"
+hitl = false
+risk = "low"

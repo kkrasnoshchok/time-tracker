@@ -1,4 +1,6 @@
 ---
+baseline_revision: cff0d1fd186a81733667fbe365264a22177c2e46
+ticket: 2
 title: 'Semantic design tokens'
 type: 'feature'
 created: '2026-11-02'
@@ -7,8 +9,8 @@ baseline_commit: 'cff0d1fd186a81733667fbe365264a22177c2e46'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/DESIGN.md'
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/ux-time-tracker-2026-11-01/DESIGN.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -17,7 +19,7 @@ context:
 
 **Problem:** `App/` has no shared source for colors, type, spacing, radii or the hairline ring; hex values sit in `CategoryTone`, so each screen would restyle things on its own.
 
-**Approach:** Add a token layer in `App/Design/` whose values equal the `DESIGN.md` frontmatter, test it against a hex/size table written from that file (tests seen failing first), and make `CategoryTone.hex` read the eight category tokens instead of its own literals. Story 1.2 of `_bmad-output/planning-artifacts/epics.md`.
+**Approach:** Add a token layer in `App/Design/` whose values equal the `DESIGN.md` frontmatter, test it against a hex/size table written from that file (tests seen failing first), and make `CategoryTone.hex` read the eight category tokens instead of its own literals. Story 1.2 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 ## Boundaries & Constraints
 
@@ -88,3 +90,43 @@ Dynamic Type on macOS: `Font.system(size:)` does not scale, so the type modifier
 - `xcodegen generate && xcodebuild test -scheme TimeTracker -destination 'platform=macOS'` -- expected: `** TEST SUCCEEDED **`
 - `swiftlint` -- expected: no violations
 - `swift test --package-path Packages/TimeTrackerCore` -- expected: 187 tests pass
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want colors, type, spacing, radii and the hairline ring defined once,
+So that every screen draws from the same values.
+
+*Covers: FR1, UX-DR1, UX-DR2, UX-DR3, UX-DR4, NFR4, NFR5, NFR6.*
+
+**Acceptance Criteria:**
+
+**Given** `DESIGN.md` frontmatter
+**When** the token layer in `App/` is read in tests
+**Then** every color (surface-*, text-*, action-*, border-ghost, eight category tones) equals the DESIGN.md hex
+**And** a test seen failing first compares the token hexes to that table
+
+**Given** the typography roles timer-display, day-total, title, palette-input, body, body-emphasis, caption, micro
+**When** they are applied
+**Then** sizes and weights match DESIGN.md (weights only 400 or 500)
+**And** negative tracking exists only on timer-display and day-total
+**And** each role is a scalable text style (Dynamic Type) and a tabular-figures modifier exists for ticking and summed time
+
+**Given** the spacing and radius scales
+**When** a view needs padding or a corner
+**Then** it uses named tokens (4…40 scale, row-height 44, palette-field-height 60, radii 8/16/20/pill)
+
+**Given** the hairline ring modifier
+**When** applied to a shape
+**Then** it draws 1px black at 5% inset, 10% for the Palette variant, and a higher opacity when Increase Contrast is on
+**And** there are no shadows, gradients or materials in the token layer
+**And** the Swift concepts used (`extension Color`, `static let`, `ViewModifier`, `@Environment`) are explained via TypeScript/React analogies (design tokens file, HOC/wrapper component, context)
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)

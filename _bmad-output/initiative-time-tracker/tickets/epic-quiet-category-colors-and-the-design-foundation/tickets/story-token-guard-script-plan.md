@@ -1,4 +1,6 @@
 ---
+baseline_revision: 0e551b8e4388dd88422c47b0a10efa5499c4658b
+ticket: 6
 title: 'Token guard script'
 type: 'feature'
 created: '2026-11-02'
@@ -7,7 +9,7 @@ baseline_commit: '0e551b8e4388dd88422c47b0a10efa5499c4658b'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -16,7 +18,7 @@ context:
 
 **Problem:** The rule "outside the token layer `App/` has no hex literals, system accent/`.red`/`.blue`, or ad-hoc font sizes" is only remembered, so a later view can quietly bypass the tokens.
 
-**Approach:** Add `scripts/check-tokens.sh`, which scans a list of migrated paths and prints `file:line` for each hit, exiting non-zero. The list starts with the already migrated files and each later epic extends it. Story 1.6 of `_bmad-output/planning-artifacts/epics.md`.
+**Approach:** Add `scripts/check-tokens.sh`, which scans a list of migrated paths and prints `file:line` for each hit, exiting non-zero. The list starts with the already migrated files and each later epic extends it. Story 1.6 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 ## Boundaries & Constraints
 
@@ -89,8 +91,8 @@ context:
 Code review 2026-11-02 (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor). AC2, AC3 and AC4 checked by hand: clean run exits 0 with no output, a temporary `Color.red` in `App/Design/Badge.swift` prints `file:21` and exits 1, `git diff -- App Packages project.yml` is empty.
 
 - [x] [Review][Patch] Test gaps in `test-check-tokens.sh`: no fixture with a violating file next to `ColorToken.swift` in the same directory (a bug that skips the whole directory would pass, and the real list `App/Design` contains `ColorToken.swift`); no test for an unknown argument (exit 2) or a missing `--paths` file / `--root` dir [scripts/test-check-tokens.sh:53] (medium; blind-hunter+edge-case-hunter)
-- [x] [Review][Patch] `last_updated` moved backwards from `11-02-2026 09:20` to `09:11` [_bmad-output/implementation-artifacts/sprint-status.yaml:32] (low; all four layers)
-- [x] [Review][Patch] `deferred-work.md` note on widening the patterns omits known bypasses: `Color(red:green:blue:)`, `0x` integer literals, 3-digit and 8-digit hex, `NSColor.red`/`UIColor.red` (the `.red` rule needs a non-identifier char before the dot), `.systemBlue`-style colors, `.font(.system(` split across lines or with extra spaces [_bmad-output/implementation-artifacts/deferred-work.md:47] (low; blind-hunter+edge-case-hunter)
+- [x] [Review][Patch] `last_updated` moved backwards from `11-02-2026 09:20` to `09:11` [_bmad-output/initiative-time-tracker/archive-v6/sprint-status.yaml:32] (low; all four layers)
+- [x] [Review][Patch] `deferred-work.md` note on widening the patterns omits known bypasses: `Color(red:green:blue:)`, `0x` integer literals, 3-digit and 8-digit hex, `NSColor.red`/`UIColor.red` (the `.red` rule needs a non-identifier char before the dot), `.systemBlue`-style colors, `.font(.system(` split across lines or with extra spaces [_bmad-output/initiative-time-tracker/deferred-work.md:47] (low; blind-hunter+edge-case-hunter)
 - [x] [Review][Defer] CLAUDE.md says what the script does but not when to run it (before finishing a UI task, exit codes) [CLAUDE.md] — deferred: fix edits an agent-context file
 
 #### Rejected
@@ -126,3 +128,33 @@ scripts/check-tokens.sh --root fixtures/x --paths fixtures/x/list.txt
 - `scripts/test-check-tokens.sh` -- expected: all cases pass
 - `scripts/check-tokens.sh` -- expected: no output, exit 0
 - `git diff -- App Packages project.yml` -- expected: empty
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want a command that fails when a view bypasses the tokens,
+So that the "no stray colors or fonts" rule is checked, not remembered.
+
+*Covers: FR1, UX-DR26.*
+
+**Acceptance Criteria:**
+
+**Given** a script in `scripts/` that scans a list of migrated paths
+**When** a file in that list contains a hex literal, `.red`, `.blue`, `Color.accentColor`, `.orange`, or a numeric `.font(.system(size:` outside the token layer
+**Then** the script prints `file:line` for each hit and exits non-zero
+**And** a test (or fixture run) seen failing first proves a violating file is caught
+
+**Given** the migrated-paths list starts with the files already migrated
+**When** the script runs on the clean tree
+**Then** it exits zero
+**And** each later epic adds its files to the list, and the list is documented in `CLAUDE.md` Commands
+**And** the Swift/shell concepts are explained briefly via TypeScript/React analogies (lint rule as CI check)
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)

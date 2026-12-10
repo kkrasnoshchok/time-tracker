@@ -1,4 +1,6 @@
 ---
+baseline_revision: df60d343dc1983a56386acf325c43de456ef22cc
+ticket: 5
 title: 'Category dot and token tones on existing dots'
 type: 'feature'
 created: '2026-11-02'
@@ -7,8 +9,8 @@ baseline_commit: 'df60d343dc1983a56386acf325c43de456ef22cc'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/DESIGN.md'
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/ux-time-tracker-2026-11-01/DESIGN.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -17,7 +19,7 @@ context:
 
 **Problem:** Journal, popover and Palette still draw category dots with `Color(hex:)` from the stored bright hex at 9–10px, so the eight quiet tones (Story 1.1) are not visible anywhere, and there is no category token component.
 
-**Approach:** Add `CategoryDot` (8px circle in the mapped tone) and `CategoryToken` (tinted pill), switch the three existing dots to `CategoryDot`, and show both for all eight tones in the gallery. The 22% tint is a pure, tested function. Story 1.5 of `_bmad-output/planning-artifacts/epics.md`.
+**Approach:** Add `CategoryDot` (8px circle in the mapped tone) and `CategoryToken` (tinted pill), switch the three existing dots to `CategoryDot`, and show both for all eight tones in the gallery. The 22% tint is a pure, tested function. Story 1.5 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 ## Boundaries & Constraints
 
@@ -106,3 +108,39 @@ CategoryToken(name: "Work", storedHex: "#FF9F0A") // clay tint pill
 
 **Manual checks:**
 - Gallery canvas shows eight dots and tokens. Run the app: Journal, popover and Palette dots are muted tones.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want category dots and the category token drawn in the eight tones,
+So that existing categories show quiet tones everywhere right away.
+
+*Covers: FR2, FR1, UX-DR10, UX-DR11, UX-DR21.*
+
+**Acceptance Criteria:**
+
+**Given** a stored `colorHex`
+**When** the category dot is drawn
+**Then** it is an 8px circle in the mapped tone color (Story 1.1)
+**And** the dots in `JournalEntriesView`, `RunningTimerView` and `PaletteView` use it instead of `Color(hex:)` with 9–10px circles
+
+**Given** the app is launched with categories created by Core with bright hexes
+**When** Journal, Palette and popover are opened
+**Then** only the eight tone colors appear and no `colorHex` was written to the store
+
+**Given** the category token
+**When** rendered with a category
+**Then** it is a pill with the category color mixed 22% over `surface-card`, `body-emphasis` `text-primary` text, padding 6×12, and no dot
+**And** its VoiceOver label is the category name, and the dot is hidden from VoiceOver because the name always sits beside it
+**And** gallery previews show the token and dot for all eight tones
+**And** the Swift concepts (`some View`, computed properties on a value type) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)
+- R2 (FR2)

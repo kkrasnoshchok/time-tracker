@@ -1,55 +1,55 @@
-- source_spec: `_bmad-output/implementation-artifacts/spec-window-fixes-and-journal-hotkey.md`
+- source_spec: `_bmad-output/backlog/story-window-fixes-and-journal-hotkey-plan.md`
   summary: Add an App test target to cover the KeyCombo <-> KeyboardShortcuts.Shortcut mapping and the rollback of a rejected hotkey.
   evidence: The duplicate rule is tested in Core only; the glue in SettingsView/HotkeyService has no tests, so dropping the rollback line would pass all 187 tests.
 
 ## Deferred from: code review of spec-1-1-category-tone-mapping-with-an-app-test-target (2026-11-01)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-1-category-tone-mapping-with-an-app-test-target.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-category-tone-mapping-with-an-app-test-target-plan.md`
   summary: Hex literals in `App/Support/CategoryTone.swift` (`CategoryTone.hex`, `coreDefaults`) sit outside the token layer.
   evidence: Acknowledged in the spec; Story 1.2 moves the tone hexes into tokens, and the Story 1.6 guard script must migrate or allow-list `coreDefaults`.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-1-category-tone-mapping-with-an-app-test-target.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-category-tone-mapping-with-an-app-test-target-plan.md`
   summary: Add `xcodebuild test -scheme TimeTracker -destination 'platform=macOS'` to the CLAUDE.md "Команды" section.
   evidence: CLAUDE.md lists only `swift test --package-path Packages/TimeTrackerCore`; the App tests run only through the Xcode scheme. Deferred because the fix edits an agent-context file.
 
 ## Deferred from: code review of spec-1-2-semantic-design-tokens (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-2-semantic-design-tokens.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-semantic-design-tokens-plan.md`
   summary: Unverified (possibly medium): `@ScaledMetric` in `TypeRoleModifier` may not scale on macOS, so the "every role scales with Dynamic Type" rule could silently fail.
   evidence: No test or manual check shows `scale` changing with `dynamicTypeSize` on macOS 26; settle it by checking that in a preview or a small test.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-3-primary-button-ghost-button-and-card.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-primary-button-ghost-button-and-card-plan.md`
   summary: Check that the custom keyboard-focus ring on `.primary`/`.ghost` buttons really shows, and that the system focus ring does not appear beside it.
   evidence: `@Environment(\.isFocused)` may not report focus inside a `ButtonStyle`, and `.focusEffectDisabled()` sits inside the style, so it may not remove the system ring. Unverified (maybe-false, medium if true). Settle by tabbing to a styled button with Full Keyboard Access on; if there are two rings or none, move `.focusEffectDisabled()` to the call site or read focus via `@FocusState`.
 
 ## Deferred from: code review of spec-1-4-input-field-badge-and-error-strip (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-4-input-field-badge-and-error-strip.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-input-field-badge-and-error-strip-plan.md`
   summary: Unverified (possibly medium): the `InputField` placeholder may not render in `textTertiary` on macOS, because it is styled through `TextField`'s `prompt`.
   evidence: Not seen in a running field. Settle by placing an `InputField` in a running view and checking the empty-state color.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-4-input-field-badge-and-error-strip.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-input-field-badge-and-error-strip-plan.md`
   summary: Unverified (possibly medium): the parent `onTapGesture` in `InputField` may disturb caret placement, drag selection or double-click.
   evidence: Settle by clicking and selecting text in a running field; if broken, move the tap to a background layer.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-4-input-field-badge-and-error-strip.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-input-field-badge-and-error-strip-plan.md`
   summary: Tabbing to a real `InputField` (border becomes `actionPrimary`) is not checked, and no screen hosts one yet.
   evidence: The AC is manual; check it together with the open Story 1.3 focus-ring item, at the first story that puts an `InputField` on a screen.
 
 ## Deferred from: code review of spec-1-5-category-dot-and-token-tones-on-existing-dots (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-5-category-dot-and-token-tones-on-existing-dots.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-category-dot-and-token-tones-on-existing-dots-plan.md`
   summary: Pin `CategoryToken`'s 22% fraction and `surfaceCard` base with a test when the first screen uses the token.
   evidence: Only the gallery renders it today; changing `tintFraction` or the base would keep all tests green.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-5-category-dot-and-token-tones-on-existing-dots.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-category-dot-and-token-tones-on-existing-dots-plan.md`
   summary: Gallery preview and the three screens (Journal, popover, Palette) were not looked at on screen.
   evidence: Only build, tests and greps ran; check eight dots and tokens in the canvas and the running app.
 
 ## Deferred from: code review of spec-1-6-token-guard-script (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-token-guard-script.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-token-guard-script-plan.md`
   summary: Widen the token guard patterns to other system colors (`.green`, `.gray`, ...), implicit `.accentColor`, `Font.system(size:)` outside `.font(`, and non-literal sizes.
   evidence: The guard only matches the spec's exact list, so `.tint(.accentColor)` or `.foregroundStyle(.green)` in a migrated file passes; decide when a later epic migrates such code.
   also not matched (found in code review): `Color(red:green:blue:)`, `0x` integer literals, 3-digit and 8-digit hex shorthand beyond the 6-digit prefix, `NSColor.red`/`UIColor.red` (the `.red` rule needs a non-identifier char before the dot), `.systemBlue`-style colors, and `.font(.system(` split across lines or with extra spaces.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-token-guard-script.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-quiet-category-colors-and-the-design-foundation/tickets/story-token-guard-script-plan.md`
   summary: CLAUDE.md does not say when to run `scripts/check-tokens.sh` (before finishing a UI task) or what the exit codes mean.
   evidence: Nothing runs the guard automatically (hooks and CI are out of scope), so only a rule in CLAUDE.md makes it a habit; the fix edits an agent-context file, so it needs a deliberate decision.
 
@@ -67,10 +67,10 @@
 
 ## Deferred from: build of spec-2-2-category-token-in-the-typed-line (2026-11-02)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-2-2-category-token-in-the-typed-line.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-palette-in-the-new-style/tickets/story-category-token-in-the-typed-line-plan.md`
   summary: Partly settled (author saw token, tag styling and Backspace work in the running Palette); still unchecked: the `#tag` muting layer behind the transparent-text `TextField` may drift on long lines and the caret may be wrong after Backspace dissolves the token.
   evidence: Not seen in the running Palette (hotkey cannot be sent here). Settle by typing a long line with `#tags` and pressing Backspace at the start of the text, in Story 2.4; if it fails, replace the layered field with an `NSTextField` wrapper.
-- source_spec: `_bmad-output/implementation-artifacts/spec-2-2-category-token-in-the-typed-line.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-palette-in-the-new-style/tickets/story-category-token-in-the-typed-line-plan.md`
   summary: Leading whitespace before the category name gives no token although `PaletteParser` accepts it.
   evidence: `CategoryResolver.split` anchors at the string start; low, trim in Story 2.4 if it shows up.
 
@@ -82,7 +82,7 @@
 
 ## Deferred from: code review of spec-2-4-palette-verification-and-guard (2026-11-04)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-palette-verification-and-guard.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-palette-in-the-new-style/tickets/story-palette-verification-and-guard-plan.md`
   summary: Token guard patterns miss `Color.white`/`.black`, `NSFont`, `Font.custom` and `.system(.title)`-style fonts.
   evidence: Pre-existing guard design; `App/Palette` has none of these today (grep found nothing). Add patterns with fixtures seen failing first when a migrated file needs one.
 
@@ -106,10 +106,10 @@ Closed in the review of 3-1 (2026-11-04): the guard now catches `Color.white`/`.
 
 ## Added after Story 3.2 (2026-11-04), author decisions
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-3-2-day-header-with-total.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-journal-in-the-new-style-and-the-dolgo-note/tickets/story-day-header-with-total-plan.md`
   summary: Future epic: dark theme. The author saw the Journal looking worse in system dark mode; the app is light-only in v1 (DESIGN.md, epics non-goals).
   evidence: Tokens are semantic, so a dark set can be added later; the fixed-light Palette card and the open dark-mode caret/selection items above belong to the same epic.
-- source_spec: `_bmad-output/implementation-artifacts/spec-3-2-day-header-with-total.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-journal-in-the-new-style-and-the-dolgo-note/tickets/story-day-header-with-total-plan.md`
   summary: Selected Journal row shows the native system blue; moved into Story 3.4 as an AC (surface-inset plus HairlineRing).
   evidence: Author feedback while checking 3-2 in the running app; epic 3 context and `epics.md` updated.
 
@@ -146,16 +146,16 @@ Closed in the review of 3-1 (2026-11-04): the guard now catches `Color.white`/`.
 - VoiceOver on the menu bar item is not verified: it should read category and elapsed time (unverified medium, spec 4-1). The visual check passed on 2026-11-07 (plain `Text`, no color, no jitter). The author postponed VoiceOver until before release. Settle: run the app, VO on the menu bar item.
 - Static `.accessibilityLabel` on a ticking menu bar label may not be re-read or may go stale (unverified, low to medium). Settle in the same VoiceOver run: wait past a minute, re-focus the item. If stale, add `.accessibilityAddTraits(.updatesFrequently)` or an `accessibilityValue`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-1-tone-swatches-in-the-categories-tab.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-categories-entry-editing-settings-and-errors/tickets/story-tone-swatches-in-the-categories-tab-plan.md`
   summary: `Color.hexString` in `App/Support/Color+Hex.swift` is now used only by tests after `ColorPicker` was removed; delete it (and its test usage) or keep deliberately.
   evidence: grep shows references only in `AppTests/DesignTokenTests.swift`; candidate for the whole-app cleanup in Story 5.4.
 
 ## Deferred from: author look at spec-5-2-entry-detail-and-add-entry-sheet (2026-11-07)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-2-entry-detail-and-add-entry-sheet.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-categories-entry-editing-settings-and-errors/tickets/story-entry-detail-and-add-entry-sheet-plan.md`
   summary: Replace the native category `Picker` and the native start/end `DatePicker` in `EntryFormFields` with token-styled controls.
   evidence: Author says they look poor inside the cards; to be done in a separate design session.
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-2-entry-detail-and-add-entry-sheet.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-categories-entry-editing-settings-and-errors/tickets/story-entry-detail-and-add-entry-sheet-plan.md`
   summary: Default content height of the detail pane and the add sheet exceeds the default window, giving a double scroll; compact the layout (shorter notes, tighter cards, or fit the sheet height).
   evidence: Author-reported on the running app (pane `ScrollView` plus the sheet's `ScrollView` inside a fixed 600pt frame).
 
@@ -175,10 +175,10 @@ Closed in the review of 3-1 (2026-11-04): the guard now catches `Color.white`/`.
 
 ## Added in build of spec-5-4-whole-app-guard-and-success-check (2026-11-08)
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-4-whole-app-guard-and-success-check.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-categories-entry-editing-settings-and-errors/tickets/story-whole-app-guard-and-success-check-plan.md`
   summary: CLAUDE.md still describes the guard as covering «мигрированных файлах» and `token-guard-paths.txt` as a per-epic list; it now scans all of `App/` with exemptions in `check-tokens.sh`.
   evidence: Fix edits an agent-context file, so it needs the author's decision.
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-4-whole-app-guard-and-success-check.md`
+- source_spec: `_bmad-output/initiative-time-tracker/tickets/epic-categories-entry-editing-settings-and-errors/tickets/story-whole-app-guard-and-success-check-plan.md`
   summary: Resolved: `Color.hexString` moved to `AppTests/ColorHexString.swift` (test-only helper), `Color+Hex.swift` removed.
   evidence: Closes the Story 5.1 deferral; kept deliberately because the token tests use it.
 

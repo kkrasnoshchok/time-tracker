@@ -1,4 +1,5 @@
 ---
+ticket: 1
 title: 'Menu bar item as plain text'
 type: 'feature'
 created: '2026-11-05'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-4-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-4-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 4.1 of `_bmad-output/planning-artifacts/epics.md`: the menu bar label is built inline in `TimeTrackerApp.swift` and `AppModel.menuBarTitle` (an empty category name gives a leading space, nothing is tested), and the item has no VoiceOver label that announces category and elapsed time.
+**Problem:** Story 4.1 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: the menu bar label is built inline in `TimeTrackerApp.swift` and `AppModel.menuBarTitle` (an empty category name gives a leading space, nothing is tested), and the item has no VoiceOver label that announces category and elapsed time.
 
 **Approach:** Move the label text into a pure, tested helper in `App/MenuBar/` (category name + `DurationFormat.clock`, with a fallback name, plus a VoiceOver sentence for running and idle). The `MenuBarExtra` label renders plain `Text` with tabular figures, no color, no animation, and sets the accessibility label from the helper. Idle keeps the existing clock image, with no color.
 
@@ -62,3 +63,35 @@ Code review 2026-11-06, commit `0f302d4`, layers: Blind Hunter, Edge Case Hunter
 - «Без категории, …» sounds odd in VoiceOver (BH) — low: cosmetic.
 - Very long, emoji or RTL names untested (BH) — low: truncation is up to the system, no logic here.
 - Idle visible label untested (AA, EC) — merged into the AppModel test patch.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the menu bar item to show only category and time,
+So that it stays quiet next to the system icons.
+
+*Covers: FR6, UX-DR20, UX-DR21, UX-DR28.*
+
+**Acceptance Criteria:**
+
+**Given** a timer is running
+**When** the menu bar item is rendered
+**Then** it shows the category name and elapsed time as plain text with tabular figures, no color and no animation
+
+**Given** no timer is running
+**When** the item is rendered
+**Then** it shows the existing idle form with no color
+
+**Given** VoiceOver is on
+**When** the item is focused
+**Then** it announces category and elapsed time
+**And** the Swift concepts (`MenuBarExtra` label, `AppModel` observation) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R6 (FR6)

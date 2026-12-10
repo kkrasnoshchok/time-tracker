@@ -1,0 +1,43 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Tone swatches in the Categories tab"
+description = "Historical story: Tone swatches in the Categories tab; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R3"]
+v6_key = "5-1-tone-swatches-in-the-categories-tab"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Entry detail and add-entry sheet"
+description = "Historical story: Entry detail and add-entry sheet; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R7"]
+v6_key = "5-2-entry-detail-and-add-entry-sheet"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Categories chrome, Settings and remaining errors"
+description = "Historical story: Categories chrome, Settings and remaining errors; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R7"]
+v6_key = "5-3-categories-chrome-settings-and-remaining-errors"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Whole-app guard and success check"
+description = "Historical story: Whole-app guard and success check; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R7"]
+v6_key = "5-4-whole-app-guard-and-success-check"
+hitl = false
+risk = "low"

@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-- **Epic:** 2, stories 2-1 to 2-4 (`spec-2-1-…` to `spec-2-4-…`, `epic-2-context.md`, ACs in `_bmad-output/planning-artifacts/epics.md`, Epic 2 section).
+- **Epic:** 2, stories 2-1 to 2-4 (`spec-2-1-…` to `spec-2-4-…`, `epic-2-context.md`, ACs in `_bmad-output/initiative-time-tracker/archive-v6/epics.md`, Epic 2 section).
 - **Diff range:** `83a143b..f648064` (`83a143b` is the parent of the first story commit `869769e`). 12 commits, no merges, every subject names its story (`git_evidence.py` attributes all 12: 2-1 ×3, 2-2 ×4, 2-3 ×2, 2-4 ×3).
 - **Unfinished stories per `detect-epic --epic 2`:** none (`pending_stories: []`, `story_count: 4`, all four `done` in `sprint-status.yaml`). Note: `epic-2` itself is still `in-progress` in `sprint-status.yaml` (see F1).
 - **Evidence inventory:**
@@ -99,7 +99,7 @@ All items are proposed for the author; none was applied by this retro.
 
 ## Acceptance verdict
 
-- **Criteria:** declared (Epic 2 section of `_bmad-output/planning-artifacts/epics.md`, constraints in `epic-2-context.md`).
+- **Criteria:** declared (Epic 2 section of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`, constraints in `epic-2-context.md`).
 - **Verdict: accepted-with-open-items.**
 - **Evidence for acceptance:** all four stories `done`; `pending_stories` empty; Core untouched; 62 App tests, 187 Core tests, guard, guard tests and `swiftlint` green (Behavior verification); each story's ACs map to code and tests (F3); the only functional defect found (Backspace) was fixed and confirmed by the author (F8).
 - **Open items:** Story 2.4 AC1 screenshots absent and all on-screen checks author-reported (F2, A1); `deferred-work.md` and `epic-2` status not yet reconciled (F1, F9); owed concept explanations (F10); guard gaps and `PaletteView` growth tracked for before Epic 3 (F6, F7).

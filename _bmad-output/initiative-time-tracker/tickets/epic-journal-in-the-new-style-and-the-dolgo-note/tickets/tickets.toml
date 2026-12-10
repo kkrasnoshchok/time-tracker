@@ -1,0 +1,43 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Journal rows"
+description = "Historical story: Journal rows; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R5"]
+v6_key = "3-1-journal-rows"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Day header with total"
+description = "Historical story: Day header with total; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R5"]
+v6_key = "3-2-day-header-with-total"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "«долго» rule and note"
+description = "Historical story: «долго» rule and note; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R8"]
+v6_key = "3-3-долго-rule-and-note"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Stable list width and Journal guard"
+description = "Historical story: Stable list width and Journal guard; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R5"]
+v6_key = "3-4-stable-list-width-and-journal-guard"
+hitl = false
+risk = "low"

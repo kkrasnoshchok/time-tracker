@@ -1,8 +1,8 @@
 ---
 id: SPEC-design-system
 companions:
-  - ../../planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/DESIGN.md
-  - ../../planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/EXPERIENCE.md
+  - ../ux-time-tracker-2026-11-01/DESIGN.md
+  - ../ux-time-tracker-2026-11-01/EXPERIENCE.md
   - category-color-mapping.md
 sources: []
 ---

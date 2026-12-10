@@ -1,4 +1,5 @@
 ---
+ticket: 1
 title: 'Opaque paper panel and 60px field'
 type: 'feature'
 created: '2026-11-02'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-2-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** The Palette panel still uses `.regularMaterial`, a 16pt corner, a SwiftUI drop shadow, a `timer` icon and a 22pt system font, so it ignores the Epic 1 design tokens. Story 2.1 of `_bmad-output/planning-artifacts/epics.md`.
+**Problem:** The Palette panel still uses `.regularMaterial`, a 16pt corner, a SwiftUI drop shadow, a `timer` icon and a 22pt system font, so it ignores the Epic 1 design tokens. Story 2.1 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 **Approach:** Restyle only the panel shell and the input row in `App/Palette/PaletteView.swift` with tokens: opaque `surfaceCard` panel, `Radius.panel` (20), palette hairline ring (10%), no material and no shadow; input row `Space.paletteFieldHeight` (60) tall, line-icon magnifier at left, text in `typeRole(.paletteInput)`, placeholder in `textTertiary`. Keyboard flows (open focused, Esc, Enter, Tab, close on focus loss), `PalettePanel` and `Packages/TimeTrackerCore` stay untouched; running row, suggestion rows and prompts are left for Stories 2.2 and 2.3. Also run the Epic 1 manual checks in the running app: `typeRole` text changes size with system text size on macOS (if `@ScaledMetric` does not scale, record it and fix the rule), category dots show eight tones with the name beside them. New Swift concepts (`NSHostingView`, modifier order) are explained afterwards via TypeScript/React analogies.
 
@@ -48,3 +49,43 @@ context:
 - Missing TypeScript-analogy explanation of `NSHostingView` and modifier order — a process step after the task (`explain-change`), not a defect in the diff.
 - `Space.paletteFieldHeight` unconfirmed — false: `DesignTokenTests` asserts it equals 60.
 - Fixed 60pt row height vs Dynamic Type; Increase Contrast ring unverified — the 60pt is the spec; ring is covered by existing `HairlineRing` tests.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the Palette on a white paper panel with a clean input row,
+So that it feels like the rest of the design and not like default glass.
+
+*Covers: FR4, UX-DR12, UX-DR14 (type levels), NFR4.*
+
+**Acceptance Criteria:**
+
+**Given** the Palette is opened
+**When** it is rendered
+**Then** the panel is opaque white with radius 20 and a 1px ring at 10%
+**And** `.regularMaterial`, the drop shadow and the 16pt corner are gone
+
+**Given** the input row
+**When** it is rendered
+**Then** it is 60px tall with a line-icon magnifier at the left, text in `palette-input` (20/400), and the placeholder in `text-tertiary`
+**And** the old `timer` icon and 22pt font are gone
+
+**Given** the keyboard flows (open focused, Esc closes, Enter submits, Tab accepts)
+**When** they are exercised in the running app
+**Then** they behave exactly as before, and `PalettePanel` focus and close-on-focus-loss are unchanged
+**And** `Packages/TimeTrackerCore` is untouched
+**And** the Swift concepts (`NSHostingView`, view modifiers order) are explained via TypeScript/React analogies
+
+**Given** the manual checks carried over from Epic 1 (retrospective item A4)
+**When** the Palette is exercised in the running app
+**Then** text set with `typeRole` visibly changes size when the system text size changes (if `@ScaledMetric` does not scale on macOS, record it and fix the rule)
+**And** category dots show in eight tones with the category name beside them
+
+
+
+## Migrated requirement trace
+
+- R4 (FR4)

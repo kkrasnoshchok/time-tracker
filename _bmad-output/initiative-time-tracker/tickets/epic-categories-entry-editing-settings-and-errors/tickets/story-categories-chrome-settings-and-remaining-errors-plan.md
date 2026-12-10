@@ -1,4 +1,5 @@
 ---
+ticket: 3
 title: 'Categories chrome, Settings and remaining errors'
 type: 'feature'
 created: '2026-11-08'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-5-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-5-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 5.3 of `_bmad-output/planning-artifacts/epics.md`: the Categories tab, the move-entries sheet and the Settings window still use system `List`/`TextField`/`Form`, `.red`, `.callout` fonts and default-accent buttons, and an export failure opens a modal `NSAlert`, so these screens still look like default SwiftUI.
+**Problem:** Story 5.3 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: the Categories tab, the move-entries sheet and the Settings window still use system `List`/`TextField`/`Form`, `.red`, `.callout` fonts and default-accent buttons, and an export failure opens a modal `NSAlert`, so these screens still look like default SwiftUI.
 
 **Approach:** Rebuild `CategoriesView` (rows, add row, move sheet) and `SettingsView` on tokens and base components: canvas background, `card()`, `InputField`, `typeRole`, ghost buttons, one primary button per screen, `ErrorStrip` for every problem line. The hotkey recorder keeps its system look. The export failure becomes an `ErrorStrip` in the Journal, where export is triggered (the Settings window has no export control), built from a pure tested `ExportProblem`. Behavior (add, rename, reorder, delete, hotkey rollback) does not change. `CategoriesView.swift` and `SettingsView.swift` join the guard list.
 
@@ -61,3 +62,36 @@ Code review 2026-11-08, diff `3171a73^..3171a73`, four layers (Blind Hunter, Edg
 - «`App/Export` directory in the guard list may not be supported» — false: `check-tokens.sh` walks each entry with `find "$entry" -type f -name '*.swift'`.
 - «Icon-only trash button has no accessibility label» — false: `Button("Удалить", systemImage:)` with `.labelStyle(.iconOnly)` keeps "Удалить" as its label.
 - «Stale doc comment on `SettingsView.recorder`», «`sprint-status.yaml` timestamp has no timezone», «`List` has no explicit height or empty state» — cosmetic/negligible.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want Categories and Settings on the same tokens,
+So that no screen looks like default SwiftUI.
+
+*Covers: FR7, UX-DR22, UX-DR24, UX-DR26.*
+
+**Acceptance Criteria:**
+
+**Given** the Categories tab, its add row and its error
+**When** rendered
+**Then** they use tokens and base components, the problem line is the error strip (no `.red`), and at most one primary button is on screen
+
+**Given** the Settings window (hotkeys, export)
+**When** rendered
+**Then** it uses canvas, cards, ghost and primary buttons from the base set, the export error is the error strip, and no default accent remains
+
+**Given** `CategoriesView.swift` and `SettingsView.swift` are added to the guard list
+**When** the guard runs
+**Then** they pass
+**And** the hotkey recorder control keeps its system look and is not restyled (non-goal: system dialogs)
+**And** the Swift concepts (`Settings` scene, `LabeledContent`) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R7 (FR7)

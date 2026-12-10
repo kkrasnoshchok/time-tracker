@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-- **Epic:** 3, stories 3-1 to 3-4 (`spec-3-1-…` to `spec-3-4-…`, `epic-3-context.md`, ACs in `_bmad-output/planning-artifacts/epics.md`, Epic 3 section).
+- **Epic:** 3, stories 3-1 to 3-4 (`spec-3-1-…` to `spec-3-4-…`, `epic-3-context.md`, ACs in `_bmad-output/initiative-time-tracker/archive-v6/epics.md`, Epic 3 section).
 - **Diff range:** `f648064..51b245b` (`f648064` is the parent of the first story commit `d3ba796`). 10 commits, no merges. `git_evidence.py` attributes all 10: 3-1 ×1, 3-2 ×1, 3-3 ×3, 3-4 ×5. One subject, `d3ba796 "3-1"`, does not follow the `feat(3-1): …` form (see F7).
 - **Unfinished stories per `detect-epic --epic 3`:** none (`pending_stories: []`, `story_count: 4`, all four `done` in `sprint-status.yaml`). `epic-3` itself is still `in-progress` there (F1).
 - **Evidence inventory:**
@@ -104,7 +104,7 @@ All items are proposed for the author; none was applied by this retro.
 
 ## Acceptance verdict
 
-- **Criteria:** declared (Epic 3 section of `_bmad-output/planning-artifacts/epics.md`, constraints in `epic-3-context.md`).
+- **Criteria:** declared (Epic 3 section of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`, constraints in `epic-3-context.md`).
 - **Verdict: accepted-with-open-items.**
 - **Evidence for acceptance:** all four stories `done`; `pending_stories` empty; the «долго» rule is pure, public, injected-clock and tested at 7h59m/8h00m, finished and running, midnight-spanning (F4); the day total follows the ticking clock; `JournalEntriesView.swift` is under the guard and exits 0; Core 208 and App 67 tests, guard tests and `swiftlint` are green (Behavior verification); the defects found in the running app (list width, arrow keys, system blue, contrast) were fixed and confirmed by the author (F8, F11).
 - **Open items:** Story 3.4 ACs no longer match the shipped design (F2, F3, B1); on-screen results for 3-1, 3-3 and 3-4 are partly unrecorded and VoiceOver selection is unverified (F5, F10, B3); `epic-3` status not flipped (F1, B2); untested view glue and the growing view file before 4.3 (F6, B4); owed concept explanations (F15, B7).

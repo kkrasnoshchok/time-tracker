@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-- **Epic:** 5, stories 5-1, 5-2, 5-3, 5-4. Acceptance criteria are declared in `_bmad-output/planning-artifacts/epics.md` (Epic 5 section); context in `epic-5-context.md`.
+- **Epic:** 5, stories 5-1, 5-2, 5-3, 5-4. Acceptance criteria are declared in `_bmad-output/initiative-time-tracker/archive-v6/epics.md` (Epic 5 section); context in `epic-5-context.md`.
 - **Diff range:** `006ba96^..HEAD` (`006ba96` is the first story commit, `feat(5-1)`). 12 commits, no merges. `git_evidence.py` attributes all 12: 5-1 ×3, 5-2 ×3, 5-3 ×2, 5-4 ×4. Every subject follows the `type(n-m): …` rule.
 - **Unfinished stories:** none (`detect-epic --epic 5`: `pending_stories: []`, `story_count: 4`). `epic-5` is `done` in `sprint-status.yaml:67`; see F1.
 - **Evidence inventory:**

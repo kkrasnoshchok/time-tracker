@@ -1,4 +1,5 @@
 ---
+ticket: 2
 title: 'Day header with total'
 type: 'feature'
 created: '2026-11-04'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-3-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 3.2 of `_bmad-output/planning-artifacts/epics.md`: the Journal `DayHeader` is one line with a system-styled title and a short total, with no date and no «в фокусе» label. The total is computed only on reload (every 30 s), while rows update every second from `model.now`, so for a running entry header and rows disagree.
+**Problem:** Story 3.2 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: the Journal `DayHeader` is one line with a system-styled title and a short total, with no date and no «в фокусе» label. The total is computed only on reload (every 30 s), while rows update every second from `model.now`, so for a running entry header and rows disagree.
 
 **Approach:** Restyle `DayHeader` in `App/Journal/JournalEntriesView.swift` in tokens: day name (`body-emphasis`: «Сегодня», «Вчера», weekday) with the date below in `caption` `text-secondary`; on the right the total in `day-total` with tabular figures and the label «в фокусе». Add a small pure Core function on `DayGroup` so the total of the day that holds the running entry is recomputed at the current `now`, keeping it in step with the rows.
 
@@ -65,3 +66,33 @@ Code review of the uncommitted 3-2 diff (2026-11-04); layers: Blind Hunter, Edge
 - `isLive` never true if day keys are built differently, e.g. DST (edge-case-hunter) — false: keys and `today` both come from `calendar.startOfDay(for:)` of the same calendar.
 - New stored properties break other `DayGroup(...)` call sites (edge-case-hunter) — false: no other call sites exist in App, Core or tests.
 - «Model is awkward», Swift concepts explanation owed, review layers not run (blind-hunter, acceptance-auditor) — false: not defects; the explanation is a post-story step and the layers have now run.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want each day to show its name, date and total «в фокусе»,
+So that I see how much time the day held.
+
+*Covers: FR5, UX-DR17.*
+
+**Acceptance Criteria:**
+
+**Given** a day group
+**When** the header is rendered
+**Then** the day name is `body-emphasis` («Сегодня», «Вчера», or weekday) with the date below in `caption`
+**And** the total is in `day-total` (28/400, tracking -0.03em, tabular figures) right-aligned with the label «в фокусе»
+
+**Given** a day with entries that include the running one
+**When** the clock advances
+**Then** the total agrees with the sum of the row durations
+**And** the header uses no `.secondary` system styles, only tokens
+**And** the Swift concepts (`DayGroup`, formatting with `Text(_:format:)`) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R5 (FR5)

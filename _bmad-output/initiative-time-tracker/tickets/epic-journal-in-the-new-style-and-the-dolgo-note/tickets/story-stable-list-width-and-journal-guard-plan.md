@@ -1,4 +1,5 @@
 ---
+ticket: 4
 title: 'Stable list width and Journal guard'
 type: 'feature'
 created: '2026-11-05'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-3-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 3.4 of `_bmad-output/planning-artifacts/epics.md`: a selected Journal row still uses the system blue selection, and the Journal screen is not under the token guard. The list width fix from `spec-window-fixes-and-journal-hotkey.md` has not been re-checked after the 3.1–3.3 restyle (the «долго» note widened the trailing group).
+**Problem:** Story 3.4 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`: a selected Journal row still uses the system blue selection, and the Journal screen is not under the token guard. The list width fix from `spec-window-fixes-and-journal-hotkey.md` has not been re-checked after the 3.1–3.3 restyle (the «долго» note widened the trailing group).
 
 **Approach:** Draw selection ourselves: selected row = `surface-inset` fill plus `HairlineRing` at `Radius.row`; running row = `surface-inset` without a ring; selected and running shows both. Hide the native `List` highlight. Add `App/Journal/JournalEntriesView.swift` to `scripts/token-guard-paths.txt` and run the guard. Verify list width in the running app; change split-view layout code only if a regression is seen.
 
@@ -68,3 +69,41 @@ Code review of `78f4c16..HEAD` (2026-11-05), full mode, four layers (Blind Hunte
 - No test that `rowFill` picks the token (VG, ECH): visual glue; the author's look settles it. Low.
 - Clicks in the row inset margins do not select (ECH): low.
 - `detailWidth = 400` is a magic number, no gap between rows after hiding separators (BH): cosmetic.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the list width to stay put when I select a row,
+So that the Journal does not jump.
+
+*Covers: FR5, FR1, UX-DR18, UX-DR26, NFR6.*
+
+**Acceptance Criteria:**
+
+**Given** the Journal split view
+**When** a row is selected and deselected repeatedly, and the detail pane appears
+**Then** the list width does not change
+
+**Given** a Journal row is selected by click or arrow keys
+**When** the row is drawn
+**Then** it does not use the system blue selection; it sits on `surface-inset` with a `HairlineRing` (`Radius.row`), so it stays distinct from the running row, which has `surface-inset` and no ring
+**And** a row that is both selected and running shows both (inset fill and ring), and click and arrow-key selection still work
+
+**Given** the Journal in the running app
+**When** screenshots are taken for populated, running-entry, long-entry and empty states
+**Then** they match `journal-row` and the day header spec
+
+**Given** `App/Journal/JournalEntriesView.swift` is added to the guard list
+**When** the guard runs
+**Then** it exits zero
+**And** the Swift concepts (`HSplitView` sizing, `frame` min/ideal/max) are explained via TypeScript/React analogies (flex-basis, min/max-width)
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)
+- R5 (FR5)

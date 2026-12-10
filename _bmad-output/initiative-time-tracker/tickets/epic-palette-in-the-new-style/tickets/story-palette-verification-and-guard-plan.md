@@ -1,4 +1,5 @@
 ---
+ticket: 4
 title: 'Palette verification and guard'
 type: 'chore'
 created: '2026-11-02'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-2-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Story 2.4 of `_bmad-output/planning-artifacts/epics.md` closes Epic 2: the restyled Palette must be added to the token guard so it cannot drift back, and its states and behavior must be verified against the Palette panel spec. Several checks were deferred to this story from 2.1 and 2.2 (hotkey race on open, caret in system dark mode, stale `TextSelection`, VoiceOver of the token field, `#tag` layer drift, leading whitespace).
+**Problem:** Story 2.4 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md` closes Epic 2: the restyled Palette must be added to the token guard so it cannot drift back, and its states and behavior must be verified against the Palette panel spec. Several checks were deferred to this story from 2.1 and 2.2 (hotkey race on open, caret in system dark mode, stale `TextSelection`, VoiceOver of the token field, `#tag` layer drift, leading whitespace).
 
 **Approach:** Add `App/Palette` to `scripts/token-guard-paths.txt` and prove the guard exits 0 (plus `scripts/test-check-tokens.sh`, `swiftlint`, App tests and build). The in-app checks need the global hotkey, screenshots of the idle, typing, running and prompt states, VoiceOver and system dark mode; an agent cannot send the hotkey or hear VoiceOver, so they are written as a manual checklist in the Implementation Notes and handed to the author, who records each result there. Nothing is ticked that was not seen. Code fixes are made only for a failure the author reports; `Packages/TimeTrackerCore` is not modified.
 
@@ -68,3 +69,32 @@ Code review 2026-11-04, commits `4adb143`..`87509b1`, layers: blind-hunter, edge
 - low, rejected: guard is not run automatically (no CI or hook). Known since 1.6 and handled by the CLAUDE.md rule "run before finishing a UI task"; adding CI is out of scope.
 - false: commit subject `docs(2-4)` does not tie to the story. It names `2-4`, which is what `git_evidence.py` needs.
 - low, rejected: no TypeScript/React explanation, deferred items not linked to deferred-work, no retro follow-up item. No new Swift concepts were added; the retro is `optional` and not part of this story.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the Palette checked against the spec and added to the guard,
+So that it cannot drift back.
+
+*Covers: FR4, FR1, UX-DR26, NFR6.*
+
+**Acceptance Criteria:**
+
+**Given** the running app
+**When** the Palette is opened in idle, typing, running and prompt states
+**Then** screenshots are taken and match the Palette panel spec (opaque white, radius 20, 60px field, tinted token, 40px rows, 20/15/12)
+
+**Given** `App/Palette/*` is added to the token guard list
+**When** the guard runs
+**Then** it exits zero
+**And** Esc, Enter and focus-loss behavior and the typed-line grammar are re-verified by hand with the result noted in the story
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)
+- R4 (FR4)

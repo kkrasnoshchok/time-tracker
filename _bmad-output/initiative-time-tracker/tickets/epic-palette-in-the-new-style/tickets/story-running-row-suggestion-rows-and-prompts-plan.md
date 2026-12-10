@@ -1,4 +1,5 @@
 ---
+ticket: 3
 title: 'Running row, suggestion rows and prompts'
 type: 'feature'
 created: '2026-11-02'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-2-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Below the input row, the Palette still uses the old look: a `.callout` running row, 7pt-padded rows with icons and ad-hoc spacing, and red/orange prompt text. Story 2.3 of `_bmad-output/planning-artifacts/epics.md` restyles them in the Epic 1 tokens. The Palette also has no ↑/↓ selection today (Core has none; rows only click, Tab takes the first suggestion), but the story requires a selected row.
+**Problem:** Below the input row, the Palette still uses the old look: a `.callout` running row, 7pt-padded rows with icons and ad-hoc spacing, and red/orange prompt text. Story 2.3 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md` restyles them in the Epic 1 tokens. The Palette also has no ↑/↓ selection today (Core has none; rows only click, Tab takes the first suggestion), but the story requires a selected row.
 
 **Approach:** Restyle in `App/Palette/PaletteView.swift` only: running row on `surface-canvas` (title in `body`; category dot + name and tabular elapsed time in `micro`); suggestion rows 40px, radius 10, name in `body`, hint at the right in `micro`/`text-secondary`, no icon, selected row on `surface-inset`, hover changes nothing; prompts rendered with `ErrorStrip` (no red/orange), wording and keys unchanged. Author's decision: ↑/↓ selection is added in `App/` (Core untouched) as a pure, tested `PaletteSelection` (↓ from none selects the first row, ↑ from the first row clears the selection, both clamp at the ends, selection resets whenever `items` change); Enter on a selected `.suggestion` puts its text in the field (same as a click), with no selection or on other rows Enter behaves as before. Reduce Motion: the panel uses no show/hide animation (`animationBehavior = .none`) and no gradient, bounce or spring is introduced. Swift concepts (`@ViewBuilder`, `@Environment(\.accessibilityReduceMotion)`/the AppKit equivalent) are explained afterwards via TypeScript/React analogies.
 
@@ -57,3 +58,42 @@ Code review 2026-11-02, commit `ea9aea8`, layers: blind-hunter, edge-case-hunter
 - low, rejected: `ErrorStrip` for non-error prompts. The spec asks for it.
 - low, rejected: VoiceOver announcement of the highlight, Dynamic Type at a fixed 40px, Reduce Motion read from the environment, hover not tested, `onChange` wiring untested, removed dividers, 20pt vs 16pt text inset. Covered by spec choices or Story 2.4 manual checks; no named harm.
 - rejected (edits the spec): `PaletteController.swift` listed in Files but not changed.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the running row, suggestions and prompts in the design language,
+So that the whole Palette reads as one quiet surface.
+
+*Covers: FR4, UX-DR13, UX-DR14, UX-DR15, UX-DR22, UX-DR28.*
+
+**Acceptance Criteria:**
+
+**Given** a timer is running
+**When** the Palette is open
+**Then** a read-only running row on `surface-canvas` shows title, category dot plus name and elapsed time in tabular figures, using `body` and `micro` only
+
+**Given** suggestions are present
+**When** they are rendered
+**Then** each row is 40px tall with radius 10, name in `body`, category or hint in `text-secondary` or `micro` at the right, and no icon
+**And** the selected row (↑/↓) is on `surface-inset`, and mouse hover does not move the selection
+**And** the whole Palette uses exactly three type levels: 20, 15 and 12
+
+**Given** a prompt (create category, overlap, error)
+**When** it is shown
+**Then** it uses the error-strip look (`text-primary` on `surface-inset`, line icon), with no red and no orange, and keeps its existing wording and keys (⏎, Esc)
+
+**Given** the Palette shows or hides
+**When** Reduce Motion is on
+**Then** no appear or dismiss transition plays
+**And** no gradient, bounce or spring is used
+**And** the Swift concepts (`@ViewBuilder`, `@Environment(\.accessibilityReduceMotion)`) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R4 (FR4)

@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-- **Epic:** 4, stories 4-1, 4-2, 4-3. ACs are declared in `_bmad-output/planning-artifacts/epics.md` (Epic 4 section); context in `epic-4-context.md`.
+- **Epic:** 4, stories 4-1, 4-2, 4-3. ACs are declared in `_bmad-output/initiative-time-tracker/archive-v6/epics.md` (Epic 4 section); context in `epic-4-context.md`.
 - **Diff range:** `0f302d4^..HEAD` (`0f302d4` is the first story commit, `feat(4-1)`). 9 commits, no merges. `git_evidence.py` attributes all 9: 4-1 ×3, 4-2 ×5 (one `chore`), 4-3 ×1. Every subject follows the `type(n-m): …` rule.
 - **Unfinished stories:** none (`detect-epic --epic 4`: `pending_stories: []`, `story_count: 3`). `epic-4` is still `in-progress` in `sprint-status.yaml:61` (see F9).
 - **Evidence inventory:**

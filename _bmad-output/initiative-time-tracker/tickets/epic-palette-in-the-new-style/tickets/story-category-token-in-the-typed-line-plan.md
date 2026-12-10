@@ -1,4 +1,5 @@
 ---
+ticket: 2
 title: 'Category token in the typed line'
 type: 'feature'
 created: '2026-11-02'
@@ -6,14 +7,14 @@ status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-2-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** The Palette input row shows the typed category as plain text, so the author cannot see at a glance which category the line resolves to. Story 2.2 of `_bmad-output/planning-artifacts/epics.md`. Core's `PaletteViewModel` exposes only `input` and `items`, and `PaletteParser` does not expose the matched prefix, so the first-word resolution lives in `App/`.
+**Problem:** The Palette input row shows the typed category as plain text, so the author cannot see at a glance which category the line resolves to. Story 2.2 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`. Core's `PaletteViewModel` exposes only `input` and `items`, and `PaletteParser` does not expose the matched prefix, so the first-word resolution lives in `App/`.
 
 **Approach:** Add a pure `CategoryResolver` in `App/Palette` (case-insensitive, longest name wins, the name must be followed by whitespace) that splits `input` into the typed prefix, the matched category and the rest. `PaletteView` shows a `CategoryToken` (tone from the category's stored color) before a `TextField` bound to the rest only; `viewModel.input` stays the single source of truth (`prefix + rest`), so the grammar is unchanged. Backspace with the caret at the start of the rest drops the prefix's trailing space, which removes the token and returns its text to the line. `#tag` words are muted by a styled text layer under a clear-text field. The token is announced to VoiceOver as «Категория <name>». Core, running row, suggestion rows and prompts are untouched (Stories 2.3, 2.4). New Swift concepts (`@Bindable`, `@FocusState`, `onKeyPress`, custom `Binding`) are explained afterwards via TypeScript/React analogies (controlled input, refs).
 
@@ -66,3 +67,42 @@ Code review 2026-11-02 (Blind Hunter, Edge Case Hunter, Verification Gap, Accept
 - rejected by rule: stale frozen Approach (`onKeyPress`), 37 vs 43 tests, `done` vs `review` status, triage-log wording — the fix is to edit the spec under review.
 
 Patches applied 2026-11-02: `CategoryResolver.caretOffsetAfterDissolve` (typed prefix length, `nil` while the line still resolves), anchor skipped in `mutingTags`; 4 tests added (tag test seen failing first, caret tests failing to compile first). 47 App tests, swiftlint and token guard pass; not seen in the running Palette.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want the category name to turn into a tinted token as I type,
+So that I see at a glance which category the line resolves to.
+
+*Covers: FR4, UX-DR11, UX-DR14, UX-DR21, NFR2. Riskiest story of the epic: Core's `PaletteViewModel` exposes only `input` and `items`, so the resolution of the first word is done in `App/`; if Core's parser already exposes it publicly it is reused, otherwise a pure case-insensitive name match is used and covered by tests seen failing first.*
+
+**Acceptance Criteria:**
+
+**Given** the typed first word equals an existing category name
+**When** the line is rendered
+**Then** the category token (tinted, `body-emphasis`) appears before the typed text
+**And** the rest of the line (title, `#tag`, `-20m`) stays editable text, with `#tag` muted
+
+**Given** the token is shown and the cursor is at the start of the remaining text
+**When** Backspace is pressed
+**Then** the token is removed and its text returns to the line
+**And** `viewModel.input` is the same string it would be without the token (grammar `category title #tag -20m` unchanged)
+
+**Given** the first word matches no category
+**When** the line is rendered
+**Then** no token appears and the Core prompt «Создать категорию» flow works as before
+
+**Given** the resolution logic
+**When** unit tests run
+**Then** they cover match, no match, case difference, empty line and unicode names, seen failing first
+**And** VoiceOver announces the token with the category name
+**And** the Swift concepts (`@Bindable`, `@FocusState`, `onKeyPress`) are explained via TypeScript/React analogies (controlled input, refs)
+
+
+
+## Migrated requirement trace
+
+- R4 (FR4)

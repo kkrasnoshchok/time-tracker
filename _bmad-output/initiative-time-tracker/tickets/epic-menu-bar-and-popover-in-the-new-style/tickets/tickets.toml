@@ -1,0 +1,33 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Menu bar item as plain text"
+description = "Historical story: Menu bar item as plain text; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R6"]
+v6_key = "4-1-menu-bar-item-as-plain-text"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Popover in the design language"
+description = "Historical story: Popover in the design language; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R6", "R7"]
+v6_key = "4-2-popover-in-the-design-language"
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "«долго» in the popover and menu bar guard"
+description = "Historical story: «долго» in the popover and menu bar guard; full criteria in build record."
+verify = "See original acceptance criteria in the build record; historical status is done."
+covers = ["R1", "R8"]
+v6_key = "4-3-долго-in-the-popover-and-menu-bar-guard"
+hitl = false
+risk = "low"
+after = ["3.3"]

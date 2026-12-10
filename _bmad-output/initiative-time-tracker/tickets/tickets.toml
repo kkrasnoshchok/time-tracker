@@ -1,0 +1,33 @@
+[[epic]]
+id = 1
+slug = "epic-quiet-category-colors-and-the-design-foundation"
+title = "Quiet category colors and the design foundation"
+covers = ["R1", "R2", "R7"]
+
+[[epic]]
+id = 2
+slug = "epic-palette-in-the-new-style"
+title = "Palette in the new style"
+covers = ["R1", "R4"]
+after = [{ epic = 1, needs = "shared design foundation" }]
+
+[[epic]]
+id = 3
+slug = "epic-journal-in-the-new-style-and-the-dolgo-note"
+title = "Journal in the new style and the «долго» note"
+covers = ["R1", "R5", "R8"]
+after = [{ epic = 1, needs = "shared design foundation" }]
+
+[[epic]]
+id = 4
+slug = "epic-menu-bar-and-popover-in-the-new-style"
+title = "Menu bar and popover in the new style"
+covers = ["R1", "R6", "R7", "R8"]
+after = [{ epic = 1, needs = "shared design foundation" }]
+
+[[epic]]
+id = 5
+slug = "epic-categories-entry-editing-settings-and-errors"
+title = "Categories, entry editing, settings and errors"
+covers = ["R1", "R3", "R7"]
+after = [{ epic = 1, needs = "shared design foundation" }]

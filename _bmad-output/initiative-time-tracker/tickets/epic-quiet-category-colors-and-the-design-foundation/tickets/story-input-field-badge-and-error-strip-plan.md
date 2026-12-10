@@ -1,4 +1,6 @@
 ---
+baseline_revision: 112d7170de5d33528807ecc9cedced610b43c688
+ticket: 4
 title: 'Input field, badge and error strip'
 type: 'feature'
 created: '2026-11-02'
@@ -7,8 +9,8 @@ baseline_commit: '112d7170de5d33528807ecc9cedced610b43c688'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-time-tracker-2026-11-01/DESIGN.md'
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/ux-time-tracker-2026-11-01/DESIGN.md'
+  - '{project-root}/_bmad-output/initiative-time-tracker/archive-v6/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -17,7 +19,7 @@ context:
 
 **Problem:** `App/Design/` has buttons and a card (Stories 1.2–1.3) but no input field, badge or error strip, so forms and failures would each be hand-built and drift apart.
 
-**Approach:** Add `InputField`, `Badge` and `ErrorStrip` views built only from tokens. Put the input border rule in a pure, tested function. Extend the component gallery with every state. Settle the deferred focus check from Story 1.3 on the way. Story 1.4 of `_bmad-output/planning-artifacts/epics.md`.
+**Approach:** Add `InputField`, `Badge` and `ErrorStrip` views built only from tokens. Put the input border rule in a pure, tested function. Extend the component gallery with every state. Settle the deferred focus check from Story 1.3 on the way. Story 1.4 of `_bmad-output/initiative-time-tracker/archive-v6/epics.md`.
 
 ## Boundaries & Constraints
 
@@ -47,7 +49,7 @@ context:
 - `App/Design/Buttons.swift` -- `.buttonStyle(.ghost)` for the strip action; keyboard-focus ring code under deferred check.
 - `App/Design/ComponentGallery.swift` -- add a second `#Preview`; `StateRow` pattern for forced states.
 - `AppTests/ButtonAppearanceTests.swift` -- Swift Testing style to follow.
-- `_bmad-output/implementation-artifacts/deferred-work.md` -- focus-ring item from Story 1.3.
+- `_bmad-output/initiative-time-tracker/deferred-work.md` -- focus-ring item from Story 1.3.
 - `project.yml` -- `App`, `AppTests` globbed; run `xcodegen generate` only.
 
 ## Tasks & Acceptance
@@ -111,3 +113,42 @@ InputAppearance.borderToken(isFocused: true) // .actionPrimary
 
 **Manual checks:**
 - Gallery canvas: input, badge, strips match the Always rules. Run the app, tab through an input and a styled button with Full Keyboard Access: one crisp focus indication each.
+
+
+## Migrated original acceptance criteria
+
+
+
+As the author,
+I want a quiet input field, a neutral badge and a one-line error strip,
+So that forms and failures look calm and consistent.
+
+*Covers: FR1, FR7 (component), UX-DR8, UX-DR9, UX-DR22, UX-DR27.*
+
+**Acceptance Criteria:**
+
+**Given** the input field style
+**When** rendered
+**Then** it has Mist fill, radius 8, 1px `text-tertiary` border, padding 8×12, `body` text
+**And** on focus the border becomes `action-primary` with no glow
+
+**Given** the badge
+**When** rendered
+**Then** it is a `surface-inset` pill with `micro` text, padding 3×10
+
+**Given** the error strip given a message
+**When** rendered
+**Then** it shows one line of `text-primary` text on `surface-inset` with a line icon, in no red or orange
+**And** it stays until its owner dismisses it or the cause is fixed, and offers an optional ghost action button (e.g. «Всё равно»)
+
+**Given** the gallery previews
+**When** opened
+**Then** input (empty, filled, focused), badge and error strip (with and without action) are shown
+**And** the Swift concepts (`TextFieldStyle`, `@FocusState`) are explained via TypeScript/React analogies
+
+
+
+## Migrated requirement trace
+
+- R1 (FR1)
+- R7 (FR7)
