@@ -30,47 +30,53 @@ struct JournalViewModelTests {
         _ start: Date, _ end: Date, _ category: EntryCategory? = nil, title: String? = nil
     ) throws -> TimeEntry {
         try store.addEntry(
-            span: TimeSpan(start: start, end: end), category: category ?? work, title: title, tags: [], notes: nil
+            span: TimeSpan(start: start, end: end), category: category ?? work, title: title, notes: nil
         )
     }
 
     private func draft(
         _ start: Date, _ end: Date?, category: EntryCategory? = nil,
-        title: String = "", tags: String = "", notes: String = ""
+        title: String = "", notes: String = ""
     ) -> EntryDraft {
-        EntryDraft(start: start, end: end, categoryID: (category ?? work).id, title: title, tags: tags, notes: notes)
+        EntryDraft(start: start, end: end, categoryID: (category ?? work).id, title: title, notes: notes)
     }
 
     // MARK: Loading
 
-    @Test func startsEmpty() {
+    @Test func startsEmpty() async {
         viewModel.reload()
+        await viewModel.readEntries()
         #expect(viewModel.groups.isEmpty)
         #expect(viewModel.categories.map(\.name) == ["Работа", "Учёба"])
     }
 
-    @Test func loadsEntriesGroupedNewestDayFirst() throws {
+    @Test func loadsEntriesGroupedNewestDayFirst() async throws {
         let earlier = try add(at(9).addingTimeInterval(-86_400), at(10).addingTimeInterval(-86_400))
         let today = try add(at(9), at(10))
         viewModel.reload()
-        #expect(viewModel.groups.map(\.entries) == [[today], [earlier]])
+        await viewModel.readEntries()
+        #expect(viewModel.groups.map { $0.entries.map(\.id) } == [[today.id], [earlier.id]])
     }
 
-    @Test func reloadPicksUpChangesMadeElsewhere() throws {
+    @Test func reloadPicksUpChangesMadeElsewhere() async throws {
         viewModel.reload()
         try add(at(9), at(10))
         viewModel.reload()
+        await viewModel.readEntries()
         #expect(viewModel.groups.count == 1)
     }
 
-    @Test func changingTheFilterReloads() throws {
+    @Test func changingTheFilterReloads() async throws {
         let meeting = try add(at(9), at(10), work, title: "созвон")
         try add(at(11), at(12), study, title: "лекция")
         viewModel.filter = EntryFilter(category: work.id)
-        #expect(viewModel.groups.flatMap(\.entries) == [meeting])
+        await viewModel.readEntries()
+        #expect(viewModel.groups.flatMap(\.entries).map(\.id) == [meeting.id])
         viewModel.filter = EntryFilter(text: "лекц")
+        await viewModel.readEntries()
         #expect(viewModel.groups.flatMap(\.entries).count == 1)
         viewModel.filter = EntryFilter()
+        await viewModel.readEntries()
         #expect(viewModel.groups.flatMap(\.entries).count == 2)
     }
 
@@ -79,11 +85,11 @@ struct JournalViewModelTests {
     @Test func draftFromEntryCopiesEveryField() throws {
         let entry = try store.addEntry(
             span: TimeSpan(start: at(9), end: at(10)), category: study, title: "лекция",
-            tags: ["б", "а"], notes: "заметки"
+            notes: "заметки"
         )
         let draft = EntryDraft(entry: entry)
         #expect(draft == EntryDraft(
-            start: at(9), end: at(10), categoryID: study.id, title: "лекция", tags: "#а #б", notes: "заметки"
+            start: at(9), end: at(10), categoryID: study.id, title: "лекция", notes: "заметки"
         ))
     }
 
@@ -95,35 +101,37 @@ struct JournalViewModelTests {
 
     // MARK: Saving
 
-    @Test func savingANewDraftAddsTheEntry() throws {
-        let input = draft(at(9), at(10), title: "созвон", tags: "#a, #b", notes: "детали")
+    @Test func savingANewDraftAddsTheEntry() async throws {
+        let input = draft(at(9), at(10), title: "созвон", notes: "детали")
         let entry = try viewModel.save(input, to: nil)
         #expect(entry.title == "созвон" && entry.notes == "детали")
-        #expect(entry.tagList.map(\.name).sorted() == ["a", "b"])
-        #expect(viewModel.groups.flatMap(\.entries) == [entry])
+        await viewModel.readEntries()
+        #expect(viewModel.groups.flatMap(\.entries).map(\.id) == [entry.id])
     }
 
-    @Test func savingWithUnknownCategoryThrowsNotFound() {
-        let unknown = EntryDraft(start: at(9), end: at(10), categoryID: UUID(), title: "", tags: "", notes: "")
+    @Test func savingWithUnknownCategoryThrowsNotFound() async {
+        let unknown = EntryDraft(start: at(9), end: at(10), categoryID: UUID(), title: "", notes: "")
         #expect(throws: StoreError.notFound) {
             try viewModel.save(unknown, to: nil)
         }
+        await viewModel.readEntries()
         #expect(viewModel.groups.isEmpty)
     }
 
     @Test func savingWithoutCategoryThrowsNotFound() {
-        let none = EntryDraft(start: at(9), end: at(10), categoryID: nil, title: "", tags: "", notes: "")
+        let none = EntryDraft(start: at(9), end: at(10), categoryID: nil, title: "", notes: "")
         #expect(throws: StoreError.notFound) {
             try viewModel.save(none, to: nil)
         }
     }
 
-    @Test func overlapThrowsUnlessAllowed() throws {
+    @Test func overlapThrowsUnlessAllowed() async throws {
         let existing = try add(at(9), at(10))
         #expect(throws: StoreError.overlap([existing.id])) {
             try viewModel.save(draft(at(9, 30), at(10, 30)), to: nil)
         }
         try viewModel.save(draft(at(9, 30), at(10, 30)), to: nil, allowOverlap: true)
+        await viewModel.readEntries()
         #expect(viewModel.groups.flatMap(\.entries).count == 2)
     }
 
@@ -137,7 +145,7 @@ struct JournalViewModelTests {
 
     @Test func editingTheRunningEntryKeepsItRunning() throws {
         time.current = at(10)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         time.current = at(11)
         try viewModel.save(draft(at(9, 30), nil, title: "поздно запустил"), to: running)
         #expect(running.end == nil && running.start == at(9, 30) && running.title == "поздно запустил")
@@ -152,10 +160,11 @@ struct JournalViewModelTests {
         #expect(entry.start == at(9))
     }
 
-    @Test func deleteRemovesAndReloads() throws {
+    @Test func deleteRemovesAndReloads() async throws {
         let entry = try add(at(9), at(10))
         viewModel.reload()
         try viewModel.delete(entry)
+        await viewModel.readEntries()
         #expect(viewModel.groups.isEmpty)
     }
 
@@ -177,25 +186,22 @@ struct JournalViewModelTests {
         #expect(viewModel.exportRows().map(\.title) == ["раньше", "позже"])
     }
 
-    @Test func deletingACategoryWithEntriesMovesThemAndReloads() throws {
+    @Test func deletingACategoryWithEntriesMovesThemAndReloads() async throws {
         try add(at(9), at(10), work)
         viewModel.reload()
         try viewModel.deleteCategory(work, movingEntriesTo: study)
         #expect(viewModel.categories.map(\.name) == ["Учёба"])
-        #expect(viewModel.groups.flatMap(\.entries).first?.category === study)
-    }
-
-    @Test func tagsListIncludesTagsCreatedBySaving() throws {
-        try viewModel.save(draft(at(9), at(10), tags: "#x #y"), to: nil)
-        #expect(viewModel.tags.map(\.name) == ["x", "y"])
+        await viewModel.readEntries()
+        #expect(viewModel.groups.flatMap(\.entries).first?.category?.id == study.id)
     }
 
     // MARK: Edge cases found via coverage
 
-    @Test func savingWithEndBeforeStartThrows() {
+    @Test func savingWithEndBeforeStartThrows() async {
         #expect(throws: StoreError.endBeforeStart) {
             try viewModel.save(draft(at(10), at(9)), to: nil)
         }
+        await viewModel.readEntries()
         #expect(viewModel.groups.isEmpty)
     }
 
@@ -203,7 +209,7 @@ struct JournalViewModelTests {
         let bare = TimeEntry(start: at(9), end: at(10))
         store.context.insert(bare)
         let draft = EntryDraft(entry: bare)
-        #expect(draft == EntryDraft(start: at(9), end: at(10), categoryID: nil, title: "", tags: "", notes: ""))
+        #expect(draft == EntryDraft(start: at(9), end: at(10), categoryID: nil, title: "", notes: ""))
     }
 
     @Test func addingACategoryShowsUpImmediately() throws {

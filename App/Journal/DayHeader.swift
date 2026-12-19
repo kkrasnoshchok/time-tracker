@@ -4,7 +4,7 @@ import TimeTrackerCore
 /// Day name and date on the left, the day's total «в фокусе» on the right.
 /// A plain function component: it renders from `group` and `now` only.
 struct DayHeader: View {
-    let group: DayGroup
+    let group: DayGroup<EntrySnapshot>
     let now: Date
 
     var body: some View {
@@ -24,7 +24,7 @@ struct DayHeader: View {
                     .foregroundStyle(Color.textPrimary)
                     .tabularFigures()
                     .lineLimit(1)
-                Text("в фокусе")
+                Text("in focus")
                     .typeRole(.caption)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -35,8 +35,8 @@ struct DayHeader: View {
 
     private var title: String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(group.day) { return "Сегодня" }
-        if calendar.isDateInYesterday(group.day) { return "Вчера" }
+        if calendar.isDateInToday(group.day) { return "Today" }
+        if calendar.isDateInYesterday(group.day) { return "Yesterday" }
         return group.day.formatted(.dateTime.weekday(.wide))
     }
 }

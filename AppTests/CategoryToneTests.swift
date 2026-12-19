@@ -5,17 +5,32 @@ import TimeTrackerCore
 struct CategoryToneTests {
     @Test(arguments: [
         ("#0A84FF", CategoryTone.slate),
-        ("#30D158", .moss),
-        ("#FF9F0A", .clay),
-        ("#FF453A", .rose),
-        ("#BF5AF2", .plum),
-        ("#64D2FF", .lagoon),
-        ("#FFD60A", .ochre),
-        ("#AC8E68", .taupe)
+        ("#30D158", .meadow),
+        ("#FF9F0A", .ember),
+        ("#FF453A", .clay),
+        ("#BF5AF2", .lilac),
+        ("#64D2FF", .deepTeal),
+        ("#FFD60A", .maize),
+        ("#AC8E68", .graphite)
     ])
-    func coreDefaultHexMapsToItsTone(hex: String, tone: CategoryTone) {
+    func coreDefaultHexMapsToItsSlot(hex: String, tone: CategoryTone) {
         #expect(CategoryTone(storedHex: hex) == tone)
         #expect(CategoryTone(storedHex: hex.lowercased()) == tone)
+    }
+
+    // OQ-19: v1 stored its muted tone hexes; each keeps a distinct v2 slot at render time.
+    @Test(arguments: [
+        ("#B4705A", CategoryTone.ember),
+        ("#B8964A", .maize),
+        ("#8A9A6A", .meadow),
+        ("#5F8A88", .deepTeal),
+        ("#6F86A0", .slate),
+        ("#8D6F8F", .lilac),
+        ("#B88A8A", .clay),
+        ("#7A7570", .graphite)
+    ])
+    func v1ToneHexMapsToADistinctSlot(hex: String, tone: CategoryTone) {
+        #expect(CategoryTone(storedHex: hex) == tone)
     }
 
     @Test func eightDefaultsStayDistinct() {
@@ -24,85 +39,75 @@ struct CategoryToneTests {
     }
 
     @Test(arguments: CategoryTone.allCases)
-    func toneHexMapsToItself(tone: CategoryTone) {
+    func slotHexMapsToItself(tone: CategoryTone) {
         #expect(CategoryTone(storedHex: tone.hex) == tone)
+        #expect(CategoryTone(storedHex: tone.darkHex) == tone)
     }
 
     @Test(arguments: [
-        ("#B47059", CategoryTone.clay),
-        ("#B89649", .ochre),
-        ("#8A9A69", .moss),
-        ("#5F8A8B", .lagoon),
-        ("#6F86A3", .slate),
-        ("#8D6F8C", .plum),
-        ("#B88A89", .rose),
-        ("#7A7573", .taupe)
+        ("#6A9149", CategoryTone.meadow),
+        ("#9072BB", .lilac),
+        ("#A57C14", .maize),
+        ("#0F9D9B", .deepTeal),
+        ("#C76D4A", .ember),
+        ("#4F86C4", .slate),
+        ("#BB6670", .clay),
+        ("#70747F", .graphite)
     ])
-    func hexNearAToneGoesToThatTone(hex: String, tone: CategoryTone) {
+    func hexNearASlotGoesToThatSlot(hex: String, tone: CategoryTone) {
         #expect(CategoryTone(storedHex: hex) == tone)
     }
 
-    @Test func unknownHexGoesToNearestTone() {
-        // Oklab distance from pure red: clay 0.167, rose 0.208, ochre 0.226.
-        #expect(CategoryTone(storedHex: "#FF0000") == .clay)
-    }
-
-    @Test func nearestUsesOklabNotRGBDistance() {
-        // Plain RGB distance puts #BE6205 nearest to ochre; Oklab puts it nearest to clay.
-        #expect(CategoryTone(storedHex: "#BE6205") == .clay)
+    @Test func unknownHexGoesToNearestSlotInOklab() {
+        // Oklab distance from pure red: ember 0.139, clay 0.156, maize 0.213.
+        #expect(CategoryTone(storedHex: "#FF0000") == .ember)
     }
 
     @MainActor
-    @Test func everyCoreCategoryColorGetsItsOwnTone() {
+    @Test func everyCoreCategoryColorGetsItsOwnSlot() {
         let tones = PaletteViewModel.categoryColors.map { CategoryTone(storedHex: $0) }
         #expect(Set(tones).count == PaletteViewModel.categoryColors.count)
     }
 
-    @Test func exactTieGoesToEarlierToneInOrder() {
-        // Duplicate-distance case: distance is measured to the tone's own hex,
-        // so a tie is only reachable through the ordering rule itself.
-        #expect(CategoryTone.tieBreakOrder == [.clay, .ochre, .moss, .lagoon, .slate, .plum, .rose, .taupe])
-        #expect(CategoryTone.nearest(toDistances: [.moss: 1, .clay: 1, .rose: 2]) == .clay)
+    @Test func exactTieGoesToEarlierSlotInOrder() {
+        #expect(CategoryTone.tieBreakOrder == [.meadow, .lilac, .maize, .deepTeal, .ember, .slate, .clay, .graphite])
+        #expect(CategoryTone.nearest(toDistances: [.slate: 1, .meadow: 1, .clay: 2]) == .meadow)
     }
 
     @Test(arguments: ["", "#FFF", "red", "#GGGGGG", "0A84FF00", "#0A84F"])
-    func invalidHexIsTaupe(hex: String) {
-        #expect(CategoryTone(storedHex: hex) == .taupe)
-    }
-    // MARK: First unused tone (Story 5.1)
-
-    @Test func noCategoriesGivesClay() {
-        #expect(CategoryTone.nextFree(usedStoredHexes: []) == .clay)
+    func invalidHexIsGraphite(hex: String) {
+        #expect(CategoryTone(storedHex: hex) == .graphite)
     }
 
-    @Test func clayUsedGivesOchre() {
-        #expect(CategoryTone.nextFree(usedStoredHexes: [CategoryTone.clay.hex]) == .ochre)
+    @Test func everySlotHasAnEnglishName() {
+        #expect(CategoryTone.allCases.map(\.displayName)
+            == ["Meadow", "Lilac", "Maize", "Deep teal", "Ember", "Slate", "Clay", "Graphite"])
+    }
+
+    // MARK: First unused slot
+
+    @Test func noCategoriesGivesMeadow() {
+        #expect(CategoryTone.nextFree(usedStoredHexes: []) == .meadow)
     }
 
     @Test func firstGapInOrderWins() {
-        let used = [CategoryTone.clay, .ochre, .lagoon].map(\.hex)
-        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .moss)
+        let used = [CategoryTone.meadow, .lilac, .deepTeal].map(\.hex)
+        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .maize)
     }
 
-    @Test func brightCoreHexCountsAsItsTone() {
-        // #FF9F0A is the old orange, which maps to clay.
-        #expect(CategoryTone.nextFree(usedStoredHexes: ["#FF9F0A"]) == .ochre)
+    @Test func brightCoreHexCountsAsItsSlot() {
+        // #30D158 is the old green, which maps to meadow.
+        #expect(CategoryTone.nextFree(usedStoredHexes: ["#30D158"]) == .lilac)
     }
 
-    @Test func invalidHexCountsAsTaupe() {
-        let used = CategoryTone.tieBreakOrder.dropLast().map(\.hex) + [""]
-        // Seven tones plus taupe via the invalid hex: all eight used, count 8 % 8 == 0.
-        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .clay)
+    @Test func graphiteComesLastForOther() {
+        let used = CategoryTone.tieBreakOrder.dropLast().map(\.hex)
+        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .graphite)
     }
 
     @Test func allEightUsedCyclesByCount() {
         let used = CategoryTone.tieBreakOrder.map(\.hex)
-        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .clay)
-        #expect(CategoryTone.nextFree(usedStoredHexes: used + used.prefix(3)) == .lagoon)
-    }
-
-    @Test(arguments: CategoryTone.allCases)
-    func storedValueMapsToItself(tone: CategoryTone) {
-        #expect(CategoryTone(storedHex: tone.hex) == tone)
+        #expect(CategoryTone.nextFree(usedStoredHexes: used) == .meadow)
+        #expect(CategoryTone.nextFree(usedStoredHexes: used + used.prefix(3)) == .deepTeal)
     }
 }

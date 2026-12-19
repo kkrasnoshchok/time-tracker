@@ -5,21 +5,25 @@ import SwiftData
 @MainActor
 public final class TimeStore {
     let container: ModelContainer
+    var storeLease: StoreLease?
     public let time: TimeProvider
+    public private(set) var revision: UInt64 = 0
+    public private(set) lazy var reader = StoreReader(container: container)
 
     var context: ModelContext { container.mainContext }
 
     public init(container: ModelContainer, time: TimeProvider) {
         self.container = container
         self.time = time
+        container.mainContext.autosaveEnabled = false
     }
 
     /// `storeURL == nil` gives an in-memory store (tests); a URL gives a persistent file.
     public static func makeContainer(storeURL: URL?) throws -> ModelContainer {
-        let configuration = storeURL.map { ModelConfiguration(url: $0) }
+        let configuration = storeURL.map { ModelConfiguration(url: $0, cloudKitDatabase: .none) }
             ?? ModelConfiguration(isStoredInMemoryOnly: true)
         return try ModelContainer(
-            for: EntryCategory.self, Tag.self, TimeEntry.self,
+            for: Schema(versionedSchema: SchemaV2.self),
             configurations: configuration
         )
     }
@@ -37,9 +41,7 @@ public final class TimeStore {
 
     @discardableResult
     public func addCategory(name: String, colorHex: String) throws(StoreError) -> EntryCategory {
-        let cleaned = try validatedName(name, excluding: nil)
-        let nextOrder = (categories().map(\.sortOrder).max() ?? -1) + 1
-        let category = EntryCategory(name: cleaned, colorHex: colorHex, sortOrder: nextOrder)
+        let category = try makeCategory(name: name, colorHex: colorHex)
         context.insert(category)
         try save()
         return category
@@ -73,7 +75,10 @@ public final class TimeStore {
         let entries = entries(in: category)
         if !entries.isEmpty {
             guard let destination, destination !== category else { throw .categoryHasEntries }
-            for entry in entries { entry.category = destination }
+            for entry in entries {
+                entry.category = destination
+                entry.activity = nil
+            }
         }
         context.delete(category)
         try save()
@@ -89,37 +94,29 @@ public final class TimeStore {
         entries(in: category).count
     }
 
-    // MARK: Tags
-
-    public func tags() -> [Tag] {
-        let descriptor = FetchDescriptor<Tag>(sortBy: [SortDescriptor(\.name)])
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    /// Finds a tag ignoring case, creating it on first use.
-    public func tag(named name: String) -> Tag {
-        let wanted = name.lowercased()
-        if let existing = tags().first(where: { $0.name.lowercased() == wanted }) { return existing }
-        let tag = Tag(name: name)
-        context.insert(tag)
-        return tag
-    }
-
     // MARK: Helpers
 
     func save() throws(StoreError) {
         do {
             try context.save()
+            revision &+= 1
         } catch {
+            context.rollback()
             throw .saveFailed(String(describing: error))
         }
     }
 
+    func makeCategory(name: String, colorHex: String) throws(StoreError) -> EntryCategory {
+        let cleaned = try validatedName(name, excluding: nil)
+        let nextOrder = (categories().map(\.sortOrder).max() ?? -1) + 1
+        return EntryCategory(name: cleaned, colorHex: colorHex, sortOrder: nextOrder)
+    }
+
     private func validatedName(_ name: String, excluding: EntryCategory?) throws(StoreError) -> String {
-        let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleaned = NameKey.compact(name)
         guard !cleaned.isEmpty else { throw .emptyName }
-        let lowered = cleaned.lowercased()
-        let taken = categories().contains { $0 !== excluding && $0.name.lowercased() == lowered }
+        let key = NameKey.normalize(cleaned)
+        let taken = categories().contains { $0 !== excluding && NameKey.normalize($0.name) == key }
         if taken { throw .duplicateName }
         return cleaned
     }

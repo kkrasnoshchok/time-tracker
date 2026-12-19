@@ -20,15 +20,15 @@ struct DurationFormatTests {
     }
 
     @Test(arguments: [
-        (0.0, "0 мин"),
-        (59.0, "0 мин"),
-        (60.0, "1 мин"),
-        (2700.0, "45 мин"),
-        (3600.0, "1 ч"),
-        (3660.0, "1 ч 1 мин"),
-        (5400.0, "1 ч 30 мин"),
-        (90_000.0, "25 ч"),
-        (-30.0, "0 мин")
+        (0.0, "0 min"),
+        (59.0, "0 min"),
+        (60.0, "1 min"),
+        (2700.0, "45 min"),
+        (3600.0, "1 h"),
+        (3660.0, "1 h 1 min"),
+        (5400.0, "1 h 30 min"),
+        (90_000.0, "25 h"),
+        (-30.0, "0 min")
     ])
     func shortFormat(seconds: Double, expected: String) {
         #expect(DurationFormat.short(seconds) == expected)

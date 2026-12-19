@@ -4,17 +4,17 @@ extension StoreError {
     /// Text for the person using the app (shown in the palette and the Journal).
     public var message: String {
         switch self {
-        case .emptyName: "Введите название."
-        case .duplicateName: "Такое название уже есть."
-        case .categoryHasEntries: "В категории есть записи. Сначала перенесите их в другую."
-        case .startInFuture: "Время начала не может быть в будущем."
-        case .endInFuture: "Время окончания не может быть в будущем."
-        case .missingEnd: "Укажите время окончания."
-        case .endBeforeStart: "Конец записи раньше её начала."
-        case .overlap(let ids): "Пересекается с другими записями: \(ids.count)."
-        case .noRunningTimer: "Таймер не запущен."
-        case .notFound: "Запись не найдена."
-        case .saveFailed(let reason): "Не удалось сохранить: \(reason)"
+        case .emptyName: "Enter a name."
+        case .duplicateName: "That name already exists."
+        case .categoryHasEntries: "The category has entries. Move them to another category first."
+        case .startInFuture: "The start can't be in the future."
+        case .endInFuture: "The end can't be in the future."
+        case .missingEnd: "Set an end time."
+        case .endBeforeStart: "The end is before the start."
+        case .overlap(let ids): "Overlaps other entries: \(ids.count)."
+        case .noRunningTimer: "No timer is running."
+        case .notFound: "Entry not found."
+        case .saveFailed(let reason): "Couldn't save: \(reason)"
         }
     }
 }

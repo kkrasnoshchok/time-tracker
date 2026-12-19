@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats — TT v2 mockups</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="mockup.js"></script>
+<style>
+  .mk-grid.one { grid-template-columns: 1fr; }
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--r-sm); background: var(--sunken); border: 1px solid var(--hairline); }
+  .seg span { padding: 4px 12px; border-radius: 5px; color: var(--ink-2); font-weight: 500; }
+  .seg span.on { background: var(--raised); color: var(--ink); box-shadow: var(--elev-1); }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; }
+  .sgrid { display: grid; grid-template-columns: 1fr 290px; gap: var(--s-6); margin-top: var(--s-5); }
+  .card { border-radius: var(--r-lg); padding: var(--s-4); background: var(--raised); box-shadow: var(--elev-1); }
+  .hero { display: flex; gap: var(--s-4); align-items: flex-end; flex-wrap: wrap; }
+  .sofar { font-size: var(--fs-11); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-text); background: var(--accent-soft); border-radius: var(--r-full); padding: 3px 8px; }
+  .pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: var(--r-full); border: 1px solid var(--hairline-strong); color: var(--ink-2); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .prog { margin-top: var(--s-2); color: var(--ink-3); font-size: var(--fs-11); }
+  .chart { display: grid; grid-template-columns: 36px repeat(7, 1fr); gap: var(--s-3); align-items: end; height: 220px; margin-top: var(--s-5); padding-top: var(--s-2); border-bottom: 1px solid var(--hairline); position: relative; }
+  .axis { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink-3); font-size: var(--fs-11); padding-bottom: 2px; }
+  .col { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .col i { display: block; background: var(--c); }
+  .col i:last-child { border-radius: 3px 3px 0 0; }
+  .col.future { height: 100%; border: 1px dashed var(--hairline-strong); border-bottom: 0; border-radius: 3px 3px 0 0; opacity: .7; }
+  .xl { display: grid; grid-template-columns: 36px repeat(7, 1fr); gap: var(--s-3); margin-top: 6px; color: var(--ink-3); font-size: var(--fs-11); text-align: center; }
+  .xl .on { color: var(--accent-text); font-weight: 600; }
+  .tip { position: absolute; left: 31%; top: 18px; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--raised); box-shadow: var(--elev-2); font-size: var(--fs-11); line-height: 1.45; }
+  .srow { display: grid; grid-template-columns: 1fr auto 40px; gap: var(--s-2); padding: 8px 0; border-bottom: 1px solid var(--hairline); align-items: center; }
+  .srow .p { color: var(--ink-3); text-align: right; font-size: var(--fs-11); }
+  .tbl { width: 100%; border-collapse: collapse; margin-top: var(--s-4); }
+  .tbl th, .tbl td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--hairline); }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl th { font-size: var(--fs-11); color: var(--ink-3); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  .tbl td.f { color: var(--ink-4); }
+  .empty { padding: var(--s-10) var(--s-6); text-align: center; color: var(--ink-2); }
+  .empty .headline { font-size: var(--fs-20); margin-bottom: var(--s-2); }
+  .link { color: var(--accent-text); font-weight: 600; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M2 3.5h4.5A1.5 1.5 0 0 1 8 5v8a1.5 1.5 0 0 0-1.5-1.5H2zM14 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H14z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M3 13l1-3.5 7-7 2.5 2.5-7 7zM9.5 4l2.5 2.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 16 16"><path d="M6 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM2 13c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5M10.5 3.3a2.2 2.2 0 0 1 0 4.2M12 9.8c1.1.5 1.8 1.6 2 3.2"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 16 16"><path d="M2 9.5l1.8-5.5h8.4L14 9.5v3H2zM2 9.5h3.5l1 1.5h3l1-1.5H14"/></symbol>
+</svg>
+
+<nav class="mk-bar">
+  <a href="index.html">Overview</a>
+  <a href="palette.html">Palette</a>
+  <a href="popover.html">Menu bar &amp; popover</a>
+  <a href="journal.html">Journal</a>
+  <a href="stats.html" aria-current="page">Stats</a>
+  <span class="spacer"></span>
+  <div class="mk-theme" role="group" aria-label="Theme"><button data-mode="system">System</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
+</nav>
+
+<main class="mk-page">
+  <h1 class="mk-h1">Stats</h1>
+  <p class="mk-lead">A period is always compared with the <b>full</b> previous period, and both exact ranges are shown (D2). The current period carries "so far" and a progress line, so an unfinished week does not read as a drop. Rules: <a href="../EXPERIENCE.md">EXPERIENCE.md</a> → Stats, Empty states.</p>
+
+  <div class="mk-grid one">
+    <section class="mk-frame" id="s1">
+      <div class="mk-label"><b>S1 · Current week, so far</b><span>Wed Dec 16, 14:25</span></div>
+      <div class="win">
+        <aside class="side">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <a>Journal <i class="kbd">⌘1</i></a><a class="on">Stats <i class="kbd">⌘2</i></a><a>Categories <i class="kbd">⌘3</i></a><a>Settings <i class="kbd">⌘,</i></a>
+          <div class="now caption"><span class="dot"></span>Reading · 0:15</div>
+        </aside>
+        <div class="main">
+          <div class="hd">
+            <div><div class="micro">Week 51</div><h2 class="headline">Dec 14 – 20</h2></div>
+            <div class="seg"><span>Day <i class="kbd">D</i></span><span class="on">Week <i class="kbd">W</i></span><span>Month <i class="kbd">M</i></span></div>
+          </div>
+          <div class="sgrid">
+            <div class="card">
+              <div class="hero">
+                <div class="big">16<span class="u">h</span>25<span class="u">m</span></div>
+                <span class="sofar">so far</span>
+                <span class="pill"><b>−14h 45m</b> vs full Dec 7 – 13 (31h 10m)</span>
+              </div>
+              <div class="prog">Week in progress · day 3 of 7 · same point last week: 15h 50m (+35m)</div>
+              <div class="chart">
+                <div class="axis"><span>8h</span><span>4h</span><span>0</span></div>
+                <div class="col" style="height:81%"><i class="c-slate" style="flex:4"></i><i class="c-lilac" style="flex:1"></i><i class="c-ember" style="flex:1.5"></i></div>
+                <div class="col" style="height:94%"><i class="c-slate" style="flex:5"></i><i class="c-meadow" style="flex:1.5"></i><i class="c-lilac" style="flex:1"></i></div>
+                <div class="col" style="height:51%"><i class="c-maize" style="flex:.5"></i><i class="c-slate" style="flex:1.5"></i><i class="c-lilac" style="flex:1.67"></i><i class="c-meadow" style="flex:.4"></i></div>
+                <div class="col future"></div><div class="col future"></div><div class="col future"></div><div class="col future"></div>
+                <div class="tip"><b>Wed Dec 16</b> · 4h 05m so far<br>Meetings 1h 40m · Deep work 1h 30m<br>Admin 30m · Learning 15m<br><span class="link">Open in Journal ↩</span></div>
+              </div>
+              <div class="xl"><span></span><span>Mon</span><span>Tue</span><span class="on">Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              <div style="margin-top:var(--s-3);display:flex;justify-content:space-between;color:var(--ink-3);font-size:var(--fs-11)"><span>Bars: 2 pt gaps, top radius only. Future days dashed.</span><span class="link">Show as table <i class="kbd">T</i></span></div>
+            </div>
+            <aside class="card" style="align-self:start">
+              <div class="micro">By category</div>
+              <div class="srow"><span class="token c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span><span>9h 15m</span><span class="p">56%</span></div>
+              <div class="srow"><span class="token c-lilac"><span class="g"><svg><use href="#i-people"/></svg></span>Meetings</span><span>3h 40m</span><span class="p">22%</span></div>
+              <div class="srow"><span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span><span>1h 45m</span><span class="p">11%</span></div>
+              <div class="srow"><span class="token c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Writing</span><span>1h 15m</span><span class="p">8%</span></div>
+              <div class="srow"><span class="token c-maize"><span class="g"><svg><use href="#i-tray"/></svg></span>Admin</span><span>30m</span><span class="p">3%</span></div>
+              <p class="caption" style="margin-top:var(--s-3)">Click a category to open the Journal with this week and that filter.</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <p class="mk-note">D2: the comparison is against the whole previous week (31h 10m), never a partial one; "so far" and "Week in progress · day 3 of 7" explain the gap. The "same point last week" line is a <span class="mk-proposal">proposal</span> — it is extra context, not the D2 comparison, and can be dropped.</p>
+    </section>
+  </div>
+
+  <div class="mk-grid" style="margin-top:var(--s-8)">
+    <section class="mk-frame" id="s2">
+      <div class="mk-label"><b>S2 · Finished month, table mode</b><span>no "so far" on a finished period</span></div>
+      <div class="desk" style="padding:var(--s-6)">
+        <div class="card" style="background:var(--window)">
+          <div class="hd"><div><div class="micro">Month</div><h2 class="headline" style="font-size:var(--fs-20)">November 2026</h2></div><div class="seg"><span>Day</span><span>Week</span><span class="on">Month</span></div></div>
+          <div class="hero" style="margin-top:var(--s-4)"><div class="big">128<span class="u">h</span>40<span class="u">m</span></div><span class="pill"><b>+3h 20m</b> vs full Oct 1 – 31 (125h 20m)</span></div>
+          <table class="tbl">
+            <tr><th>Category</th><th>Nov</th><th>Oct</th><th>Δ</th></tr>
+            <tr><td>Deep work</td><td>71h 10m</td><td>66h 40m</td><td>+4h 30m</td></tr>
+            <tr><td>Meetings</td><td>29h 05m</td><td>31h 35m</td><td>−2h 30m</td></tr>
+            <tr><td>Learning</td><td>14h 20m</td><td>12h 00m</td><td>+2h 20m</td></tr>
+            <tr><td>Writing</td><td>9h 45m</td><td>10h 45m</td><td>−1h 00m</td></tr>
+            <tr><td>Admin</td><td>4h 20m</td><td>4h 20m</td><td class="f">0</td></tr>
+          </table>
+          <div style="margin-top:var(--s-3);color:var(--ink-3);font-size:var(--fs-11)">Show as chart <i class="kbd">T</i> · ← → previous / next period</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mk-frame" id="s3">
+      <div class="mk-label"><b>S3 · Empty period · no base</b><span>nothing to compare with</span></div>
+      <div class="desk" style="padding:var(--s-6)">
+        <div class="card" style="background:var(--window)">
+          <div class="hd"><div><div class="micro">Day</div><h2 class="headline" style="font-size:var(--fs-20)">Sunday, Dec 13</h2></div><div class="seg"><span class="on">Day</span><span>Week</span><span>Month</span></div></div>
+          <div class="empty"><div class="headline">No time in this period</div><p>Entries you log for Sunday, Dec 13 show up here. <span class="link">Open Journal</span></p></div>
+        </div>
+        <div class="card" style="background:var(--window);margin-top:var(--s-4)">
+          <div class="hero"><div class="big">6<span class="u">h</span>10<span class="u">m</span></div><span class="pill">No time in full Nov 16 – 22 to compare</span></div>
+        </div>
+      </div>
+      <p class="mk-note">A zero base never shows "+∞%" or a percentage; the pill says there is nothing to compare.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

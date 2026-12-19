@@ -1,6 +1,7 @@
 name: TimeTracker
 options:
   bundleIdPrefix: dev.hesoyam
+  developmentLanguage: en
   deploymentTarget:
     macOS: "26.0"
 packages:

@@ -32,7 +32,7 @@ struct RunningTimerView: View {
                     .lineLimit(2)
             }
             notesEditor
-            Button("Остановить", action: model.stopTimer)
+            Button("Stop", action: model.stopTimer)
                 .buttonStyle(.primary)
                 .keyboardShortcut(.defaultAction)
         }
@@ -74,7 +74,7 @@ struct RunningTimerView: View {
         )
         .overlay(alignment: .topLeading) {
             if notes.isEmpty {
-                Text("Описание")
+                Text("Note")
                     .typeRole(.body)
                     .foregroundStyle(Color.textTertiary)
                     .padding(.horizontal, Space.x3 + 5)

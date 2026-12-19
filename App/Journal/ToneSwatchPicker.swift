@@ -2,18 +2,9 @@ import SwiftUI
 
 /// Pure facts about a swatch, kept out of the view so tests can pin them.
 enum ToneSwatch {
-    /// Russian name read by VoiceOver and shown in the tooltip.
+    /// English slot name read by VoiceOver and shown in the tooltip (INV-15).
     static func displayName(_ tone: CategoryTone) -> String {
-        switch tone {
-        case .clay: "Глина"
-        case .ochre: "Охра"
-        case .moss: "Мох"
-        case .lagoon: "Лагуна"
-        case .slate: "Сланец"
-        case .plum: "Слива"
-        case .rose: "Роза"
-        case .taupe: "Тауп"
-        }
+        tone.displayName
     }
 
     /// A stored hex (even an old bright one) selects the tone it maps to.
@@ -22,7 +13,7 @@ enum ToneSwatch {
     }
 
     static func accessibilityName(_ tone: CategoryTone, isSelected: Bool) -> String {
-        isSelected ? "\(displayName(tone)), выбран" : displayName(tone)
+        isSelected ? "\(displayName(tone)), selected" : displayName(tone)
     }
 }
 
@@ -43,7 +34,7 @@ struct ToneSwatchPicker: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Цвет категории")
+        .accessibilityLabel("Category color")
     }
 
     private func swatch(_ tone: CategoryTone) -> some View {

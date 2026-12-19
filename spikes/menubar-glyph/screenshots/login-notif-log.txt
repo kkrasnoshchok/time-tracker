@@ -1,0 +1,5 @@
+2026-12-16T17:24:31Z launch mode=extra glyph=symbol pid=14392 loginStatus=notFound
+2026-12-16T17:24:31Z login.register ok status=enabled
+2026-12-16T17:24:31Z login.unregister ok status=notRegistered
+2026-12-16T17:24:31Z notif.settings authorizationStatus=0 alert=0 sound=0
+2026-12-16T17:40:23Z launch mode=extra glyph=symbol pid=39057 loginStatus=notRegistered

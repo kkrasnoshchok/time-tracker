@@ -4,18 +4,18 @@ import Testing
 struct ToneSwatchTests {
     @Test func currentToneIsSelectedByMapping() {
         // A bright stored hex selects the tone it maps to.
-        #expect(ToneSwatch.isSelected(.clay, storedHex: "#FF9F0A"))
-        #expect(!ToneSwatch.isSelected(.ochre, storedHex: "#FF9F0A"))
+        #expect(ToneSwatch.isSelected(.ember, storedHex: "#FF9F0A"))
+        #expect(!ToneSwatch.isSelected(.maize, storedHex: "#FF9F0A"))
     }
 
     @Test func exactlyOneSwatchSelected() {
-        let selected = CategoryTone.allCases.filter { ToneSwatch.isSelected($0, storedHex: "#6F86A0") }
+        let selected = CategoryTone.allCases.filter { ToneSwatch.isSelected($0, storedHex: "#4F86C3") }
         #expect(selected == [.slate])
     }
 
     @Test func accessibilityNameHasToneAndState() {
-        #expect(ToneSwatch.accessibilityName(.moss, isSelected: false) == "Мох")
-        #expect(ToneSwatch.accessibilityName(.moss, isSelected: true) == "Мох, выбран")
+        #expect(ToneSwatch.accessibilityName(.meadow, isSelected: false) == "Meadow")
+        #expect(ToneSwatch.accessibilityName(.meadow, isSelected: true) == "Meadow, selected")
     }
 
     @Test func everyToneHasAName() {

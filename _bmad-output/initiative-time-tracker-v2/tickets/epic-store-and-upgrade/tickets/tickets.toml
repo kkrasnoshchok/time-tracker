@@ -1,0 +1,72 @@
+# E02 Store and upgrade — entries in build order. Sliced 2026-12-16 by Sofia (headless) from the refined epic file.
+# One ordered lane: every story touches Schema/, Upgrade/ or Store/.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The v1 fixture upgrades to a verified SchemaV2 staging store"
+description = "Offline in Core, a copy of the v1 fixture goes through snapshot, one lightweight V1 to V2 stage and the activity backfill, and the verifier reports 0 diffs while the snapshot keeps every tag."
+verify = "The upgrade drill on a copy of the E01a fixture prints 0 count, UUID, field and link diffs for staging, and the snapshot manifest lists the v1 tag and link counts."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11", "E02-REQ-12"]
+okrs = ["OKR-4"]
+invariants = ["INV-3", "INV-4", "INV-5", "INV-7", "INV-12", "INV-13", "INV-16", "INV-17"]
+after = ["1.1", "1.2", "1.3"]
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Activation survives an interruption at every journal state"
+description = "A verified staging store becomes the live store through a persisted journal, and a stop before or during activation leaves a store the next start can finish or roll back."
+verify = "Interruption tests cut the upgrade at each journal state through injected file operations; every restart ends with a live V2 store or the untouched v1 files."
+covers = ["E02-REQ-13", "E02-REQ-14", "E02-REQ-15"]
+okrs = ["OKR-4"]
+invariants = ["INV-5", "INV-6", "INV-7"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The app opens v1 data as v2 or shows recovery"
+description = "The app starts through StoreBootstrap on SchemaV2, shows a recovery screen instead of crashing, seeds categories only on a fresh install, and exports CSV without tags; tag code and the SQLite export are gone."
+verify = "Launching a DEBUG build on a copy of the fixture shows the migrated entries; a damaged copy shows the recovery screen; the CSV of the migrated fixture equals the v1 CSV minus tags."
+covers = ["E02-REQ-16", "E02-REQ-17", "E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22"]
+okrs = ["OKR-4"]
+invariants = ["INV-6", "INV-9", "INV-11", "INV-12", "INV-17"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Start, switch and stop are one save each"
+description = "Every user intent is one TimeStore call with one save: switch closes the previous entry at the new start, a repeated start with the same ID writes nothing, and a failed save leaves no partial change."
+verify = "Store tests show a switch in one save, a double start giving one entry, and a forced save failure leaving the context unchanged."
+covers = ["E02-REQ-23", "E02-REQ-24", "E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-8", "INV-16"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Recent activities and period reads come off the main actor"
+description = "Recent activities and period entries are read by a background reader as value snapshots with a revision, the palette shows the v1 recent items for the migrated fixture, and the 50k readings are recorded."
+verify = "Reader tests run off the main actor; the recents of the migrated fixture equal v1's; measurement.md gets the E02 rows for palette.open and the Month read."
+covers = ["E02-REQ-29", "E02-REQ-30", "E02-REQ-31", "E02-REQ-32"]
+okrs = ["OKR-2", "OKR-5"]
+invariants = ["INV-3", "INV-12"]
+after = [4]
+hitl = true
+risk = "medium"
+refine = true

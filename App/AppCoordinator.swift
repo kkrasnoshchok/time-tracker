@@ -12,5 +12,8 @@ final class AppCoordinator {
             onTogglePalette: { [palette] in palette.toggle() },
             onOpenJournal: { AppRouter.shared.openJournal() }
         )
+        #if DEBUG
+        if let runs = PerfHarness.paletteRuns() { PerfHarness.start(runs: runs, palette: palette) }
+        #endif
     }
 }

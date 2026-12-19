@@ -7,8 +7,6 @@ public struct EntryDraft: Equatable, Sendable {
     public var end: Date?
     public var categoryID: UUID?
     public var title: String
-    /// Free text such as `#a #b`; see `TagInput`.
-    public var tags: String
     public var notes: String
 
     public init(
@@ -16,14 +14,12 @@ public struct EntryDraft: Equatable, Sendable {
         end: Date?,
         categoryID: UUID?,
         title: String = "",
-        tags: String = "",
         notes: String = ""
     ) {
         self.start = start
         self.end = end
         self.categoryID = categoryID
         self.title = title
-        self.tags = tags
         self.notes = notes
     }
 
@@ -33,7 +29,6 @@ public struct EntryDraft: Equatable, Sendable {
             end: entry.end,
             categoryID: entry.category?.id,
             title: entry.title ?? "",
-            tags: TagInput.format(entry.tagList.map(\.name).sorted()),
             notes: entry.notes ?? ""
         )
     }

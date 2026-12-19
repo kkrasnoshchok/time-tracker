@@ -20,7 +20,7 @@ public enum DurationFormat {
         let total = Int(max(0, interval))
         let hours = total / 3600
         let minutes = total % 3600 / 60
-        if hours == 0 { return "\(minutes) мин" }
-        return minutes == 0 ? "\(hours) ч" : "\(hours) ч \(minutes) мин"
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
     }
 }

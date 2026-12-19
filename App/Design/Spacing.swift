@@ -12,15 +12,15 @@ enum Space {
     static let x8: CGFloat = 32
     static let x10: CGFloat = 40
     static let rowHeight: CGFloat = 44
-    static let paletteFieldHeight: CGFloat = 60
+    static let paletteFieldHeight: CGFloat = 62
     static let suggestionRowHeight: CGFloat = 40
 }
 
 /// Corner radii. `pill` is large enough to round any control fully.
 enum Radius {
-    static let input: CGFloat = 8
+    static let input: CGFloat = 7
     static let row: CGFloat = 10
-    static let card: CGFloat = 16
-    static let panel: CGFloat = 20
+    static let card: CGFloat = 14
+    static let panel: CGFloat = 16
     static let pill: CGFloat = 9999
 }

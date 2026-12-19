@@ -55,4 +55,16 @@ enum CategoryResolver {
         guard Self.split(split.inputAfterBackspace, among: names) == nil else { return nil }
         return split.prefix.dropLast().count
     }
+
+    enum Backspace: Equatable {
+        /// First ⌫ at the field start: the chip gets a ring, nothing is deleted yet.
+        case arm
+        /// Second ⌫: the chip turns back into editable text.
+        case dissolve
+    }
+
+    /// Armed backspace (E03A-REQ-12), like a two-step confirm in a TS reducer.
+    static func backspace(armed: Bool) -> Backspace {
+        armed ? .dissolve : .arm
+    }
 }

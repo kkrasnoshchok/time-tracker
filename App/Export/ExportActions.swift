@@ -5,23 +5,16 @@ import UniformTypeIdentifiers
 /// Save-panel wrappers around the exporters from `TimeTrackerCore`.
 @MainActor
 enum ExportActions {
-    /// Both return the problem text for the caller's error strip, or `nil` when the file
+    /// Returns the problem text for the caller's error strip, or `nil` when the file
     /// was written or the person cancelled the save panel.
     static func exportCSV(_ rows: [ExportRow]) -> String? {
-        guard let url = askForFile(name: "time-tracker.csv", type: .commaSeparatedText) else { return nil }
-        do {
-            try CSVExporter.csv(rows).write(to: url, atomically: true, encoding: .utf8)
-            return nil
-        } catch {
-            return ExportProblem.message(error)
-        }
+        exportCSV { CSVExporter.csv(rows) }
     }
 
-    static func exportSQLite(_ rows: [ExportRow]) -> String? {
-        let sqlite = UTType(filenameExtension: "sqlite") ?? .data
-        guard let url = askForFile(name: "time-tracker.sqlite", type: sqlite) else { return nil }
+    static func exportCSV(_ contents: () throws -> String) -> String? {
+        guard let url = askForFile(name: "time-tracker.csv", type: .commaSeparatedText) else { return nil }
         do {
-            try SQLiteExporter.write(rows, to: url)
+            try contents().write(to: url, atomically: true, encoding: .utf8)
             return nil
         } catch {
             return ExportProblem.message(error)

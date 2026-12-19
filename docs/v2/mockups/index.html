@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TT v2 mockups — prototype B</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="mockup.js"></script>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-4); }
+  .c { display: block; text-decoration: none; color: inherit; padding: var(--s-4); border-radius: var(--r-lg); background: var(--raised); box-shadow: var(--elev-1); }
+  .c:hover { background: color-mix(in srgb, var(--accent) 4%, var(--raised)); }
+  .c h2 { font-size: var(--fs-16); margin: 0 0 var(--s-2); }
+  .c p { margin: 0; color: var(--ink-2); }
+  .c .micro { display: block; margin-bottom: var(--s-2); }
+  table { border-collapse: collapse; width: 100%; margin-top: var(--s-3); }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font-size: var(--fs-11); color: var(--ink-3); text-transform: uppercase; letter-spacing: .07em; }
+  h3 { font-size: var(--fs-16); margin: var(--s-8) 0 var(--s-2); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); vertical-align: -1px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<nav class="mk-bar">
+  <a href="index.html" aria-current="page">Overview</a>
+  <a href="palette.html">Palette</a>
+  <a href="popover.html">Menu bar &amp; popover</a>
+  <a href="journal.html">Journal</a>
+  <a href="stats.html">Stats</a>
+  <span class="spacer"></span>
+  <div class="mk-theme" role="group" aria-label="Theme"><button data-mode="system">System</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
+</nav>
+<main class="mk-page">
+  <h1 class="mk-h1">Time Tracker v2 — prototype B mockups</h1>
+  <p class="mk-lead">Static HTML mockups of the four v2 surfaces, drawn from <a href="../DESIGN.md">DESIGN.md</a> (Luminous tokens, 6-step type scale) and the decisions of 2026-12-14: D1 prototype B everywhere, D2 comparison with the full previous period, D3 palette closes at once and the note comes later through <code>//</code>, ⌃⌥N, the nudge or "+ Add note". Behavior rules live in <a href="../EXPERIENCE.md">EXPERIENCE.md</a>; where the two disagree, EXPERIENCE.md wins for behavior and DESIGN.md for visuals. Open from disk, no network. Status: draft 2026-12-16, author sign-off PENDING (Vadim).</p>
+
+  <div class="cards">
+    <a class="c" href="palette.html"><span class="micro">E01b S1 · E03a</span><h2>Palette</h2><p>Ghost chip, completion, <code>-15m</code>, <code>// note</code>, unknown word, errors, ⌘/ cheat sheet, after Return.</p></a>
+    <a class="c" href="popover.html"><span class="micro">E01b S1 · E03b</span><h2>Menu bar &amp; popover</h2><p>Minutes in the menu bar, seconds and note in the popover, idle, ⌃⌥N, save error, nudge.</p></a>
+    <a class="c" href="journal.html"><span class="micro">E01b S2 · E04</span><h2>Journal</h2><p>Day strip, gap with "+ Log 20m", inline composer with overlap and Trim, "+ Add note", undo, empty day.</p></a>
+    <a class="c" href="stats.html"><span class="micro">E01b S2 · E05</span><h2>Stats</h2><p>Full previous period, "so far", "Week in progress · day 3 of 7", table mode, empty and zero base.</p></a>
+  </div>
+
+  <h3>What these mockups do not show</h3>
+  <p class="mk-lead" style="margin:0">No pause or resume state (there is none in v2). No tags. Categories, Settings and onboarding stay as prototype B. Fonts: Chromium shows system-ui for SF Pro and falls back for SF Mono and New York; check type in Safari or SwiftUI.</p>
+
+  <h3>Sample data</h3>
+  <table>
+    <tr><th>Category</th><th>Slot</th><th>Activities used</th></tr>
+    <tr><td><span class="sw c-slate"></span>Deep work</td><td>Slate</td><td>Time tracker v2</td></tr>
+    <tr><td><span class="sw c-lilac"></span>Meetings</td><td>Lilac</td><td>Team sync</td></tr>
+    <tr><td><span class="sw c-meadow"></span>Learning</td><td>Meadow</td><td>Reading, Swift course</td></tr>
+    <tr><td><span class="sw c-ember"></span>Writing</td><td>Ember</td><td>Spec draft</td></tr>
+    <tr><td><span class="sw c-maize"></span>Admin</td><td>Maize</td><td>Inbox</td></tr>
+    <tr><td><span class="sw c-clay"></span>(next free)</td><td>Clay</td><td>offered for a new category</td></tr>
+  </table>
+  <p class="mk-note">"Now" is Wednesday, Dec 16 2026, 14:25 (week starts Monday). Dark theme is blue-black; Deep Green is not used.</p>
+</main>
+</body>
+</html>

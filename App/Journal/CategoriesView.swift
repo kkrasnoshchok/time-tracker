@@ -24,9 +24,9 @@ struct CategoriesView: View {
             .scrollContentBackground(.hidden)
             .card()
             HStack(spacing: Space.x3) {
-                InputField("Новая категория", text: $newName)
+                InputField("New category", text: $newName)
                     .onSubmit(add)
-                Button("Добавить", action: add)
+                Button("Add", action: add)
                     .buttonStyle(.primary)
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -104,12 +104,12 @@ private struct CategoryRow: View {
     var body: some View {
         HStack(spacing: Space.x3) {
             ToneSwatchPicker(storedHex: category.colorHex, onSelect: select)
-            InputField("Название", text: $name)
+            InputField("Name", text: $name)
                 .onSubmit(rename)
-            Text("\(category.entries?.count ?? 0) записей")
+            Text("\(category.entries?.count ?? 0) entries")
                 .typeRole(.caption)
                 .foregroundStyle(Color.textSecondary)
-            Button("Удалить", systemImage: "trash", role: .destructive, action: onDelete)
+            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.ghost)
         }
@@ -147,23 +147,23 @@ private struct MoveEntriesSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            Text("В «\(category.name)» есть записи (\(category.entries?.count ?? 0)).")
+            Text("“\(category.name)” has entries (\(category.entries?.count ?? 0)).")
                 .typeRole(.bodyEmphasis)
                 .foregroundStyle(Color.textPrimary)
-            Text("Перенесите их в другую категорию, затем эта категория будет удалена.")
+            Text("Move them to another category; then this category is deleted.")
                 .typeRole(.body)
                 .foregroundStyle(Color.textSecondary)
             // Native menu `Picker`, like in the entry form (design session owns restyling it).
-            Picker("Перенести в", selection: $destinationID) {
+            Picker("Move to", selection: $destinationID) {
                 ForEach(others) { Text($0.name).tag(UUID?.some($0.id)) }
             }
             .typeRole(.body)
             HStack {
-                Button("Отмена", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }
                     .buttonStyle(.ghost)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Перенести и удалить", role: .destructive, action: moveAndDelete)
+                Button("Move and delete", role: .destructive, action: moveAndDelete)
                     .buttonStyle(.primary)
                     .keyboardShortcut(.defaultAction)
                     .disabled(destinationID == nil)

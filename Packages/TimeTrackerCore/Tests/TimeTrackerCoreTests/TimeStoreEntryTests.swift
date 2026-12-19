@@ -22,49 +22,62 @@ struct TimeStoreEntryTests {
     @discardableResult
     private func addClosed(_ start: Date, _ end: Date, title: String? = nil) throws -> TimeEntry {
         try store.addEntry(
-            span: span(start, end), category: work, title: title, tags: [], notes: nil, allowOverlap: true
+            span: span(start, end), category: work, title: title, notes: nil, allowOverlap: true
         )
     }
 
     // MARK: Timer
 
     @Test func startCreatesRunningEntry() throws {
-        let entry = try store.startTimer(category: work, title: "  созвон  ", tags: ["a", "A", "b"])
+        let entry = try store.startTimer(category: work, title: "  созвон  ")
         #expect(entry.start == at(10))
         #expect(entry.end == nil)
         #expect(entry.title == "созвон")
         #expect(entry.category === work)
-        #expect(entry.tagList.map(\.name).sorted() == ["a", "b"])
         #expect(store.runningEntry() === entry)
     }
 
+    @Test func startSavesTheNoteInTheSameSave() throws {
+        let revision = store.revision
+        let entry = try store.startTimer(category: work, title: "созвон", notes: "  agenda // v2  ")
+        #expect(entry.notes == "agenda // v2")
+        #expect(store.revision == revision + 1)
+        let fresh = try store.startTimer(
+            id: UUID(), newCategoryName: "Сад", colorHex: "#111111", title: nil, notes: "soil"
+        )
+        #expect(fresh.notes == "soil")
+        let activity = try #require(entry.activity)
+        let repeated = try store.startTimer(id: UUID(), activity: activity, notes: "   ")
+        #expect(repeated.notes == nil)
+    }
+
     @Test func blankTitleIsStoredAsNil() throws {
-        let entry = try store.startTimer(category: work, title: "   ", tags: [])
+        let entry = try store.startTimer(category: work, title: "   ")
         #expect(entry.title == nil)
     }
 
     @Test func secondStartStopsPreviousAtNewStart() throws {
-        let first = try store.startTimer(category: work, title: nil, tags: [])
+        let first = try store.startTimer(category: work, title: nil)
         time.current = at(10, 30)
-        let second = try store.startTimer(category: study, title: nil, tags: [])
+        let second = try store.startTimer(category: study, title: nil)
         #expect(first.end == at(10, 30))
         #expect(second.end == nil)
         #expect(store.runningEntry() === second)
     }
 
     @Test func startWithOffsetStopsPreviousAtOffsetStart() throws {
-        let first = try store.startTimer(category: work, title: nil, tags: [])
+        let first = try store.startTimer(category: work, title: nil)
         time.current = at(10, 30)
-        let second = try store.startTimer(category: study, title: nil, tags: [], startedAt: at(10, 10))
+        let second = try store.startTimer(category: study, title: nil, startedAt: at(10, 10))
         #expect(first.end == at(10, 10))
         #expect(second.start == at(10, 10))
     }
 
     @Test func startBeforeRunningStartThrowsAndKeepsRunningTimer() throws {
-        let first = try store.startTimer(category: work, title: nil, tags: [])
+        let first = try store.startTimer(category: work, title: nil)
         time.current = at(10, 30)
         #expect(throws: StoreError.endBeforeStart) {
-            try store.startTimer(category: study, title: nil, tags: [], startedAt: at(9, 50))
+            try store.startTimer(category: study, title: nil, startedAt: at(9, 50))
         }
         #expect(first.end == nil)
         #expect(store.runningEntry() === first)
@@ -72,7 +85,7 @@ struct TimeStoreEntryTests {
 
     @Test func startInFutureThrows() {
         #expect(throws: StoreError.startInFuture) {
-            try store.startTimer(category: work, title: nil, tags: [], startedAt: at(10, 5))
+            try store.startTimer(category: work, title: nil, startedAt: at(10, 5))
         }
         #expect(store.runningEntry() == nil)
     }
@@ -81,17 +94,17 @@ struct TimeStoreEntryTests {
         time.current = at(12)
         let closed = try addClosed(at(10), at(11))
         #expect(throws: StoreError.overlap([closed.id])) {
-            try store.startTimer(category: work, title: nil, tags: [], startedAt: at(10, 30))
+            try store.startTimer(category: work, title: nil, startedAt: at(10, 30))
         }
         #expect(store.runningEntry() == nil)
         let forced = try store.startTimer(
-            category: work, title: nil, tags: [], startedAt: at(10, 30), allowOverlap: true
+            category: work, title: nil, startedAt: at(10, 30), allowOverlap: true
         )
         #expect(store.runningEntry() === forced)
     }
 
     @Test func stopSetsEndToNow() throws {
-        let entry = try store.startTimer(category: work, title: nil, tags: [])
+        let entry = try store.startTimer(category: work, title: nil)
         time.current = at(10, 45)
         let stopped = try store.stopTimer()
         #expect(stopped === entry)
@@ -100,7 +113,7 @@ struct TimeStoreEntryTests {
     }
 
     @Test func stopWhenClockWentBackNeverProducesEndBeforeStart() throws {
-        let entry = try store.startTimer(category: work, title: nil, tags: [])
+        let entry = try store.startTimer(category: work, title: nil)
         time.current = at(9, 55)
         try store.stopTimer()
         #expect(entry.end == at(10))
@@ -120,7 +133,7 @@ struct TimeStoreEntryTests {
 
         var first: TimeStore? = try TimeStore(container: TimeStore.makeContainer(storeURL: url), time: time)
         let category = try #require(first).addCategory(name: "Работа", colorHex: "#0A84FF")
-        try #require(first).startTimer(category: category, title: "долгая задача", tags: [])
+        try #require(first).startTimer(category: category, title: "долгая задача")
         first = nil
 
         let second = try TimeStore(container: TimeStore.makeContainer(storeURL: url), time: time)
@@ -135,26 +148,25 @@ struct TimeStoreEntryTests {
         time.current = at(12)
         let entry = try store.addEntry(
             span: span(at(9), at(10)), category: study, title: "лекция",
-            tags: ["swift"], notes: "заметки", allowOverlap: false
+            notes: "заметки", allowOverlap: false
         )
         #expect(entry.start == at(9) && entry.end == at(10))
         #expect(entry.category === study)
         #expect(entry.title == "лекция" && entry.notes == "заметки")
-        #expect(entry.tagList.map(\.name) == ["swift"])
     }
 
     @Test func addEntryRejectsOverlapWithIds() throws {
         time.current = at(12)
         let existing = try addClosed(at(9), at(10))
         #expect(throws: StoreError.overlap([existing.id])) {
-            try store.addEntry(span: span(at(9, 30), at(10, 30)), category: work, title: nil, tags: [], notes: nil)
+            try store.addEntry(span: span(at(9, 30), at(10, 30)), category: work, title: nil, notes: nil)
         }
     }
 
     @Test func addEntryTouchingNeighborIsAllowed() throws {
         time.current = at(12)
         try addClosed(at(9), at(10))
-        let touching = try store.addEntry(span: span(at(10), at(11)), category: work, title: nil, tags: [], notes: nil)
+        let touching = try store.addEntry(span: span(at(10), at(11)), category: work, title: nil, notes: nil)
         #expect(touching.start == at(10))
     }
 
@@ -162,34 +174,34 @@ struct TimeStoreEntryTests {
         time.current = at(12)
         try addClosed(at(9), at(10))
         try store.addEntry(
-            span: span(at(9, 30), at(10, 30)), category: work, title: nil, tags: [], notes: nil, allowOverlap: true
+            span: span(at(9, 30), at(10, 30)), category: work, title: nil, notes: nil, allowOverlap: true
         )
         #expect(store.entries(from: at(0), to: at(23)).count == 2)
     }
 
     @Test func addEntryRejectsOverlapWithRunningTimer() throws {
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         time.current = at(11)
         #expect(throws: StoreError.overlap([running.id])) {
-            try store.addEntry(span: span(at(10, 20), at(10, 40)), category: work, title: nil, tags: [], notes: nil)
+            try store.addEntry(span: span(at(10, 20), at(10, 40)), category: work, title: nil, notes: nil)
         }
     }
 
     @Test func addEntryWithFutureStartThrows() throws {
         #expect(throws: StoreError.startInFuture) {
-            try store.addEntry(span: span(at(11), at(12)), category: work, title: nil, tags: [], notes: nil)
+            try store.addEntry(span: span(at(11), at(12)), category: work, title: nil, notes: nil)
         }
     }
 
     @Test func addEntryWithFutureEndThrows() throws {
         #expect(throws: StoreError.endInFuture) {
-            try store.addEntry(span: span(at(9), at(11)), category: work, title: nil, tags: [], notes: nil)
+            try store.addEntry(span: span(at(9), at(11)), category: work, title: nil, notes: nil)
         }
     }
 
     @Test func addEntryWithoutEndIsRejected() throws {
         #expect(throws: StoreError.missingEnd) {
-            try store.addEntry(span: span(at(9), nil), category: work, title: nil, tags: [], notes: nil)
+            try store.addEntry(span: span(at(9), nil), category: work, title: nil, notes: nil)
         }
     }
 
@@ -200,19 +212,18 @@ struct TimeStoreEntryTests {
         let entry = try addClosed(at(9), at(10), title: "старое")
         let id = entry.id
         try store.update(
-            entry, span: span(at(9, 15), at(10, 45)), category: study, title: "новое", tags: ["x"], notes: "описание"
+            entry, span: span(at(9, 15), at(10, 45)), category: study, title: "новое", notes: "описание"
         )
         #expect(entry.id == id)
         #expect(entry.start == at(9, 15) && entry.end == at(10, 45))
         #expect(entry.category === study)
         #expect(entry.title == "новое" && entry.notes == "описание")
-        #expect(entry.tagList.map(\.name) == ["x"])
     }
 
     @Test func updateOverlapCheckExcludesItself() throws {
         time.current = at(12)
         let entry = try addClosed(at(9), at(10))
-        try store.update(entry, span: span(at(9, 10), at(10, 10)), category: work, title: nil, tags: [], notes: nil)
+        try store.update(entry, span: span(at(9, 10), at(10, 10)), category: work, title: nil, notes: nil)
         #expect(entry.start == at(9, 10))
     }
 
@@ -221,7 +232,7 @@ struct TimeStoreEntryTests {
         let first = try addClosed(at(9), at(10))
         let second = try addClosed(at(10), at(11))
         #expect(throws: StoreError.overlap([first.id])) {
-            try store.update(second, span: span(at(9, 30), at(11)), category: work, title: nil, tags: [], notes: nil)
+            try store.update(second, span: span(at(9, 30), at(11)), category: work, title: nil, notes: nil)
         }
         #expect(second.start == at(10))
     }
@@ -229,10 +240,10 @@ struct TimeStoreEntryTests {
     @Test func updateCannotCreateSecondRunningEntry() throws {
         time.current = at(12)
         let closed = try addClosed(at(8), at(9))
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         #expect(throws: StoreError.overlap([running.id])) {
             try store.update(
-                closed, span: span(at(8), nil), category: work, title: nil, tags: [], notes: nil, allowOverlap: true
+                closed, span: span(at(8), nil), category: work, title: nil, notes: nil, allowOverlap: true
             )
         }
     }
@@ -256,19 +267,22 @@ struct TimeStoreEntryTests {
     }
 
     @Test func entriesQueryIncludesRunningEntry() throws {
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         #expect(store.entries(from: at(0), to: at(23)).first === running)
     }
 
-    @Test func recentTitlesOrderedByFrequencyThenRecency() throws {
+    @Test func recentTitlesOrderedByFrequencyThenRecency() async throws {
         time.current = at(20)
         try addClosed(at(1), at(2), title: "созвон")
         try addClosed(at(2), at(3), title: "код")
         try addClosed(at(3), at(4), title: "созвон")
         try addClosed(at(4), at(5), title: "почта")
         try addClosed(at(5), at(6), title: nil)
-        #expect(store.recentTitles(limit: 10) == ["созвон", "почта", "код"])
-        #expect(store.recentTitles(limit: 1) == ["созвон"])
+        let reader = store.reader
+        let all = try await reader.recents(limit: 10, revision: store.revision)
+        let top = try await reader.recents(limit: 1, revision: store.revision)
+        #expect(all.values.map(\.name) == ["созвон", "почта", "код"])
+        #expect(top.values.map(\.name) == ["созвон"])
     }
 
     @Test func lastEntryReturnsMostRecentlyStarted() throws {
@@ -296,22 +310,21 @@ struct TimeStoreNotesTests {
     }
 
     @Test func setNotesStoresTrimmedTextOnRunningEntry() throws {
-        let entry = try store.startTimer(category: work, title: nil, tags: [])
+        let entry = try store.startTimer(category: work, title: nil)
         try store.setNotes("  что сделал  ", for: entry)
         #expect(store.runningEntry()?.notes == "что сделал")
     }
 
     @Test func blankNotesClearTheField() throws {
-        let entry = try store.startTimer(category: work, title: nil, tags: [])
+        let entry = try store.startTimer(category: work, title: nil)
         try store.setNotes("текст", for: entry)
         try store.setNotes("   \n ", for: entry)
         #expect(entry.notes == nil)
     }
 
     @Test func setNotesDoesNotTouchOtherFields() throws {
-        let entry = try store.startTimer(category: work, title: "созвон", tags: ["a"])
+        let entry = try store.startTimer(category: work, title: "созвон")
         try store.setNotes("описание", for: entry)
         #expect(entry.title == "созвон" && entry.start == at(10) && entry.end == nil)
-        #expect(entry.tagList.map(\.name) == ["a"])
     }
 }

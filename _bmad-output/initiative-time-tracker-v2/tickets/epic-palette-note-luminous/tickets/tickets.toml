@@ -1,0 +1,51 @@
+# E03a Palette, note and Luminous — entries in build order. Sliced 2026-12-16 by Sofia (headless), PRELIMINARY:
+# based on DESIGN.md and the E01b palette mockup drafts before author sign-off. Entries stay thin (refine = true); detail at pickup.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Luminous tokens re-skin the app in light and blue-black dark"
+description = "The token layer holds the Luminous colors, the 6-step type scale, motion tokens and the category slot mapping, and the existing v1 screens render from it in light and blue-black dark with the token guard green."
+verify = "scripts/check-tokens.sh and scripts/test-check-tokens.sh exit 0; the component gallery and v1 screens in both themes match the E01b mockup colors; the re-run contrast table is committed."
+covers = ["E03A-REQ-01", "E03A-REQ-02", "E03A-REQ-03", "E03A-REQ-04", "E03A-REQ-05", "E03A-REQ-06", "E03A-REQ-07", "E03A-REQ-08"]
+invariants = ["INV-14"]
+context = ["docs/v2/DESIGN.md", "docs/v2/EXPERIENCE.md", "docs/v2/mockups/tokens.css", "App/Design/ColorToken.swift", "App/Design/Typography.swift", "scripts/check-tokens.sh"]
+references = ["design — docs/v2/DESIGN.md, sections Colors, Typography, Motion", "experience — docs/v2/EXPERIENCE.md#type-role-mapping", "mockups — docs/v2/mockups/tokens.css", "architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (OQ-19)"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+unknown = "OQ-27: which 6-step size does each DESIGN.md role (12, 14, 15, 17, 38, 46) take — Sally's mapping in EXPERIENCE.md or another?"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Start a new activity with a shift and a note in one line"
+description = "From the palette hotkey the author types an activity, an optional -15m and a // note, presses Return once, and the entry starts with the note while the palette closes at once; bad shifts show an error and start nothing."
+verify = "UI test: ⌃⌥T, type 'Reading -15m // ch. 4', Return → one running entry 15 min old with the note, palette closed, action count recorded (OKR-1); '-15h' shows the error and no entry; palette.open p95 on 50k entries recorded (OKR-2)."
+covers = ["E03A-REQ-09", "E03A-REQ-10", "E03A-REQ-13", "E03A-REQ-14", "E03A-REQ-15", "E03A-REQ-16", "E03A-REQ-17", "E03A-REQ-18", "E03A-REQ-19", "E03A-REQ-21", "E03A-REQ-22", "E03A-REQ-23", "E03A-REQ-24", "E03A-REQ-25", "E03A-REQ-26"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-8", "INV-9", "INV-12", "INV-14", "INV-15"]
+context = ["docs/v2/DESIGN.md", "docs/v2/EXPERIENCE.md", "docs/v2/mockups/palette.html", "Packages/TimeTrackerCore/Sources/TimeTrackerCore/Palette/PaletteParser.swift", "Packages/TimeTrackerCore/Sources/TimeTrackerCore/Palette/PaletteViewModel.swift", "_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md"]
+references = ["design — docs/v2/DESIGN.md, section Components (palette)", "experience — docs/v2/EXPERIENCE.md#palette-grammar", "experience — docs/v2/EXPERIENCE.md#palette-errors", "mockups — docs/v2/mockups/palette.html", "architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-9, AD-10, AD-11, AD-12, AD-13, AD-17, AD-19)"]
+after = [1, "2.1", "1.3"]
+hitl = true
+risk = "high"
+refine = true
+plan_checkpoint = true
+unknown = "OQ-23 and OQ-24: grammar for an unknown first word and the shift limits — confirm Sally's proposals in EXPERIENCE.md."
+
+[[entry]]
+id = 3
+type = "story"
+title = "Pick or create the category from the palette by keyboard"
+description = "The author completes a category with ⇥, arms and clears the chip with ⌫, picks another category from the list, or creates a new category with the next free color without leaving the palette."
+verify = "UI test: 'wri' ⇥ gives the Writing chip; ⌫ at the field start arms then clears the chip; an unknown first word offers 'New category “Word”' and creates it with the next free slot; a failed save keeps the text."
+covers = ["E03A-REQ-11", "E03A-REQ-12", "E03A-REQ-20"]
+invariants = ["INV-8", "INV-9", "INV-14", "INV-15"]
+context = ["docs/v2/EXPERIENCE.md", "docs/v2/mockups/palette.html", "Packages/TimeTrackerCore/Sources/TimeTrackerCore/Palette/PaletteParser.swift"]
+references = ["experience — docs/v2/EXPERIENCE.md#palette-grammar", "mockups — docs/v2/mockups/palette.html", "design — docs/v2/DESIGN.md, section Components (category token)"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true

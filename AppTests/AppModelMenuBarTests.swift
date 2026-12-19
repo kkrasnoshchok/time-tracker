@@ -20,26 +20,26 @@ struct AppModelMenuBarTests {
     @Test func idleHasNoTitleAndIdleSpokenLabel() throws {
         let (model, _) = try makeModel()
         #expect(model.menuBarTitle == nil)
-        #expect(model.menuBarAccessibilityLabel == "Таймер не запущен")
+        #expect(model.menuBarAccessibilityLabel == "No timer running")
     }
 
     @Test func runningPassesCategoryAndElapsedToBothLabels() throws {
         let (model, store) = try makeModel()
         let work = try store.addCategory(name: "Работа", colorHex: "#0A84FF")
         try store.startTimer(
-            category: work, title: nil, tags: [], startedAt: now.addingTimeInterval(-725))
+            category: work, title: nil, startedAt: now.addingTimeInterval(-725))
         model.refresh()
         #expect(model.menuBarTitle == "Работа 12:05")
-        #expect(model.menuBarAccessibilityLabel == "Работа, 12 мин")
+        #expect(model.menuBarAccessibilityLabel == "Работа, 12 min")
     }
 
     @Test func runningUnderAMinuteIsSpokenAsLessThanAMinute() throws {
         let (model, store) = try makeModel()
         let work = try store.addCategory(name: "Работа", colorHex: "#0A84FF")
         try store.startTimer(
-            category: work, title: nil, tags: [], startedAt: now.addingTimeInterval(-30))
+            category: work, title: nil, startedAt: now.addingTimeInterval(-30))
         model.refresh()
         #expect(model.menuBarTitle == "Работа 0:30")
-        #expect(model.menuBarAccessibilityLabel == "Работа, меньше минуты")
+        #expect(model.menuBarAccessibilityLabel == "Работа, less than a minute")
     }
 }

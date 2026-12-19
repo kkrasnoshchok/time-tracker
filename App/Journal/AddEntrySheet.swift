@@ -8,6 +8,7 @@ struct AddEntrySheet: View {
     let journal: JournalViewModel
     let onAdded: (TimeEntry) -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var entryID = UUID()
     @State private var draft: EntryDraft
     @State private var problem: StoreError?
 
@@ -19,7 +20,7 @@ struct AddEntrySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            Text("Новая запись").typeRole(.title).foregroundStyle(Color.textPrimary)
+            Text("New entry").typeRole(.title).foregroundStyle(Color.textPrimary)
             ScrollView {
                 EntryFormFields(draft: $draft, categories: journal.categories)
             }
@@ -32,11 +33,11 @@ struct AddEntrySheet: View {
                 )
             }
             HStack {
-                Button("Отмена", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }
                     .buttonStyle(.ghost)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Добавить") { add(allowOverlap: false) }
+                Button("Add") { add(allowOverlap: false) }
                     .buttonStyle(.primary)
                     .keyboardShortcut(.defaultAction)
             }
@@ -48,7 +49,7 @@ struct AddEntrySheet: View {
 
     private func add(allowOverlap: Bool) {
         do {
-            let entry = try journal.save(draft, to: nil, allowOverlap: allowOverlap)
+            let entry = try journal.save(draft, to: nil, idempotencyID: entryID, allowOverlap: allowOverlap)
             onAdded(entry)
             dismiss()
         } catch {

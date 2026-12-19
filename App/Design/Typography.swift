@@ -1,24 +1,30 @@
 import SwiftUI
 
-/// The eight text styles of the design system.
+/// The eight text styles, each on one step of the confirmed scale 11 · 13 · 16 · 20 · 30 · 44 (E03A-REQ-02).
+/// The role → step mapping is Sally's proposal in EXPERIENCE.md, Type role mapping (OQ-27, pending sign-off).
 enum TypeRole: CaseIterable, Sendable {
     case timerDisplay, dayTotal, title, paletteInput, body, bodyEmphasis, caption, micro
 
+    /// The only sizes a role may take.
+    static let scale: [Double] = [11, 13, 16, 20, 30, 44]
+
     var size: Double {
         switch self {
-        case .timerDisplay: 32
-        case .dayTotal: 28
-        case .title, .paletteInput: 20
-        case .body, .bodyEmphasis: 15
-        case .caption: 13
-        case .micro: 12
+        case .timerDisplay: 44
+        case .dayTotal: 30
+        case .paletteInput: 20
+        case .title: 16
+        case .body, .bodyEmphasis: 13
+        case .caption, .micro: 11
         }
     }
 
-    /// CSS-style numeric weight; only 400 and 500 are allowed.
+    /// CSS-style numeric weight: 300 for the large light numerals, 600 for strong text (DESIGN.md typography).
     var weightValue: Int {
         switch self {
-        case .title, .bodyEmphasis: 500
+        case .timerDisplay, .dayTotal: 300
+        case .title, .bodyEmphasis: 600
+        case .micro: 500
         default: 400
         }
     }
@@ -26,7 +32,8 @@ enum TypeRole: CaseIterable, Sendable {
     /// Letter spacing in em. Negative only for the two large numerals.
     var tracking: Double {
         switch self {
-        case .timerDisplay, .dayTotal: -0.03
+        case .timerDisplay: -0.035
+        case .dayTotal: -0.035
         default: 0
         }
     }
@@ -34,14 +41,23 @@ enum TypeRole: CaseIterable, Sendable {
     /// Unitless CSS-style line height multiplier.
     var lineHeight: Double {
         switch self {
-        case .timerDisplay, .dayTotal: 1.1
+        case .timerDisplay: 1.05
+        case .dayTotal: 1.0
         case .title, .paletteInput: 1.3
-        case .body, .bodyEmphasis, .caption: 1.4
+        case .body, .bodyEmphasis: 1.4
+        case .caption: 1.45
         case .micro: 1.2
         }
     }
 
-    var fontWeight: Font.Weight { weightValue == 500 ? .medium : .regular }
+    var fontWeight: Font.Weight {
+        switch weightValue {
+        case 300: .light
+        case 500: .medium
+        case 600: .semibold
+        default: .regular
+        }
+    }
 }
 
 /// A `ViewModifier` is a reusable wrapper around a view, like a higher-order

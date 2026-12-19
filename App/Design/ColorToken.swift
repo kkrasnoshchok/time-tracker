@@ -1,55 +1,75 @@
+import AppKit
 import SwiftUI
 
-/// Every color of the design system, named by role (not by look).
+/// Every color of the Luminous system (docs/v2/DESIGN.md frontmatter), named by role, with a light and a
+/// blue-black dark value. Blue-black is the only dark theme (E03A-REQ-04).
 ///
-/// TS analogy: a `const colors = { surfaceCanvas: "#F7F7F5", ... } as const`
+/// TS analogy: a `const colors = { canvas: { light: "#EDF0F6", dark: "#06080D" }, ... } as const`
 /// plus a union type of its keys. `CaseIterable` is like `Object.keys(colors)`.
 enum ColorToken: CaseIterable, Sendable {
-    case surfaceCanvas, surfaceCard, surfaceInset, surfaceSelected, surfaceInput
-    case textPrimary, textSecondary, textTertiary, textBody
-    case actionPrimary, onActionPrimary, borderGhost
-    case categoryClay, categoryOchre, categoryMoss, categoryLagoon
-    case categorySlate, categoryPlum, categoryRose, categoryTaupe
+    // Surfaces: canvas, window, sunken, press, input (sunken), sidebar.
+    case surfaceCanvas, surfaceCard, surfaceInset, surfaceSelected, surfaceInput, surfaceSidebar
+    // Ink: ink, ink-2, ink-3, body (ink-2), ink-4.
+    case textPrimary, textSecondary, textTertiary, textBody, textGhost
+    // Accent and lines.
+    case actionPrimary, onActionPrimary, accentSoft, accentText, borderGhost, hairline
+    // Status.
+    case danger, dangerSoft, success
+    // Category slots.
+    case categoryMeadow, categoryLilac, categoryMaize, categoryDeepTeal
+    case categoryEmber, categorySlate, categoryClay, categoryGraphite
 
-    /// `#RRGGBB`, the single place where hex values live.
-    var hex: String {
+    /// Light value, `#RRGGBB` or `#RRGGBBAA`. The single place where hex values live.
+    var hex: String { values.light }
+
+    /// Blue-black dark value.
+    var darkHex: String { values.dark }
+
+    private var values: (light: String, dark: String) {
         switch self {
-        case .surfaceCanvas: "#F7F7F5"
-        case .surfaceCard: "#FFFFFF"
-        case .surfaceInset: "#EDECE7"
-        case .surfaceSelected: "#E1DEE6"
-        case .surfaceInput: "#EEEEEE"
-        case .textPrimary: "#1B0624"
-        case .textSecondary: "#766A7C"
-        case .textTertiary: "#898683"
-        case .textBody: "#444444"
-        case .actionPrimary: "#160F0C"
-        case .onActionPrimary: "#FFFFFF"
-        case .borderGhost: "#898683"
-        case .categoryClay: "#B4705A"
-        case .categoryOchre: "#B8964A"
-        case .categoryMoss: "#8A9A6A"
-        case .categoryLagoon: "#5F8A88"
-        case .categorySlate: "#6F86A0"
-        case .categoryPlum: "#8D6F8F"
-        case .categoryRose: "#B88A8A"
-        case .categoryTaupe: "#7A7570"
+        case .surfaceCanvas: ("#EDF0F6", "#06080D")
+        case .surfaceCard: ("#FFFFFF", "#101319")
+        case .surfaceInset, .surfaceInput: ("#F4F6FA", "#0B0D13")
+        case .surfaceSelected: ("#1633B114", "#8DAFFE17")
+        case .surfaceSidebar: ("#F5F7FB", "#0B0D13")
+        case .textPrimary: ("#121826", "#ECEEF3")
+        case .textSecondary, .textBody: ("#4C5260", "#B7BBC3")
+        case .textTertiary: ("#646975", "#9498A1")
+        case .textGhost: ("#B4B7BF", "#494D55")
+        case .actionPrimary: ("#1633B1", "#6C93F4")
+        case .onActionPrimary: ("#FFFFFF", "#060E25")
+        case .accentSoft: ("#E8EFFE", "#182544")
+        case .accentText: ("#1A3AB8", "#8DAFFE")
+        case .borderGhost: ("#12182621", "#C8D4FF24")
+        case .hairline: ("#12182613", "#C8D4FF13")
+        case .danger: ("#BA3538", "#ED7473")
+        case .dangerSoft: ("#FBEBEB", "#ED74731F")
+        case .success: ("#277A55", "#5DC291")
+        case .categoryMeadow: ("#6A9148", "#79A057")
+        case .categoryLilac: ("#9072BA", "#9F81CA")
+        case .categoryMaize: ("#A57C13", "#B58B2B")
+        case .categoryDeepTeal: ("#0F9D9A", "#24A6A3")
+        case .categoryEmber: ("#C76D49", "#D17652")
+        case .categorySlate: ("#4F86C3", "#5E96D4")
+        case .categoryClay: ("#BB666F", "#CC757E")
+        case .categoryGraphite: ("#70747E", "#888C96")
         }
     }
 
-    var color: Color { Color(hex: hex) }
+    /// Follows the window's appearance, like a CSS custom property redefined under `prefers-color-scheme`.
+    var color: Color { Color.dynamic(light: hex, dark: darkHex) }
 
-    /// The category token that backs a tone.
+    /// The category token that backs a slot.
     static func category(_ tone: CategoryTone) -> ColorToken {
         switch tone {
-        case .clay: .categoryClay
-        case .ochre: .categoryOchre
-        case .moss: .categoryMoss
-        case .lagoon: .categoryLagoon
+        case .meadow: .categoryMeadow
+        case .lilac: .categoryLilac
+        case .maize: .categoryMaize
+        case .deepTeal: .categoryDeepTeal
+        case .ember: .categoryEmber
         case .slate: .categorySlate
-        case .plum: .categoryPlum
-        case .rose: .categoryRose
-        case .taupe: .categoryTaupe
+        case .clay: .categoryClay
+        case .graphite: .categoryGraphite
         }
     }
 }
@@ -63,27 +83,54 @@ extension Color {
     static let surfaceInset = ColorToken.surfaceInset.color
     static let surfaceSelected = ColorToken.surfaceSelected.color
     static let surfaceInput = ColorToken.surfaceInput.color
+    static let surfaceSidebar = ColorToken.surfaceSidebar.color
     static let textPrimary = ColorToken.textPrimary.color
     static let textSecondary = ColorToken.textSecondary.color
     static let textTertiary = ColorToken.textTertiary.color
     static let textBody = ColorToken.textBody.color
+    static let textGhost = ColorToken.textGhost.color
     static let actionPrimary = ColorToken.actionPrimary.color
     static let onActionPrimary = ColorToken.onActionPrimary.color
+    static let accentSoft = ColorToken.accentSoft.color
+    static let accentText = ColorToken.accentText.color
     static let borderGhost = ColorToken.borderGhost.color
+    static let hairline = ColorToken.hairline.color
+    static let danger = ColorToken.danger.color
+    static let dangerSoft = ColorToken.dangerSoft.color
+    static let success = ColorToken.success.color
 }
 
 extension Color {
-    /// `#RRGGBB`; falls back to gray for anything else. Lives in the token layer, where literals are allowed.
+    /// `#RRGGBB` or `#RRGGBBAA`; falls back to gray for anything else. Lives in the token layer,
+    /// where literals are allowed.
     init(hex: String) {
+        self.init(nsColor: NSColor.fromHex(hex))
+    }
+
+    /// One color with a light and a dark value, resolved per appearance.
+    static func dynamic(light: String, dark: String) -> Color {
+        let lightColor = NSColor.fromHex(light)
+        let darkColor = NSColor.fromHex(dark)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? darkColor : lightColor
+        })
+    }
+}
+
+extension NSColor {
+    /// sRGB color from `#RRGGBB` / `#RRGGBBAA`; gray for anything else.
+    static func fromHex(_ hex: String) -> NSColor {
         let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        guard digits.count == 6, let value = UInt32(digits, radix: 16) else {
-            self = .gray
-            return
+        guard digits.count == 6 || digits.count == 8, let value = UInt64(digits, radix: 16) else {
+            return .gray
         }
-        self.init(
-            red: Double((value >> 16) & 0xFF) / 255,
-            green: Double((value >> 8) & 0xFF) / 255,
-            blue: Double(value & 0xFF) / 255
+        let rgb = digits.count == 8 ? value >> 8 : value
+        let alpha = digits.count == 8 ? Double(value & 0xFF) / 255 : 1
+        return NSColor(
+            srgbRed: Double((rgb >> 16) & 0xFF) / 255,
+            green: Double((rgb >> 8) & 0xFF) / 255,
+            blue: Double(rgb & 0xFF) / 255,
+            alpha: alpha
         )
     }
 }

@@ -13,9 +13,9 @@ struct JournalRootView: View {
     var body: some View {
         TabView {
             JournalEntriesView(journal: journal, model: model)
-                .tabItem { Label("Записи", systemImage: "list.bullet") }
+                .tabItem { Label("Entries", systemImage: "list.bullet") }
             CategoriesView(journal: journal)
-                .tabItem { Label("Категории", systemImage: "tag") }
+                .tabItem { Label("Categories", systemImage: "tag") }
         }
         .frame(minWidth: 900, minHeight: 560)
     }

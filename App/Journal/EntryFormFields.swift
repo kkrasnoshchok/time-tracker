@@ -15,33 +15,32 @@ struct EntryFormFields: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
             card {
-                field("Категория") {
-                    Picker("Категория", selection: $draft.categoryID) {
+                field("Category") {
+                    Picker("Category", selection: $draft.categoryID) {
                         ForEach(categories) { Text($0.name).tag(UUID?.some($0.id)) }
                     }
                     .labelsHidden()
                 }
-                field("Название") { InputField("Название", text: $draft.title) }
-                field("Теги") { InputField("#тег #тег", text: $draft.tags) }
+                field("Title") { InputField("Title", text: $draft.title) }
             }
             card {
-                field("Начало") {
-                    DatePicker("Начало", selection: $draft.start).labelsHidden()
+                field("Start") {
+                    DatePicker("Start", selection: $draft.start).labelsHidden()
                 }
-                field("Конец") { endField }
+                field("End") { endField }
             }
             card {
-                field("Описание") { notesEditor }
+                field("Note") { notesEditor }
             }
         }
     }
 
     @ViewBuilder private var endField: some View {
         if let end = draft.end {
-            DatePicker("Конец", selection: Binding(get: { end }, set: { draft.end = $0 }))
+            DatePicker("End", selection: Binding(get: { end }, set: { draft.end = $0 }))
                 .labelsHidden()
         } else {
-            Text("таймер идёт")
+            Text("timer running")
                 .typeRole(.body)
                 .foregroundStyle(Color.textSecondary)
         }
@@ -54,7 +53,7 @@ struct EntryFormFields: View {
                 .focused($notesFocused)
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
-                .accessibilityLabel("Описание")
+                .accessibilityLabel("Note")
         )
     }
 

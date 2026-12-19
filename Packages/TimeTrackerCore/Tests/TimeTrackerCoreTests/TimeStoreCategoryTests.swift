@@ -113,14 +113,6 @@ struct TimeStoreCategoryTests {
         #expect(store.entryCount(in: study) == 2)
     }
 
-    @Test func tagLookupIsCaseInsensitiveAndReusesInstance() throws {
-        let store = try makeStore()
-        let first = store.tag(named: "ClientX")
-        let second = store.tag(named: "clientx")
-        #expect(first === second)
-        #expect(first.name == "ClientX")
-        #expect(store.tags().count == 1)
-    }
 }
 
 @MainActor

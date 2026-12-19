@@ -1,25 +1,49 @@
 import Foundation
 
-/// One of the eight muted category tones. Stored `colorHex` values are never
-/// rewritten; they are mapped to a tone at render time.
+/// One of the eight Luminous category slots (DESIGN.md, Colors). Stored `colorHex` values are never
+/// rewritten; they are mapped to a slot at render time (OQ-19: raw hex stored, slot mapped at render).
+/// Graphite is the neutral slot, reserved for "Other", so it comes last when a new category picks a slot.
 enum CategoryTone: String, CaseIterable, Sendable {
-    case clay, ochre, moss, lagoon, slate, plum, rose, taupe
+    case meadow, lilac, maize, deepTeal, ember, slate, clay, graphite
 
-    /// Order used to break exact distance ties: earlier wins.
-    static let tieBreakOrder: [CategoryTone] = [.clay, .ochre, .moss, .lagoon, .slate, .plum, .rose, .taupe]
+    /// Order used to break exact distance ties and to pick the next free slot: earlier wins.
+    static let tieBreakOrder: [CategoryTone] = [.meadow, .lilac, .maize, .deepTeal, .ember, .slate, .clay, .graphite]
 
-    /// Hex comes from the design token layer, not from literals here.
+    /// Hex comes from the design token layer, not from literals here. The light value is what is stored.
     var hex: String { ColorToken.category(self).hex }
 
-    /// The bright hexes Core assigns to new categories, each pinned to its own tone.
+    var darkHex: String { ColorToken.category(self).darkHex }
+
+    /// The bright hexes Core assigns to new categories, each pinned to its own slot.
     private static let coreDefaults: [String: CategoryTone] = [
-        "#0A84FF": .slate, "#30D158": .moss, "#FF9F0A": .clay, "#FF453A": .rose,
-        "#BF5AF2": .plum, "#64D2FF": .lagoon, "#FFD60A": .ochre, "#AC8E68": .taupe
+        "#0A84FF": .slate, "#30D158": .meadow, "#FF9F0A": .ember, "#FF453A": .clay,
+        "#BF5AF2": .lilac, "#64D2FF": .deepTeal, "#FFD60A": .maize, "#AC8E68": .graphite
     ]
+
+    /// The eight v1 tone hexes the v1 swatch picker stored, each pinned to its own v2 slot. Without this
+    /// the muted v1 tones (lagoon, slate, plum) would all fall to Graphite by distance.
+    private static let v1Tones: [String: CategoryTone] = [
+        "#B4705A": .ember, "#B8964A": .maize, "#8A9A6A": .meadow, "#5F8A88": .deepTeal,
+        "#6F86A0": .slate, "#8D6F8F": .lilac, "#B88A8A": .clay, "#7A7570": .graphite
+    ]
+
+    /// Display name in the slot picker and the palette ("next free color: Clay").
+    var displayName: String {
+        switch self {
+        case .meadow: "Meadow"
+        case .lilac: "Lilac"
+        case .maize: "Maize"
+        case .deepTeal: "Deep teal"
+        case .ember: "Ember"
+        case .slate: "Slate"
+        case .clay: "Clay"
+        case .graphite: "Graphite"
+        }
+    }
 
     init(storedHex: String) {
         let key = storedHex.uppercased()
-        if let tone = Self.coreDefaults[key] {
+        if let tone = Self.coreDefaults[key] ?? Self.v1Tones[key] {
             self = tone
         } else if let rgb = Self.rgb(fromHex: key) {
             let lab = Oklab(rgb)
@@ -31,7 +55,7 @@ enum CategoryTone: String, CaseIterable, Sendable {
             }
             self = Self.nearest(toDistances: distances)
         } else {
-            self = .taupe
+            self = .graphite
         }
     }
 
@@ -43,7 +67,7 @@ enum CategoryTone: String, CaseIterable, Sendable {
             if let current = best, distance >= current.distance { continue }
             best = (tone, distance)
         }
-        return best?.tone ?? .taupe
+        return best?.tone ?? .graphite
     }
 
     /// Tone for a new category: the first tone in `tieBreakOrder` that no stored hex maps to.
@@ -60,9 +84,11 @@ enum CategoryTone: String, CaseIterable, Sendable {
 
     /// This tone mixed `fraction` (0...1) over a `#RRGGBB` base, per sRGB channel, rounded.
     /// Pure math, like a `mix(a, b, t)` helper in TS; an invalid base falls back to the tone itself.
-    func tintedHex(over baseHex: String, fraction: Double) -> String {
+    /// `dark` mixes the slot's dark value instead of the light one.
+    func tintedHex(over baseHex: String, fraction: Double, dark: Bool = false) -> String {
+        let toneHex = dark ? darkHex : hex
         guard let base = Self.rgb(fromHex: baseHex.uppercased()),
-              let tone = Self.rgb(fromHex: hex) else { return hex }
+              let tone = Self.rgb(fromHex: toneHex) else { return toneHex }
         let amount = min(max(fraction, 0), 1)
         func channel(_ from: Double, _ to: Double) -> Int {
             Int(((from + (to - from) * amount) * 255).rounded())

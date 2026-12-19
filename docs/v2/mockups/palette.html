@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette — TT v2 mockups</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="mockup.js"></script>
+<style>
+  .pal { width: 640px; margin: var(--s-8) auto 0; background: var(--window); border-radius: var(--r-xl); box-shadow: var(--elev-3); overflow: hidden; }
+  .field { height: 62px; display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4); border-bottom: 1px solid var(--hairline); }
+  .field .search { width: 18px; height: 18px; stroke: var(--ink-3); fill: none; stroke-width: 1.6; flex: none; }
+  .input { font-size: var(--fs-20); color: var(--ink); white-space: nowrap; display: flex; align-items: baseline; gap: 0; min-width: 0; }
+  .input .ph { color: var(--ink-3); }
+  .caret { display: inline-block; width: 2px; height: 24px; background: var(--accent); margin: 0 1px; transform: translateY(4px); }
+  .ghostc { color: var(--ink-4); }
+  .shift { color: var(--accent-text); background: var(--accent-soft); border-radius: var(--r-xs); padding: 0 4px; margin: 0 2px; }
+  .shift.bad { color: var(--danger); background: var(--danger-soft); text-decoration: underline wavy var(--danger); text-underline-offset: 4px; }
+  .note { color: var(--ink-3); font-style: italic; margin-left: 6px; }
+  .opts { padding: var(--s-2); }
+  .opt { position: relative; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: 9px; }
+  .opt.sel { background: var(--press); }
+  .opt.sel::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+  .opt .t { font-weight: 600; } .opt .m { color: var(--ink-3); font-size: var(--fs-11); }
+  .opt .r { margin-left: auto; display: flex; gap: var(--s-2); align-items: center; color: var(--ink-3); font-size: var(--fs-11); }
+  .sw { width: 16px; height: 16px; border-radius: 50%; background: var(--c); flex: none; }
+  .plus { width: 16px; height: 16px; border-radius: 50%; border: 1px dashed var(--ink-3); display: grid; place-items: center; color: var(--ink-3); font-size: var(--fs-11); flex: none; }
+  .action { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--hairline); color: var(--ink-2); }
+  .action.err { color: var(--danger); background: var(--danger-soft); }
+  .action .r { margin-left: auto; }
+  .foot { display: flex; flex-wrap: wrap; gap: var(--s-3); padding: var(--s-2) var(--s-4) var(--s-3); border-top: 1px solid var(--hairline); color: var(--ink-3); font-size: var(--fs-11); }
+  .foot span { display: inline-flex; gap: 4px; align-items: center; }
+  .sheet { padding: var(--s-4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-6); }
+  .sheet .row { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--hairline); }
+  .sheet code { font: 500 var(--fs-13)/1.2 var(--font-mono); color: var(--ink); }
+  .sheet .d { color: var(--ink-2); }
+  .gone { margin: var(--s-8) auto 0; width: 640px; height: 160px; border: 1px dashed var(--hairline-strong); border-radius: var(--r-xl);
+    display: grid; place-items: center; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M2 3.5h4.5A1.5 1.5 0 0 1 8 5v8a1.5 1.5 0 0 0-1.5-1.5H2zM14 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H14z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M3 13l1-3.5 7-7 2.5 2.5-7 7zM9.5 4l2.5 2.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 16 16"><path d="M6 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM2 13c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5M10.5 3.3a2.2 2.2 0 0 1 0 4.2M12 9.8c1.1.5 1.8 1.6 2 3.2"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 16 16"><path d="M2 9.5l1.8-5.5h8.4L14 9.5v3H2zM2 9.5h3.5l1 1.5h3l1-1.5H14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 18 18"><circle cx="8" cy="8" r="5.5"/><path d="M12 12l4 4"/></symbol>
+</svg>
+
+<nav class="mk-bar">
+  <a href="index.html">Overview</a>
+  <a href="palette.html" aria-current="page">Palette</a>
+  <a href="popover.html">Menu bar &amp; popover</a>
+  <a href="journal.html">Journal</a>
+  <a href="stats.html">Stats</a>
+  <span class="spacer"></span>
+  <div class="mk-theme" role="group" aria-label="Theme"><button data-mode="system">System</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
+</nav>
+
+<main class="mk-page">
+  <h1 class="mk-h1">Palette</h1>
+  <p class="mk-lead">⌃⌥T opens the palette over any app with focus in the field. One line holds the activity, an optional shift and an optional note; Return starts and the palette closes at once (D3). Rules: <a href="../EXPERIENCE.md">EXPERIENCE.md</a> → Palette grammar, Palette errors. Sample "now": Wed Dec 16, 14:25; "Team sync" ran 13:00–14:00, nothing runs.</p>
+
+  <div class="mk-grid">
+
+    <section class="mk-frame" id="p1">
+      <div class="mk-label"><b>P1 · Open, empty</b><span>ghost chip shows the default category before typing</span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token ghost c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span>
+            <span class="input"><span class="caret"></span><span class="ph">What are you working on?</span></span>
+          </div>
+          <div class="opts">
+            <div class="micro" style="padding:6px 12px">Recent</div>
+            <div class="opt sel"><span class="token c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span><span class="t">Time tracker v2</span><span class="r">today 3×</span></div>
+            <div class="opt"><span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span><span class="t">Swift course</span><span class="r">yesterday</span></div>
+            <div class="opt"><span class="token c-lilac"><span class="g"><svg><use href="#i-people"/></svg></span>Meetings</span><span class="t">Team sync</span><span class="r">13:00</span></div>
+          </div>
+          <div class="foot"><span><i class="kbd">⇥</i> category</span><span><i class="kbd">⌫</i> edit chip</span><span><i class="kbd">//</i> note</span><span><i class="kbd">-20m</i> earlier</span><span><i class="kbd">↑</i><i class="kbd">↓</i></span><span><i class="kbd">↩</i> start</span><span style="margin-left:auto"><i class="kbd">⌘/</i> syntax</span></div>
+        </div>
+      </div>
+      <p class="mk-note">Return on an empty field restarts the selected recent item (same activity, new entry). Esc closes without change.</p>
+    </section>
+
+    <section class="mk-frame" id="p2">
+      <div class="mk-label"><b>P2 · One line: activity, shift, note</b><span>OKR-1 Excellent: hotkey + typing + 1 Return</span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span>
+            <span class="input">Reading<span class="shift">-15m</span><span class="note">// ch. 4, state machines</span><span class="caret"></span></span>
+          </div>
+          <div class="opts">
+            <div class="opt sel"><span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span><span class="t">Reading</span><span class="m">existing activity</span><span class="r"><i class="kbd">↩</i></span></div>
+            <div class="opt"><span class="plus">+</span><span class="t">Start “Reading” in Deep work</span><span class="m">new activity in the default category</span></div>
+          </div>
+          <div class="action">Start <b>Reading</b> · started 14:10 · 15m ago · with note<span class="r"><i class="kbd">↩</i></span></div>
+          <div class="foot"><span><i class="kbd">⇥</i> category</span><span><i class="kbd">//</i> note</span><span><i class="kbd">-20m</i> earlier</span><span><i class="kbd">↩</i> start</span><span style="margin-left:auto"><i class="kbd">⌘/</i> syntax</span></div>
+        </div>
+      </div>
+      <p class="mk-note">"Reading" matches an existing activity, so the chip turns solid in its category (Learning). <code>-15m</code> is the shift (accent-soft), <code>//</code> starts the note (italic ink-3). The action row shows the parse before Return.</p>
+    </section>
+
+    <section class="mk-frame" id="p3">
+      <div class="mk-label"><b>P3 · Completion ⇥ and armed chip ⌫</b><span>category by keyboard</span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token ghost c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span>
+            <span class="input">wri<span class="caret"></span><span class="ghostc">ting</span></span>
+          </div>
+          <div class="opts">
+            <div class="opt sel"><span class="sw c-ember"></span><span class="t">Writing</span><span class="m">category · ⇥ makes it the chip</span><span class="r"><i class="kbd">⇥</i></span></div>
+            <div class="opt"><span class="token c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Writing</span><span class="t">Spec draft</span><span class="r">Mon</span></div>
+          </div>
+        </div>
+        <div class="pal" style="margin-top:var(--s-4)">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token armed c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Writing</span>
+            <span class="input"><span class="caret"></span>Spec draft</span>
+          </div>
+          <div class="action">⌫ again turns the chip back into text · ← or click opens the category list</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mk-frame" id="p4">
+      <div class="mk-label"><b>P4 · Unknown first word</b><span class="mk-proposal">proposal · OQ-23</span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token ghost c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span>
+            <span class="input">Gardening plan #home<span class="caret"></span></span>
+          </div>
+          <div class="opts">
+            <div class="opt sel"><span class="plus">+</span><span class="t">Start “Gardening plan #home” in Deep work</span><span class="r"><i class="kbd">↩</i></span></div>
+            <div class="opt"><span class="sw c-clay"></span><span class="t">New category “Gardening”</span><span class="m">next free color: Clay · title “plan #home”</span><span class="r"><i class="kbd">↓</i> <i class="kbd">↩</i></span></div>
+          </div>
+          <div class="action">Start <b>Gardening plan #home</b> · now · <span class="caption">#home stays part of the title (no tags)</span></div>
+        </div>
+      </div>
+      <p class="mk-note">Proposal: Return keeps the default (ghost) category and makes the whole text the title; a new category is one ↓ away. <code>#</code> is plain text since tags are gone (Decision 2026-12-14).</p>
+    </section>
+
+    <section class="mk-frame" id="p5">
+      <div class="mk-label"><b>P5 · Errors</b><span>start nothing, keep the text <span class="mk-proposal">limits · OQ-24</span></span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span>
+            <span class="input">Reading<span class="shift bad">-15h</span><span class="caret"></span></span>
+          </div>
+          <div class="action err">Shift too long: -15h. Use up to -12h, or log it in the Journal ⌃⌥J.</div>
+        </div>
+        <div class="pal" style="margin-top:var(--s-4)">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span>
+            <span class="input">Reading<span class="shift bad">-40m</span><span class="caret"></span></span>
+          </div>
+          <div class="action err">Starts at 13:45, before Team sync ended (14:00). Earliest start: -25m.<span class="r"><i class="kbd">⌥↩</i> start at 14:00</span></div>
+        </div>
+      </div>
+      <p class="mk-note">The shift is underlined in danger, Return does nothing, the typed line stays. ⌥↩ starts at the earliest free time (end of the previous entry).</p>
+    </section>
+
+    <section class="mk-frame" id="p6">
+      <div class="mk-label"><b>P6 · Syntax cheat sheet ⌘/</b><span>overlay inside the palette</span></div>
+      <div class="desk">
+        <div class="pal">
+          <div class="field">
+            <svg class="search"><use href="#i-search"/></svg>
+            <span class="token ghost c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Deep work</span>
+            <span class="input"><span class="caret"></span><span class="ph">What are you working on?</span></span>
+          </div>
+          <div class="sheet">
+            <div class="row"><code>Reading</code><span class="d">activity; known ones keep their category</span></div>
+            <div class="row"><code>Writing Spec draft</code><span class="d">category first, then title</span></div>
+            <div class="row"><code>wri ⇥</code><span class="d">complete the category</span></div>
+            <div class="row"><code>-15m  -1h  -1h30m</code><span class="d">started that long ago</span></div>
+            <div class="row"><code>// text</code><span class="d">note for this entry</span></div>
+            <div class="row"><code>#word</code><span class="d">plain text, part of the title</span></div>
+            <div class="row"><code>⌫ ⌫</code><span class="d">arm, then clear the chip</span></div>
+            <div class="row"><code>↩ / ⌥↩</code><span class="d">start / start at earliest free time</span></div>
+          </div>
+          <div class="foot"><span><i class="kbd">⌘/</i> or <i class="kbd">esc</i> close</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mk-frame" id="p7">
+      <div class="mk-label"><b>P7 · After Return</b><span>palette closes at once; menu bar ticks; 3 s nudge</span></div>
+      <div class="desk">
+        <div class="menubar"><span class="sys">Wed 16 Dec</span><span class="mb-item tick c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Reading <span class="mono" style="font-size:var(--fs-13)">0:15</span></span><span class="sys">14:25</span></div>
+        <div class="nudge" style="top:36px">Started <b>Reading</b> · <span class="ok">note saved</span></div>
+        <div class="nudge" style="top:80px">Started <b>Spec draft</b> · Add note <i class="kbd">⌃⌥N</i></div>
+        <div class="gone">palette closed — focus is back in the previous app</div>
+      </div>
+      <p class="mk-note">Top nudge: the line had a <code>//</code> note. Second nudge: no note, so it offers ⌃⌥N (opens the popover with focus in the note). Both fade after 3 s and never take focus.</p>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

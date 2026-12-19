@@ -11,25 +11,25 @@ struct MenuBarLabelTests {
     }
 
     @Test func missingCategoryFallsBackWithoutLeadingSpace() {
-        #expect(MenuBarLabel.text(category: nil, elapsed: 725) == "Без категории 12:05")
-        #expect(MenuBarLabel.text(category: "", elapsed: 725) == "Без категории 12:05")
+        #expect(MenuBarLabel.text(category: nil, elapsed: 725) == "No category 12:05")
+        #expect(MenuBarLabel.text(category: "", elapsed: 725) == "No category 12:05")
     }
 
     @Test func accessibilityRunningNamesCategoryAndElapsed() {
-        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 5400) == "Работа, 1 ч 30 мин")
+        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 5400) == "Работа, 1 h 30 min")
     }
 
     @Test func accessibilityIdleSaysNothingRuns() {
-        #expect(MenuBarLabel.accessibilityLabel(category: nil, elapsed: nil) == "Таймер не запущен")
+        #expect(MenuBarLabel.accessibilityLabel(category: nil, elapsed: nil) == "No timer running")
     }
 
     @Test func accessibilityUnderAMinuteSaysLessThanAMinute() {
-        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 0) == "Работа, меньше минуты")
-        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 59) == "Работа, меньше минуты")
-        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 60) == "Работа, 1 мин")
+        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 0) == "Работа, less than a minute")
+        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 59) == "Работа, less than a minute")
+        #expect(MenuBarLabel.accessibilityLabel(category: "Работа", elapsed: 60) == "Работа, 1 min")
     }
 
     @Test func accessibilityMissingCategoryUsesFallback() {
-        #expect(MenuBarLabel.accessibilityLabel(category: nil, elapsed: 5400) == "Без категории, 1 ч 30 мин")
+        #expect(MenuBarLabel.accessibilityLabel(category: nil, elapsed: 5400) == "No category, 1 h 30 min")
     }
 }

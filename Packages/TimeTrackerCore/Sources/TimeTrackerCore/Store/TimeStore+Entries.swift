@@ -14,15 +14,61 @@ extension TimeStore {
         return (try? context.fetch(descriptor))?.first
     }
 
-    /// Starts a timer. A running timer is stopped at the new start, so entries never overlap by accident.
+    /// Starts or switches timers in one save. A retry with the same ID returns the original entry.
     @discardableResult
     public func startTimer(
+        id: UUID = UUID(),
         category: EntryCategory,
         title: String?,
-        tags: [String],
+        notes: String? = nil,
         startedAt: Date? = nil,
         allowOverlap: Bool = false
     ) throws(StoreError) -> TimeEntry {
+        if let existing = try entry(withID: id) { return existing }
+        let (start, running) = try validateStart(startedAt, allowOverlap: allowOverlap)
+        let title = cleaned(title)
+        let activity: Activity?
+        if let title {
+            activity = try activityForStart(named: title, category: category)
+        } else {
+            activity = nil
+        }
+        return try finishStart(id: id, start: start, running: running, category: category,
+                               activity: activity, title: title, notes: notes)
+    }
+
+    @discardableResult
+    public func startTimer(
+        id: UUID, activity: Activity, notes: String? = nil, startedAt: Date? = nil, allowOverlap: Bool = false
+    ) throws(StoreError) -> TimeEntry {
+        if let existing = try entry(withID: id) { return existing }
+        let (start, running) = try validateStart(startedAt, allowOverlap: allowOverlap)
+        return try finishStart(id: id, start: start, running: running, category: activity.category,
+                               activity: activity, title: activity.name, notes: notes)
+    }
+
+    @discardableResult
+    public func startTimer(
+        id: UUID, newCategoryName: String, colorHex: String, title: String?, notes: String? = nil,
+        startedAt: Date? = nil, allowOverlap: Bool = false
+    ) throws(StoreError) -> TimeEntry {
+        if let existing = try entry(withID: id) { return existing }
+        let (start, running) = try validateStart(startedAt, allowOverlap: allowOverlap)
+        let category = try makeCategory(name: newCategoryName, colorHex: colorHex)
+        context.insert(category)
+        let title = cleaned(title)
+        let activity = title.map { name -> Activity in
+            let draft = Activity(name: NameKey.compact(name), category: category)
+            context.insert(draft)
+            return draft
+        }
+        return try finishStart(id: id, start: start, running: running, category: category,
+                               activity: activity, title: title, notes: notes)
+    }
+
+    private func validateStart(
+        _ startedAt: Date?, allowOverlap: Bool
+    ) throws(StoreError) -> (Date, TimeEntry?) {
         let now = time.now()
         let start = startedAt ?? now
         guard start <= now else { throw .startInFuture }
@@ -33,13 +79,30 @@ extension TimeStore {
             let clashes = conflicts(for: try makeSpan(start: start, end: nil), excluding: running)
             if !clashes.isEmpty { throw .overlap(clashes.map(\.id)) }
         }
+        return (start, running)
+    }
 
+    private func finishStart(
+        id: UUID, start: Date, running: TimeEntry?, category: EntryCategory?, activity: Activity?, title: String?,
+        notes: String?
+    ) throws(StoreError) -> TimeEntry {
         running?.end = start
-        let entry = TimeEntry(start: start, category: category, title: cleaned(title))
+        let entry = TimeEntry(
+            id: id, start: start, category: category, activity: activity, title: title, notes: cleaned(notes)
+        )
         context.insert(entry)
-        entry.tags = tagObjects(tags)
         try save()
         return entry
+    }
+
+    func entry(withID id: UUID) throws(StoreError) -> TimeEntry? {
+        var descriptor = FetchDescriptor<TimeEntry>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        do {
+            return try context.fetch(descriptor).first
+        } catch {
+            throw .saveFailed(String(describing: error))
+        }
     }
 
     /// Stops the running timer at "now". If the clock went backwards, the end is clamped to the start.
@@ -55,20 +118,28 @@ extension TimeStore {
 
     @discardableResult
     public func addEntry(
+        id: UUID = UUID(),
         span: TimeSpan,
         category: EntryCategory,
         title: String?,
-        tags: [String],
         notes: String?,
         allowOverlap: Bool = false
     ) throws(StoreError) -> TimeEntry {
+        if let existing = try entry(withID: id) { return existing }
         guard span.end != nil else { throw .missingEnd }
         try validate(span, excluding: nil, allowOverlap: allowOverlap)
+        let title = cleaned(title)
+        let activity: Activity?
+        if let title {
+            activity = try activityForStart(named: title, category: category)
+        } else {
+            activity = nil
+        }
         let entry = TimeEntry(
-            start: span.start, end: span.end, category: category, title: cleaned(title), notes: cleaned(notes)
+            id: id, start: span.start, end: span.end, category: category, activity: activity,
+            title: title, notes: cleaned(notes)
         )
         context.insert(entry)
-        entry.tags = tagObjects(tags)
         try save()
         return entry
     }
@@ -78,7 +149,6 @@ extension TimeStore {
         span: TimeSpan,
         category: EntryCategory,
         title: String?,
-        tags: [String],
         notes: String?,
         allowOverlap: Bool = false
     ) throws(StoreError) {
@@ -87,9 +157,9 @@ extension TimeStore {
         entry.start = span.start
         entry.end = span.end
         entry.category = category
+        if entry.activity?.category?.id != category.id { entry.activity = nil }
         entry.title = cleaned(title)
         entry.notes = cleaned(notes)
-        entry.tags = tagObjects(tags)
         try save()
     }
 
@@ -138,22 +208,6 @@ extension TimeStore {
         return (try? context.fetch(descriptor))?.first
     }
 
-    /// Titles ordered by how often they were used, then by how recently.
-    public func recentTitles(limit: Int) -> [String] {
-        let descriptor = FetchDescriptor<TimeEntry>(predicate: #Predicate { $0.title != nil })
-        let entries = (try? context.fetch(descriptor)) ?? []
-        var stats: [String: (count: Int, latest: Date)] = [:]
-        for entry in entries {
-            guard let title = entry.title else { continue }
-            let current = stats[title] ?? (0, .distantPast)
-            stats[title] = (current.count + 1, max(current.latest, entry.start))
-        }
-        let ordered = stats.sorted { lhs, rhs in
-            lhs.value.count != rhs.value.count ? lhs.value.count > rhs.value.count : lhs.value.latest > rhs.value.latest
-        }
-        return ordered.prefix(limit).map(\.key)
-    }
-
     // MARK: Helpers
 
     private func validate(_ span: TimeSpan, excluding entry: TimeEntry?, allowOverlap: Bool) throws(StoreError) {
@@ -179,16 +233,5 @@ extension TimeStore {
             return nil
         }
         return trimmed
-    }
-
-    private func tagObjects(_ names: [String]) -> [Tag] {
-        var seen = Set<String>()
-        var result: [Tag] = []
-        for raw in names {
-            let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, seen.insert(name.lowercased()).inserted else { continue }
-            result.append(tag(named: name))
-        }
-        return result
     }
 }

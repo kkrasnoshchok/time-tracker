@@ -68,28 +68,6 @@ struct CategoryResolverTests {
     }
 }
 
-struct TagMutingTests {
-    private func mutedWords(in text: String) -> [String] {
-        let attributed = PaletteView.mutingTags(in: text)
-        return attributed.runs
-            .filter { $0.foregroundColor == Color.textTertiary }
-            .map { String(attributed[$0.range].characters) }
-    }
-
-    @Test func onlyTagWordsAreMuted() {
-        #expect(mutedWords(in: "отчёт #ops #дом -20m") == ["#ops", "#дом"])
-    }
-
-    @Test func aTagRightAfterTheTokenAnchorIsMuted() {
-        #expect(mutedWords(in: CategoryResolver.anchor + "#ops x") == ["#ops"])
-    }
-
-    @Test func aLoneHashAndPlainTextAreNotMuted() {
-        #expect(mutedWords(in: "# отчёт a#b").isEmpty)
-        #expect(mutedWords(in: "").isEmpty)
-    }
-}
-
 struct TokenEditingTests {
     private let names = ["Работа"]
 
@@ -151,5 +129,10 @@ struct TokenEditingTests {
     @Test func noCaretIsSetWhileTheLineStillResolvesToAToken() {
         // Two spaces: Backspace removes one, "Работа два" is still a token.
         #expect(CategoryResolver.caretOffsetAfterDissolve(split("Работа  два"), among: names) == nil)
+    }
+
+    @Test func firstBackspaceArmsTheChipAndTheSecondDissolvesIt() {
+        #expect(CategoryResolver.backspace(armed: false) == .arm)
+        #expect(CategoryResolver.backspace(armed: true) == .dissolve)
     }
 }

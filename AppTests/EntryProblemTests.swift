@@ -9,7 +9,7 @@ struct EntryProblemTests {
     }
 
     @Test func overlapOffersSaveAnyway() {
-        #expect(EntryProblem.actionLabel(.overlap([UUID()])) == "Всё равно")
+        #expect(EntryProblem.actionLabel(.overlap([UUID()])) == "Save anyway")
     }
 
     @Test func otherErrorsOfferNoAction() {

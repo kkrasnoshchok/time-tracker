@@ -1,0 +1,35 @@
+# E01b Contracts and mockups — entries in build order. Sliced 2026-12-16 by Sofia (headless) from the refined epic file.
+# S1 is the capture contract (UJ-1) for E03a and E03b; S2 is the correct-and-review contract (UJ-2, UJ-3) for E04 and E05.
+# Both were drafted the same day by Sally (headless); author sign-off: PENDING (Vadim).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Capture contract: palette, menu bar, nudge and popover mockups with EXPERIENCE.md"
+description = "The author and coding agents see the capture route of prototype B in light and dark (palette with ghost chip, -15m and // note that closes at once, menu bar minutes, 3 s nudge, popover seconds and note) and read its rules in EXPERIENCE.md. E03a and E03b start their UI stories from it."
+verify = "Double-click docs/v2/mockups/index.html offline: palette and popover screens show every listed state in both themes; EXPERIENCE.md holds grammar, errors, cheat sheet, keyboard map and the hotkey check; the epic holds the OKR-1 route count."
+covers = ["E01B-REQ-01", "E01B-REQ-02", "E01B-REQ-03", "E01B-REQ-04", "E01B-REQ-05", "E01B-REQ-06", "E01B-REQ-10", "E01B-REQ-11", "E01B-REQ-12", "E01B-REQ-13", "E01B-REQ-14", "E01B-REQ-15", "E01B-REQ-17", "E01B-REQ-19", "E01B-REQ-20", "E01B-REQ-21", "E01B-REQ-23", "E01B-REQ-24"]
+okrs = ["OKR-1"]
+invariants = ["INV-12", "INV-14", "INV-15"]
+context = ["docs/v2/DESIGN.md", "docs/v2/EXPERIENCE.md", "docs/v2/mockups/index.html", "docs/v2/mockups/palette.html", "docs/v2/mockups/popover.html"]
+references = ["design — docs/v2/DESIGN.md, section Components", "experience — docs/v2/EXPERIENCE.md#palette-grammar", "experience — docs/v2/EXPERIENCE.md#hotkey-conflict-check", "mockups — docs/v2/mockups/palette.html", "mockups — docs/v2/mockups/popover.html", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section E01b: Contracts and mockups"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Correct-and-review contract: journal and Stats mockups with EXPERIENCE.md"
+description = "The author and coding agents see the prototype B journal (day strip, gap, composer, overlap, + Add note) and Stats (full previous period, so far) in light and dark, with empty states, undo and overlap rules in EXPERIENCE.md. E04 and E05 start their UI stories from it."
+verify = "Double-click docs/v2/mockups/journal.html and stats.html offline: every listed state shows in both themes; EXPERIENCE.md holds empty states, undo and overlap; the epic holds the OKR-3 route count."
+covers = ["E01B-REQ-07", "E01B-REQ-08", "E01B-REQ-09", "E01B-REQ-16", "E01B-REQ-18", "E01B-REQ-22", "E01B-REQ-24"]
+okrs = ["OKR-3"]
+invariants = ["INV-12", "INV-14", "INV-15"]
+context = ["docs/v2/DESIGN.md", "docs/v2/EXPERIENCE.md", "docs/v2/mockups/journal.html", "docs/v2/mockups/stats.html"]
+references = ["design — docs/v2/DESIGN.md, section Components", "experience — docs/v2/EXPERIENCE.md#empty-states", "experience — docs/v2/EXPERIENCE.md#undo-and-overlap", "mockups — docs/v2/mockups/journal.html", "mockups — docs/v2/mockups/stats.html", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section E01b: Contracts and mockups"]
+after = [1]
+hitl = true
+risk = "low"
+refine = true

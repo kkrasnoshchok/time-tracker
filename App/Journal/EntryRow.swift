@@ -4,11 +4,14 @@ import TimeTrackerCore
 /// One journal row: a single 44px line. Like a small function component that
 /// receives `entry` and `now` as props and renders from them only.
 struct EntryRow: View {
-    let entry: TimeEntry
+    let entry: EntrySnapshot
     let now: Date
     let isSelected: Bool
 
-    private var model: EntryRowModel { EntryRowModel(entry: entry, now: now) }
+    private var model: EntryRowModel {
+        EntryRowModel(start: entry.start, end: entry.end, title: entry.title,
+                      categoryName: entry.category?.name, now: now)
+    }
     private var isRunning: Bool { model.isRunning }
 
     var body: some View {

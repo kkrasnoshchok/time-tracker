@@ -6,7 +6,7 @@ enum EntryProblem {
 
     /// Only an overlap can be forced through; every other error has no way out but fixing the form.
     static func actionLabel(_ error: StoreError) -> String? {
-        if case .overlap = error { return "Всё равно" }
+        if case .overlap = error { return "Save anyway" }
         return nil
     }
 }

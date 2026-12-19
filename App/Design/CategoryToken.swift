@@ -1,21 +1,28 @@
 import SwiftUI
 
-/// Pill with the category name on the tone mixed 22% over the card color. No dot.
+/// Pill with the category name on the slot color mixed into the window surface: 13% in light,
+/// 20% in blue-black dark (DESIGN.md, Colors). Text stays ink. No dot.
 /// Like a `<Tag color={tone}>{name}</Tag>` React component.
 struct CategoryToken: View {
     let name: String
     let storedHex: String
 
-    /// Share of the tone in the background, from the design contract.
-    static let tintFraction = 0.22
+    /// Share of the slot color in the background, from the design contract.
+    static let tintFraction = 0.13
+    static let darkTintFraction = 0.20
 
     /// Pill background as a hex string, so tests can pin it without rendering.
-    static func backgroundHex(storedHex: String) -> String {
-        CategoryTone(storedHex: storedHex).tintedHex(over: ColorToken.surfaceCard.hex, fraction: tintFraction)
+    static func backgroundHex(storedHex: String, dark: Bool = false) -> String {
+        CategoryTone(storedHex: storedHex).tintedHex(
+            over: dark ? ColorToken.surfaceCard.darkHex : ColorToken.surfaceCard.hex,
+            fraction: dark ? darkTintFraction : tintFraction,
+            dark: dark
+        )
     }
 
     private var background: Color {
-        Color(hex: Self.backgroundHex(storedHex: storedHex))
+        Color.dynamic(light: Self.backgroundHex(storedHex: storedHex),
+                      dark: Self.backgroundHex(storedHex: storedHex, dark: true))
     }
 
     var body: some View {

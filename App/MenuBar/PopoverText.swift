@@ -3,14 +3,14 @@ import TimeTrackerCore
 
 /// Pure strings for the popover, kept out of the views so they can be tested.
 enum PopoverText {
-    static let idleTitle = "Таймер не запущен"
-    static let noCategory = "Без категории"
+    static let idleTitle = "No timer running"
+    static let noCategory = "No category"
 
     static func idleHint(paletteShortcut: String?) -> String {
         guard let paletteShortcut, !paletteShortcut.isEmpty else {
-            return "Хоткей палитры не задан. Задайте его в настройках."
+            return "The palette hotkey is not set. Set it in Settings."
         }
-        return "Начните запись: \(paletteShortcut)"
+        return "Start a timer \(paletteShortcut)"
     }
 
     static func categoryName(_ name: String?) -> String {

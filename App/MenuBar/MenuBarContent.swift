@@ -19,15 +19,15 @@ struct MenuBarContent: View {
                 ErrorStrip(message)
             }
             Divider()
-            shortcutRow("Палитра", name: .togglePalette)
-            shortcutRow("Журнал", name: .openJournal)
+            shortcutRow("Palette", name: .togglePalette)
+            shortcutRow("Journal", name: .openJournal)
             HStack(spacing: Space.x2) {
-                Button("Палитра") { onTogglePalette() }
+                Button("Palette") { onTogglePalette() }
                     .buttonStyle(.ghost).lineLimit(1).fixedSize()
-                Button("Журнал") { AppRouter.shared.openJournal() }
+                Button("Journal") { AppRouter.shared.openJournal() }
                     .buttonStyle(.ghost).lineLimit(1).fixedSize()
                 Spacer()
-                Button("Выйти") { NSApp.terminate(nil) }
+                Button("Quit") { NSApp.terminate(nil) }
                     .buttonStyle(.ghost).lineLimit(1).fixedSize()
             }
         }
@@ -50,11 +50,11 @@ struct MenuBarContent: View {
 
     private func shortcutRow(_ title: String, name: KeyboardShortcuts.Name) -> some View {
         HStack {
-            Text("\(title): \(HotkeyService.shortcutDescription(for: name) ?? "не задан")")
+            Text("\(title): \(HotkeyService.shortcutDescription(for: name) ?? "not set")")
                 .typeRole(.caption)
                 .foregroundStyle(Color.textSecondary)
             Spacer()
-            Button("Изменить…") { AppRouter.shared.openSettings() }
+            Button("Change…") { AppRouter.shared.openSettings() }
                 .buttonStyle(.ghost).lineLimit(1).fixedSize()
         }
     }

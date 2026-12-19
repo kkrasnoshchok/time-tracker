@@ -8,9 +8,11 @@ public final class JournalViewModel {
     public var filter = EntryFilter() {
         didSet { reload() }
     }
-    public private(set) var groups: [DayGroup] = []
+    public private(set) var groups: [DayGroup<EntrySnapshot>] = []
+    public private(set) var readRequest: UInt64 = 0
+    public private(set) var isLoading = true
+    public private(set) var readError: String?
     public private(set) var categories: [EntryCategory] = []
-    public private(set) var tags: [Tag] = []
 
     private let store: TimeStore
     private let calendar: Calendar
@@ -18,13 +20,36 @@ public final class JournalViewModel {
     public init(store: TimeStore, calendar: Calendar = .current) {
         self.store = store
         self.calendar = calendar
-        reload()
+        categories = store.categories()
     }
 
     public func reload() {
         categories = store.categories()
-        tags = store.tags()
-        groups = DayGrouping.group(filteredEntries(), calendar: calendar, now: store.time.now())
+        isLoading = true
+        readRequest &+= 1
+    }
+
+    public func readEntries() async {
+        let request = readRequest
+        let revision = store.revision
+        do {
+            let result = try await store.reader.journal(
+                filter: filter, calendar: calendar, now: store.time.now(), revision: revision
+            )
+            guard request == readRequest, !Task.isCancelled else { return }
+            guard result.revision == store.revision else { reload(); return }
+            groups = result.values
+            readError = nil
+            isLoading = false
+        } catch {
+            guard request == readRequest, !Task.isCancelled else { return }
+            readError = error.localizedDescription
+            isLoading = false
+        }
+    }
+
+    public func editableEntry(id: UUID) -> TimeEntry? {
+        try? store.entry(withID: id)
     }
 
     // MARK: Entries
@@ -34,6 +59,7 @@ public final class JournalViewModel {
     public func save(
         _ draft: EntryDraft,
         to entry: TimeEntry?,
+        idempotencyID: UUID = UUID(),
         allowOverlap: Bool = false
     ) throws(StoreError) -> TimeEntry {
         guard let id = draft.categoryID, let category = categories.first(where: { $0.id == id }) else {
@@ -45,17 +71,16 @@ public final class JournalViewModel {
         } catch {
             throw .endBeforeStart
         }
-        let tagNames = TagInput.parse(draft.tags)
         let saved: TimeEntry
         if let entry {
             try store.update(
-                entry, span: span, category: category, title: draft.title, tags: tagNames,
+                entry, span: span, category: category, title: draft.title,
                 notes: draft.notes, allowOverlap: allowOverlap
             )
             saved = entry
         } else {
             saved = try store.addEntry(
-                span: span, category: category, title: draft.title, tags: tagNames,
+                id: idempotencyID, span: span, category: category, title: draft.title,
                 notes: draft.notes, allowOverlap: allowOverlap
             )
         }

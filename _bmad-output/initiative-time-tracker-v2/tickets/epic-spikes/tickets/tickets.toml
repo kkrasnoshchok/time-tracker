@@ -1,0 +1,80 @@
+# E01a Spikes — entries in build order. Sliced 2026-12-15 by Sofia (headless) from the refined epic file.
+# S1 and S2 are PRD spike 1 (open, snapshot); S3 is the measurement method; S4 merges PRD spikes 2 and 3; S5 is PRD spike 4.
+
+[[entry]]
+id = 1
+type = "spike"
+title = "v1 fixture opens through the exact SchemaV1"
+description = "A v1 disk fixture written by v1 0.1.1 code opens, as a copy, through a byte-for-byte SchemaV1, and the checksum verdict for E02 (lightweight stage or converter, OQ-4) is recorded. S2 and S3 reuse its fixture and temporary-directory support."
+verify = "On a fresh clone, the fixture tests copy the committed fixture, open it through SchemaV1 and print the checksum verdict; the verdict is a Decision line in the epic Notes."
+covers = ["E01A-REQ-01", "E01A-REQ-02", "E01A-REQ-03", "E01A-REQ-04", "E01A-REQ-05", "E01A-REQ-06", "E01A-REQ-07", "E01A-REQ-08"]
+invariants = ["INV-4", "INV-7", "INV-12", "INV-13"]
+context = ["_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md", "Packages/TimeTrackerCore/Sources/TimeTrackerCore/Store/Models.swift", "docs/testing.md"]
+references = ["architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-2, AD-5, AD-18, AD-20)", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section E01a: Spikes"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "spike"
+title = "Backup-API snapshot of the v1 fixture restores with 0 diffs, tags included"
+description = "A snapshot of the S1 fixture with its non-empty WAL, taken through the SQLite backup API or VACUUM INTO, opens on a separate path with 0 UUID, field and tag diffs. E02 builds its snapshotter from this method."
+verify = "The snapshot drill on a copy of the fixture prints counts and 0 UUID, field, tag and link diffs, and shows the WAL-only entry."
+covers = ["E01A-REQ-09", "E01A-REQ-10", "E01A-REQ-11", "E01A-REQ-12", "E01A-REQ-13"]
+okrs = ["OKR-4"]
+invariants = ["INV-5", "INV-7", "INV-12", "INV-17"]
+context = ["_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md", "docs/testing.md"]
+references = ["architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-6, AD-18)", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section E01a: Spikes"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "spike"
+title = "Measurement method for palette and period latency on 50k entries"
+description = "A fixed-seed 50k synthetic store, the AD-19 signpost spans and a written method give the v1 palette baseline, the Month fetch p95 and the #Index verdict for SchemaV2. It reuses the S1 temporary-directory support; E02, E03a, E05 and E07 repeat the method unchanged."
+verify = "The method note lists the dataset, spans, build and run count; one recorded run shows p95 for palette.open and the Month fetch and the index verdict."
+covers = ["E01A-REQ-14", "E01A-REQ-15", "E01A-REQ-16", "E01A-REQ-17", "E01A-REQ-18", "E01A-REQ-19", "E01A-REQ-20"]
+okrs = ["OKR-2", "OKR-5"]
+invariants = ["INV-3", "INV-12", "INV-13"]
+context = ["_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md", "docs/testing.md"]
+references = ["architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-4, AD-19, OQ-22)", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section OKRs"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "spike"
+title = "Menu bar glyph and ad-hoc signing verdicts"
+description = "A throwaway prototype shows whether MenuBarExtra (or the NSStatusItem fallback) draws a colored category glyph, and whether an ad-hoc signed build can post notifications and register a login item. The author looks at the prototype on the Mac and chooses for OQ-5 and OQ-9; E03b waits on both."
+verify = "Screenshots of the glyph in light and dark menu bars and a short record of the notification and login item results sit in the spike file; Decision lines for OQ-5 and OQ-9 are in the epic Notes."
+covers = ["E01A-REQ-21", "E01A-REQ-22", "E01A-REQ-23", "E01A-REQ-24", "E01A-REQ-25", "E01A-REQ-26"]
+invariants = ["INV-12"]
+context = ["docs/v2/DESIGN.md", "_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md", "project.yml"]
+references = ["design — docs/v2/DESIGN.md, section Components", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section Decisions, deferred questions and risks (OQ-5, OQ-9)"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "spike"
+title = "CI runner verdict and one-command local check sequence"
+description = "The author knows whether a macOS CI runner with pinned Xcode 27.x is available and what it costs, and the spine's check sequence runs locally with one command until E07 sets CI up."
+verify = "The local check script runs lint, token guard, swift test, coverage, XcodeGen, build and AppTests green on the author's Mac; the runner verdict is a Decision line in the epic Notes."
+covers = ["E01A-REQ-27", "E01A-REQ-28", "E01A-REQ-29"]
+invariants = ["INV-12"]
+context = ["_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md", "docs/testing.md", "project.yml"]
+references = ["architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md, section Structural seed and operations"]
+after = []
+hitl = true
+risk = "low"
+refine = true

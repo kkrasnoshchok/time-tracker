@@ -1,0 +1,46 @@
+name: TTSpike
+options:
+  bundleIdPrefix: dev.hesoyam
+  deploymentTarget:
+    macOS: "26.0"
+targets:
+  TTSpike:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.hesoyam.TTSpike
+        PRODUCT_NAME: TTSpike
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: TT Spike
+        INFOPLIST_KEY_LSUIElement: YES
+        MARKETING_VERSION: "0.0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+  TTSpikeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: TTSpike
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.hesoyam.TTSpikeTests
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  TTSpike:
+    build:
+      targets:
+        TTSpike: all
+    test:
+      targets:
+        - TTSpikeTests

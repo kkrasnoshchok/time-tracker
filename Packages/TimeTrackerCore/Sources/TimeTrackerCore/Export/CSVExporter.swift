@@ -3,7 +3,7 @@ import Foundation
 /// RFC 4180 CSV (CRLF line ends). Text fields that start with `= + - @` or a tab/CR get a leading `'`,
 /// so spreadsheets do not run them as formulas.
 public enum CSVExporter {
-    public static let header = "start,end,duration_seconds,category,tags,title,notes"
+    public static let header = "start,end,duration_seconds,category,title,notes"
 
     public static func csv(_ rows: [ExportRow]) -> String {
         var lines = [header]
@@ -13,7 +13,6 @@ public enum CSVExporter {
                 row.end?.formatted(.iso8601) ?? "",
                 String(row.durationSeconds),
                 text(row.category),
-                text(row.tags.joined(separator: ";")),
                 text(row.title),
                 text(row.notes)
             ]

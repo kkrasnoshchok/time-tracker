@@ -40,7 +40,7 @@ public final class HotkeySettingsViewModel {
     public func assign(_ combo: KeyCombo?, to action: HotkeyAction) -> Bool {
         errors[action] = nil
         if let combo, let other = HotkeyAction.allCases.first(where: { $0 != action && shortcuts[$0] == combo }) {
-            errors[action] = "Это сочетание уже занято: \(Self.name(of: other))."
+            errors[action] = "This shortcut is already used by the \(Self.name(of: other))."
             return false
         }
         shortcuts[action] = combo
@@ -49,8 +49,8 @@ public final class HotkeySettingsViewModel {
 
     private static func name(of action: HotkeyAction) -> String {
         switch action {
-        case .palette: "палитра"
-        case .journal: "журнал"
+        case .palette: "palette"
+        case .journal: "journal"
         }
     }
 }

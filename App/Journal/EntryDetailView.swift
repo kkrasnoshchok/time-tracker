@@ -24,7 +24,7 @@ struct EntryDetailView: View {
                     EntryFormFields(draft: $draft, categories: journal.categories)
                     HStack {
                         Spacer()
-                        Button("Удалить запись", role: .destructive) { confirmingDelete = true }
+                        Button("Delete entry", role: .destructive) { confirmingDelete = true }
                             .buttonStyle(.ghost)
                     }
                 }
@@ -42,8 +42,8 @@ struct EntryDetailView: View {
         .padding(Space.x5)
         .background(Color.surfaceCanvas)
         .onChange(of: draft) { save(allowOverlap: false) }
-        .confirmationDialog("Удалить запись?", isPresented: $confirmingDelete) {
-            Button("Удалить", role: .destructive, action: delete)
+        .confirmationDialog("Delete this entry?", isPresented: $confirmingDelete) {
+            Button("Delete", role: .destructive, action: delete)
         }
     }
 

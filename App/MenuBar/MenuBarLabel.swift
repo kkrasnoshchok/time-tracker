@@ -3,9 +3,9 @@ import TimeTrackerCore
 
 /// Pure text for the menu bar item, kept out of the view so it can be tested.
 enum MenuBarLabel {
-    static let noCategory = "Без категории"
-    static let idle = "Таймер не запущен"
-    static let lessThanAMinute = "меньше минуты"
+    static let noCategory = "No category"
+    static let idle = "No timer running"
+    static let lessThanAMinute = "less than a minute"
 
     /// Visible text while a timer runs: `Работа 12:05`.
     static func text(category: String?, elapsed: TimeInterval) -> String {

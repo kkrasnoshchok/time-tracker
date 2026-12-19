@@ -1,94 +1,96 @@
 import SwiftUI
 import TimeTrackerCore
 
+/// The v2 palette (E03a S2/S3): one line `[category] title [-15m] [// note]`, Return starts and closes at once.
+/// The view only renders `PaletteViewModel` state and forwards keys; the grammar lives in Core.
 struct PaletteView: View {
     @Bindable var viewModel: PaletteViewModel
     let model: AppModel
+    let presentation: PalettePresentation
     let onClose: () -> Void
     @FocusState private var focused: Bool
     /// Caret/selection inside the text field, like a ref to the input's `selectionStart`.
     @State private var textSelection: TextSelection?
-    /// Row highlighted by ↑/↓; reset whenever the rows change.
-    @State private var selection = PaletteSelection()
+    /// First ⌫ at the field start arms the typed chip; the second turns it back into text (E03A-REQ-12).
+    @State private var chipArmed = false
 
-    private static let inputHint = "Категория название #тег -20m"
+    private static let placeholder = "What are you working on?"
 
     var body: some View {
         VStack(spacing: 0) {
             inputRow
             if let entry = model.running {
-                runningRow(entry)
+                PaletteRunningRow(entry: entry, elapsed: model.elapsed)
             }
             if !viewModel.items.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(Array(viewModel.items.enumerated()), id: \.offset) { index, item in
-                        itemRow(item, isSelected: index == selection.index)
-                    }
-                }
-                .padding(Space.x2)
+                PaletteOptionList(
+                    items: viewModel.items, selectedIndex: viewModel.selectedIndex, hex: hex(forCategory:)
+                )
             }
-            if let prompt = viewModel.prompt {
-                promptRow(prompt)
-            }
+            PaletteActionRow(viewModel: viewModel) { handle(viewModel.enterAtEarliest()) }
+            PaletteFooter()
         }
         .frame(width: 640)
-        // The panel is always light paper, so unstyled text must not follow a dark system theme.
+        // Unstyled text takes ink, which follows the light or blue-black theme (E03A-REQ-26).
         .foregroundStyle(Color.textPrimary)
         .background(Color.surfaceCard, in: panelShape)
         .clipShape(panelShape)
         .hairlineRing(panelShape, variant: .palette)
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+            guard note.object is PalettePanel else { return }
             focused = true
+            // The field takes focus on this run loop turn; the interval closes on the next one (AD-19).
+            Task { @MainActor in
+                PerfSignposts.endPaletteOpen()
+                await viewModel.refreshRecents()
+            }
         }
-        .onAppear { focused = true }
-        .onChange(of: viewModel.items) { selection.reset() }
+        .onChange(of: presentation.isVisible, initial: true) { _, isVisible in
+            focused = isVisible
+            chipArmed = false
+        }
+        .task(id: focused) {
+            if focused { await viewModel.refreshRecents() }
+        }
+        .onChange(of: focused) {
+            if focused && presentation.isVisible { PerfSignposts.endPaletteOpen() }
+        }
     }
 
     private var panelShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
     }
 
-    /// Category the line starts with, if any. Recomputed on each render from the live store.
-    private var categorySplit: CategoryResolver.Split? {
+    // MARK: Input
+
+    /// Category the user typed first, if any. Recomputed on each render from the live store.
+    private var typedSplit: CategoryResolver.Split? {
         CategoryResolver.split(viewModel.input, among: categoryNames)
     }
 
     private var inputRow: some View {
-        let split = categorySplit
+        let split = typedSplit
         return HStack(spacing: Space.x3) {
             Image(systemName: "magnifyingglass")
                 .typeRole(.paletteInput)
                 .foregroundStyle(Color.textTertiary)
                 .accessibilityHidden(true)
-            if let split {
-                CategoryToken(name: split.name, storedHex: hex(forCategory: split.name))
-                    .accessibilityLabel("Категория \(split.name)")
-            }
+            PaletteChipView(typed: split?.name, chip: viewModel.chip, armed: chipArmed, hex: hex(forCategory:))
             inputField(split: split)
         }
         .padding(.horizontal, Space.x4)
         .frame(height: Space.paletteFieldHeight)
     }
 
-    /// The field edits only the text after the token; `viewModel.input` stays `prefix + rest`.
+    /// The field edits only the text after a typed token; `viewModel.input` stays `prefix + rest`.
     /// Like a controlled `<input value={rest} onChange={e => setInput(prefix + e.target.value)}>`.
     private func inputField(split: CategoryResolver.Split?) -> some View {
-        let text = Binding(
-            get: { split.map(CategoryResolver.fieldText(for:)) ?? viewModel.input },
-            set: { newText in
-                guard let split else { viewModel.input = newText; return }
-                let input = CategoryResolver.input(afterEditing: newText, split: split)
-                let dissolved = input == split.inputAfterBackspace
-                viewModel.input = input
-                if dissolved, let offset = CategoryResolver.caretOffsetAfterDissolve(split, among: categoryNames) {
-                    textSelection = TextSelection(insertionPoint: input.index(input.startIndex, offsetBy: offset))
-                }
-            }
-        )
+        let text = fieldText(split: split)
+        let shown = text.wrappedValue.replacingOccurrences(of: CategoryResolver.anchor, with: "")
         return ZStack(alignment: .leading) {
-            Text(Self.mutingTags(in: text.wrappedValue))
+            Text("\(Text(shown).foregroundStyle(Color.textPrimary))\(completion)")
                 .typeRole(.paletteInput)
                 .lineLimit(1)
                 .accessibilityHidden(true)
@@ -97,170 +99,69 @@ struct PaletteView: View {
                 "",
                 text: text,
                 selection: $textSelection,
-                prompt: Text(Self.inputHint).foregroundStyle(Color.textTertiary)
+                prompt: Text(Self.placeholder).foregroundStyle(Color.textTertiary)
             )
                 .textFieldStyle(.plain)
                 .typeRole(.paletteInput)
-                // The text is drawn by the layer behind (to mute #tags); the field keeps caret and editing.
+                // The drawn layer omits the token anchor and adds the completion while the field keeps the caret.
                 .foregroundStyle(Color.clear)
-                .accessibilityLabel(Self.inputHint)
+                .accessibilityLabel(Self.placeholder)
                 .focused($focused)
-                .onSubmit { submit() }
-                .onKeyPress(.downArrow) {
-                    selection.moveDown(count: viewModel.items.count)
-                    return .handled
-                }
-                .onKeyPress(.upArrow) {
-                    selection.moveUp(count: viewModel.items.count)
-                    return .handled
-                }
-                .onKeyPress(.tab) {
-                    tab()
-                    return .handled
-                }
-                .onKeyPress(.escape) {
-                    if !viewModel.cancelPrompt() { onClose() }
-                    return .handled
-                }
+                .onSubmit { handle(viewModel.enter()) }
+                .modifier(PaletteKeys(viewModel: viewModel, onEarliest: { handle(viewModel.enterAtEarliest()) },
+                                      onClose: onClose))
         }
     }
 
+    private func fieldText(split: CategoryResolver.Split?) -> Binding<String> {
+        Binding(
+            get: { split.map(CategoryResolver.fieldText(for:)) ?? viewModel.input },
+            set: { newText in
+                guard let split else {
+                    chipArmed = false
+                    viewModel.input = newText
+                    return
+                }
+                let input = CategoryResolver.input(afterEditing: newText, split: split)
+                guard input == split.inputAfterBackspace else {
+                    chipArmed = false
+                    viewModel.input = input
+                    return
+                }
+                switch CategoryResolver.backspace(armed: chipArmed) {
+                case .arm:
+                    chipArmed = true
+                case .dissolve:
+                    chipArmed = false
+                    viewModel.input = input
+                    if let offset = CategoryResolver.caretOffsetAfterDissolve(split, among: categoryNames) {
+                        textSelection = TextSelection(insertionPoint: input.index(input.startIndex, offsetBy: offset))
+                    }
+                }
+            }
+        )
+    }
+
+    /// Ghost completion after the caret that ⇥ accepts (E03A-REQ-11).
+    private var completion: Text {
+        Text(viewModel.completionSuffix ?? "").foregroundStyle(Color.textGhost)
+    }
+
+    // MARK: Helpers
+
     private var categoryNames: [String] {
-        model.store.categories().map(\.name)
+        viewModel.categoryNames
     }
 
     private func hex(forCategory name: String) -> String {
-        model.store.categories().first { $0.name == name }?.colorHex ?? ""
-    }
-
-    /// The typed text with `#tag` words in the secondary color. The invisible token anchor has no
-    /// width, so it is left out of the drawn layer: it would hide a `#` that follows it.
-    static func mutingTags(in text: String) -> AttributedString {
-        var result = AttributedString(text.replacingOccurrences(of: CategoryResolver.anchor, with: ""))
-        result.foregroundColor = Color.textPrimary
-        var index = result.startIndex
-        while index < result.endIndex {
-            let wordEnd = result[index...].characters.firstIndex(where: \.isWhitespace) ?? result.endIndex
-            if result.characters[index] == "#", result.characters.distance(from: index, to: wordEnd) > 1 {
-                result[index..<wordEnd].foregroundColor = Color.textTertiary
-            }
-            index = wordEnd == result.endIndex ? wordEnd : result.characters.index(after: wordEnd)
-        }
-        return result
-    }
-
-    private func runningRow(_ entry: TimeEntry) -> some View {
-        HStack(spacing: Space.x3) {
-            Text(entry.title ?? entry.category?.name ?? "")
-                .typeRole(.body)
-                .foregroundStyle(Color.textPrimary)
-                .lineLimit(1)
-            Spacer(minLength: Space.x2)
-            HStack(spacing: Space.x2) {
-                CategoryDot(storedHex: entry.category?.colorHex ?? "")
-                // Without a title the category name is already the main text on the left.
-                if entry.title != nil {
-                    Text(entry.category?.name ?? "")
-                        .lineLimit(1)
-                }
-            }
-            Text(DurationFormat.clock(model.elapsed)).monospacedDigit()
-        }
-        .typeRole(.micro)
-        .foregroundStyle(Color.textSecondary)
-        .padding(.horizontal, Space.x4)
-        .padding(.vertical, Space.x2)
-        .frame(maxWidth: .infinity)
-        .background(Color.surfaceCanvas)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func itemRow(_ item: PaletteItem, isSelected: Bool) -> some View {
-        let (text, hint) = Self.rowContent(for: item)
-        return HStack(spacing: Space.x3) {
-            Text(text)
-                .typeRole(.body)
-                .foregroundStyle(Color.textPrimary)
-                .lineLimit(1)
-            Spacer(minLength: Space.x2)
-            Text(hint)
-                .typeRole(.micro)
-                .foregroundStyle(Color.textSecondary)
-        }
-        .padding(.horizontal, Space.x3)
-        .frame(height: Space.suggestionRowHeight)
-        .background(
-            isSelected ? Color.surfaceInset : Color.clear,
-            in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
-        )
-        .contentShape(Rectangle())
-        .onTapGesture { activate(item) }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(Self.isSuggestion(item) ? .isButton : [])
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private static func rowContent(for item: PaletteItem) -> (text: String, hint: String) {
-        switch item {
-        case .stopCurrent:
-            ("Остановить текущую запись", "⏎")
-        case .repeatLast(let title, let category):
-            ("Повторить: " + [category, title].compactMap { $0 }.joined(separator: " — "), "⏎")
-        case .createCategory(let name):
-            ("Создать категорию «\(name)»", "⏎")
-        case .suggestion(let text):
-            (text, "⇥")
-        }
-    }
-
-    private static func isSuggestion(_ item: PaletteItem) -> Bool {
-        if case .suggestion = item { return true }
-        return false
-    }
-
-    /// Click on a row, or Enter on the selected one. Only suggestions react: they fill the field.
-    private func activate(_ item: PaletteItem) {
-        if case .suggestion(let text) = item { viewModel.input = text }
-    }
-
-    private func promptRow(_ prompt: PalettePrompt) -> some View {
-        let text: String
-        switch prompt {
-        case .createCategory(let name):
-            text = "Категории «\(name)» нет. ⏎ — создать и запустить, Esc — отмена."
-        case .overlap(let count):
-            text = "Пересекается с записями: \(count). ⏎ — всё равно, Esc — править."
-        case .error(let message):
-            text = message
-        }
-        return ErrorStrip(text)
-            .padding(.horizontal, Space.x2)
-            .padding(.vertical, Space.x2)
-    }
-
-    /// Tab: a selected suggestion fills the field; otherwise complete the category or take the first suggestion.
-    private func tab() {
-        if let text = selection.fillText(in: viewModel.items) {
-            viewModel.input = text
-        } else {
-            viewModel.tab()
-        }
-    }
-
-    /// Enter: a selected suggestion fills the field; anything else submits as before.
-    private func submit() {
-        if let text = selection.fillText(in: viewModel.items) {
-            viewModel.input = text
-            return
-        }
-        handle(viewModel.enter())
+        viewModel.categoryHexes[name] ?? ""
     }
 
     private func handle(_ outcome: PaletteOutcome) {
         model.refresh()
-        switch outcome {
-        case .started, .stopped: onClose()
-        default: break
+        if outcome == .started {
+            chipArmed = false
+            onClose()
         }
     }
 }

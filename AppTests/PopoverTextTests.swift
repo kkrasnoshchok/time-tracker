@@ -4,17 +4,17 @@ import Testing
 
 struct PopoverTextTests {
     @Test func idleHintNamesThePaletteHotkey() {
-        #expect(PopoverText.idleHint(paletteShortcut: "⌃⌥T") == "Начните запись: ⌃⌥T")
+        #expect(PopoverText.idleHint(paletteShortcut: "⌃⌥T") == "Start a timer ⌃⌥T")
     }
 
     @Test func idleHintWithoutShortcutPointsToSettings() {
-        #expect(PopoverText.idleHint(paletteShortcut: nil) == "Хоткей палитры не задан. Задайте его в настройках.")
-        #expect(PopoverText.idleHint(paletteShortcut: "") == "Хоткей палитры не задан. Задайте его в настройках.")
+        #expect(PopoverText.idleHint(paletteShortcut: nil) == "The palette hotkey is not set. Set it in Settings.")
+        #expect(PopoverText.idleHint(paletteShortcut: "") == "The palette hotkey is not set. Set it in Settings.")
     }
 
     @Test func missingCategoryFallsBackToPlaceholder() {
-        #expect(PopoverText.categoryName(nil) == "Без категории")
-        #expect(PopoverText.categoryName("") == "Без категории")
+        #expect(PopoverText.categoryName(nil) == "No category")
+        #expect(PopoverText.categoryName("") == "No category")
         #expect(PopoverText.categoryName("Работа") == "Работа")
     }
 
@@ -27,16 +27,16 @@ struct PopoverTextTests {
 
     @Test func runningEightHoursGetsLongNote() {
         let now = start.addingTimeInterval(8 * 3600)
-        #expect(PopoverText.longNote(start: start, now: now) == "долго")
+        #expect(PopoverText.longNote(start: start, now: now) == "long")
     }
 
     @Test func runningAcrossMidnightKeepsLongNote() {
         let now = start.addingTimeInterval(26 * 3600)
-        #expect(PopoverText.longNote(start: start, now: now) == "долго")
+        #expect(PopoverText.longNote(start: start, now: now) == "long")
     }
 
     @Test func elapsedAccessibilityLabelAddsLongNoteOnlyWhenLong() {
-        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 5400, isLong: false) == "1 ч 30 мин")
-        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 30_000, isLong: true) == "8 ч 20 мин, долго")
+        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 5400, isLong: false) == "1 h 30 min")
+        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 30_000, isLong: true) == "8 h 20 min, long")
     }
 }

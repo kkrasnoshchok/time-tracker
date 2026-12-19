@@ -1,15 +1,13 @@
 import Foundation
 
 /// One flattened entry in the export format. Column order: start, end, duration_seconds,
-/// category, tags, title, notes.
+/// category, title, notes.
 public struct ExportRow: Equatable, Sendable {
     public var start: Date
     /// `nil` while the timer is running.
     public var end: Date?
     public var durationSeconds: Int
     public var category: String
-    /// Sorted by name, so exports are stable between runs.
-    public var tags: [String]
     public var title: String
     public var notes: String
 
@@ -18,7 +16,6 @@ public struct ExportRow: Equatable, Sendable {
         end: Date?,
         durationSeconds: Int,
         category: String,
-        tags: [String],
         title: String,
         notes: String
     ) {
@@ -26,7 +23,6 @@ public struct ExportRow: Equatable, Sendable {
         self.end = end
         self.durationSeconds = durationSeconds
         self.category = category
-        self.tags = tags
         self.title = title
         self.notes = notes
     }
@@ -38,7 +34,6 @@ public struct ExportRow: Equatable, Sendable {
             end: entry.end,
             durationSeconds: Int(max(0, (entry.end ?? now).timeIntervalSince(entry.start))),
             category: entry.category?.name ?? "",
-            tags: entry.tagList.map(\.name).sorted(),
             title: entry.title ?? "",
             notes: entry.notes ?? ""
         )

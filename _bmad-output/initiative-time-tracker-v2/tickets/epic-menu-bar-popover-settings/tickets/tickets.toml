@@ -1,0 +1,66 @@
+# E03b Menu bar, popover and settings — entries in build order. Sliced 2026-12-16 by Sofia (headless), PRELIMINARY:
+# based on DESIGN.md and the E01b popover mockup drafts before author sign-off and before the spike 1.4 verdict. Entries stay thin.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Menu bar item and popover show what runs"
+description = "While a timer runs the menu bar shows the category glyph, name and h:mm, and the popover shows seconds with Stop ⌘. and Switch ⌃⌥T; with no timer both show the idle state, and closing a window keeps the timer."
+verify = "Run the app on a synthetic store: start an entry, the menu bar shows glyph + name + 0:01 after a minute, the popover shows seconds from the same tick; ⌘. stops; idle shows the clock glyph and the last 3 entries; screenshots in light and dark."
+covers = ["E03B-REQ-01", "E03B-REQ-02", "E03B-REQ-03", "E03B-REQ-04", "E03B-REQ-05", "E03B-REQ-06", "E03B-REQ-07"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-12", "INV-14"]
+context = ["docs/v2/DESIGN.md", "docs/v2/EXPERIENCE.md", "docs/v2/mockups/popover.html", "App/MenuBar/MenuBarContent.swift", "App/AppModel.swift"]
+references = ["design — docs/v2/DESIGN.md, section Components (menu bar item, popover)", "experience — docs/v2/EXPERIENCE.md#keyboard-map", "mockups — docs/v2/mockups/popover.html", "architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-15)"]
+after = ["1.4", "4.1", "2.1"]
+hitl = true
+risk = "medium"
+refine = true
+unknown = "OQ-25 and OQ-28: ⌘. inside the note field and the idle popover layout — confirm Sally's proposals."
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add a note after a start with the nudge or ⌃⌥N"
+description = "After a start a 3 s nudge offers 'Add note ⌃⌥N' (or says 'note saved'), and ⌃⌥N from any app opens the popover with focus in an always-visible note that saves itself and survives a failed save."
+verify = "UI test: start without a note → nudge text for 3 s; ⌃⌥N → popover with the note focused; type → '✓ Saved' and the entry note changes; action count recorded (OKR-1); a forced save failure keeps the text."
+covers = ["E03B-REQ-08", "E03B-REQ-09", "E03B-REQ-10", "E03B-REQ-11", "E03B-REQ-12", "E03B-REQ-13", "E03B-REQ-20"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-9", "INV-12", "INV-14", "INV-15"]
+context = ["docs/v2/EXPERIENCE.md", "docs/v2/mockups/popover.html", "App/Hotkey/HotkeyService.swift", "_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md"]
+references = ["experience — docs/v2/EXPERIENCE.md#note-after-start", "mockups — docs/v2/mockups/popover.html", "architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-9)"]
+after = [1, "4.2"]
+hitl = false
+risk = "medium"
+refine = true
+unknown = "OQ-26: what ⌃⌥N does with no running timer — confirm Sally's proposal."
+
+[[entry]]
+id = 3
+type = "story"
+title = "Hotkey and theme settings survive a relaunch"
+description = "The author changes the palette, journal and note hotkeys (a conflicting combination leaves the old one working) and picks light, dark or system theme; after a relaunch the running entry, hotkeys and theme are back."
+verify = "Set ⌃⌥N to a conflicting combination → the old one still opens the note; switch theme to dark → blue-black; quit and relaunch with a running entry → entry, hotkeys and theme restored."
+covers = ["E03B-REQ-14", "E03B-REQ-15", "E03B-REQ-16", "E03B-REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-14", "INV-15"]
+context = ["docs/v2/EXPERIENCE.md", "App/Settings/SettingsView.swift", "Packages/TimeTrackerCore/Sources/TimeTrackerCore/Hotkey/HotkeySettingsViewModel.swift"]
+references = ["experience — docs/v2/EXPERIENCE.md#hotkey-conflict-check", "design — docs/v2/DESIGN.md, section Colors"]
+after = [2]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "English-only UI with a Cyrillic guard, UJ-1 by keyboard"
+description = "The remaining v1 Russian strings show in English from the en String Catalog, a guard test fails on any Cyrillic interface string, and the author runs UJ-1 end to end by keyboard in both themes."
+verify = "The no-Cyrillic guard test passes and fails on a fixture with a Russian string; the author runs UJ-1 (⌃⌥T start with // note, nudge, ⌃⌥N note, ⌘. stop) by keyboard in light and dark and reports the result."
+covers = ["E03B-REQ-18", "E03B-REQ-19", "E03B-REQ-21"]
+okrs = ["OKR-6"]
+invariants = ["INV-15"]
+context = ["App/TimeTrackerApp.swift", "docs/v2/EXPERIENCE.md", "_bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md"]
+references = ["architecture — _bmad-output/initiative-time-tracker-v2/arch-spine-time-tracker-v2/arch-spine-time-tracker-v2.md (AD-17)", "prd — _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md, section Journeys (UJ-1)"]
+after = [3]
+hitl = true
+risk = "medium"
+refine = true

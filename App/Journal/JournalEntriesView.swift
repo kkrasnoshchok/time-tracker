@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import TimeTrackerCore
 
@@ -12,10 +13,10 @@ struct JournalEntriesView: View {
     private let refreshTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     enum Period: String, CaseIterable, Identifiable {
-        case all = "Всё время"
-        case today = "Сегодня"
-        case week = "7 дней"
-        case month = "30 дней"
+        case all = "All time"
+        case today = "Today"
+        case week = "7 days"
+        case month = "30 days"
 
         var id: String { rawValue }
 
@@ -32,7 +33,9 @@ struct JournalEntriesView: View {
     private static let detailWidth: CGFloat = 400
 
     private var selectedEntry: TimeEntry? {
-        journal.groups.flatMap(\.entries).first { $0.id == selection }
+        guard let selection, journal.groups.contains(where: { $0.entries.contains { $0.id == selection } })
+        else { return nil }
+        return journal.editableEntry(id: selection)
     }
 
     var body: some View {
@@ -49,7 +52,7 @@ struct JournalEntriesView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .searchable(text: $journal.filter.text, prompt: "Поиск по названию, описанию, тегам")
+        .searchable(text: $journal.filter.text, prompt: "Search titles and notes")
         .toolbar { toolbarContent }
         .sheet(isPresented: $showingAddSheet) {
             AddEntrySheet(journal: journal, now: model.now) { selection = $0.id }
@@ -57,7 +60,7 @@ struct JournalEntriesView: View {
         .onChange(of: period) { applyPeriod() }
         .onChange(of: model.running?.id) { journal.reload() }
         .onReceive(refreshTimer) { _ in journal.reload() }
-        .onAppear { journal.reload() }
+        .task(id: journal.readRequest) { await journal.readEntries() }
     }
 
     /// Selection is drawn and handled by us, not by `List(selection:)`: the native
@@ -87,8 +90,12 @@ struct JournalEntriesView: View {
             .onKeyPress(.upArrow) { moveSelection(by: -1, proxy: proxy) }
             .onKeyPress(.downArrow) { moveSelection(by: 1, proxy: proxy) }
             .overlay {
-                if journal.groups.isEmpty {
-                    Text(journal.filter == EntryFilter() ? "Записей пока нет." : "Ничего не найдено.")
+                if let error = journal.readError {
+                    ErrorStrip(error)
+                } else if journal.isLoading && journal.groups.isEmpty {
+                    ProgressView()
+                } else if journal.groups.isEmpty {
+                    Text(journal.filter == EntryFilter() ? "No entries yet." : "No entries match.")
                         .typeRole(.body)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -102,29 +109,24 @@ struct JournalEntriesView: View {
             EntryDetailView(journal: journal, entry: entry) { selection = nil }
                 .id(entry.id)
         } else {
-            ContentUnavailableView("Выберите запись", systemImage: "square.and.pencil")
+            ContentUnavailableView("Select an entry", systemImage: "square.and.pencil")
         }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup {
-            Picker("Период", selection: $period) {
+            Picker("Period", selection: $period) {
                 ForEach(Period.allCases) { Text($0.rawValue).tag($0) }
             }
-            Picker("Категория", selection: $journal.filter.category) {
-                Text("Все категории").tag(UUID?.none)
+            Picker("Category", selection: $journal.filter.category) {
+                Text("All categories").tag(UUID?.none)
                 ForEach(journal.categories) { Text($0.name).tag(UUID?.some($0.id)) }
             }
-            Picker("Тег", selection: $journal.filter.tag) {
-                Text("Все теги").tag(UUID?.none)
-                ForEach(journal.tags) { Text("#" + $0.name).tag(UUID?.some($0.id)) }
-            }
-            Menu("Экспорт", systemImage: "square.and.arrow.up") {
+            Menu("Export", systemImage: "square.and.arrow.up") {
                 Button("CSV…") { exportProblem = ExportActions.exportCSV(journal.exportRows()) }
-                Button("SQLite…") { exportProblem = ExportActions.exportSQLite(journal.exportRows()) }
             }
-            Button("Добавить запись", systemImage: "plus") { showingAddSheet = true }
+            Button("Add entry", systemImage: "plus") { showingAddSheet = true }
         }
     }
 
