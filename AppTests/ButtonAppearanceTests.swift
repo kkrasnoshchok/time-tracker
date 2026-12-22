@@ -3,19 +3,19 @@ import Testing
 
 struct ButtonAppearanceTests {
     @Test(arguments: [
-        // (isEnabled, isPressed, isFocused, opacity, showsFocusRing)
-        (true, false, false, 1.0, false),
-        (true, true, false, 0.8, false),
-        (false, false, false, 0.4, false),
-        (false, true, false, 0.4, false),
-        (true, false, true, 1.0, true),
-        (true, true, true, 0.8, true),
-        (false, false, true, 0.4, false),
-        (false, true, true, 0.4, false)
+        // (isEnabled, isPressed, opacity)
+        (true, false, 1.0),
+        (true, true, 0.8),
+        (false, false, 0.4),
+        (false, true, 0.4)
     ])
-    func resolvesStateRules(isEnabled: Bool, isPressed: Bool, isFocused: Bool, opacity: Double, ring: Bool) {
-        let appearance = ButtonAppearance.resolve(isEnabled: isEnabled, isPressed: isPressed, isFocused: isFocused)
-        #expect(appearance.opacity == opacity)
-        #expect(appearance.showsFocusRing == ring)
+    func resolvesStateRules(isEnabled: Bool, isPressed: Bool, opacity: Double) {
+        #expect(ButtonAppearance.resolve(isEnabled: isEnabled, isPressed: isPressed).opacity == opacity)
+    }
+
+    @Test(arguments: ButtonKind.allCases)
+    func everyKindUsesTheControlHeightAndRadius(kind: ButtonKind) {
+        #expect(kind.minHeight == (kind == .text ? 0 : Space.controlHeight))
+        #expect(kind.cornerRadius == Radius.button)
     }
 }

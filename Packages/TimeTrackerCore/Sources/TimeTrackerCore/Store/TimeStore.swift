@@ -40,8 +40,11 @@ public final class TimeStore {
     }
 
     @discardableResult
-    public func addCategory(name: String, colorHex: String) throws(StoreError) -> EntryCategory {
+    public func addCategory(
+        name: String, colorHex: String, symbolName: String = "circle.fill"
+    ) throws(StoreError) -> EntryCategory {
         let category = try makeCategory(name: name, colorHex: colorHex)
+        category.symbolName = symbolName
         context.insert(category)
         try save()
         return category
@@ -54,6 +57,15 @@ public final class TimeStore {
 
     public func setColor(_ colorHex: String, for category: EntryCategory) throws(StoreError) {
         category.colorHex = colorHex
+        try save()
+    }
+
+    public func updateCategory(
+        _ category: EntryCategory, name: String, colorHex: String, symbolName: String
+    ) throws(StoreError) {
+        category.name = try validatedName(name, excluding: category)
+        category.colorHex = colorHex
+        category.symbolName = symbolName
         try save()
     }
 

@@ -3,6 +3,15 @@ import Testing
 
 @MainActor
 struct HotkeySettingsViewModelTests {
+    @Test func noteShortcutCannotDisplaceTheOtherHotkeys() {
+        let palette = KeyCombo(keyCode: 17, modifiers: 2)
+        let note = KeyCombo(keyCode: 45, modifiers: 2)
+        let settings = HotkeySettingsViewModel(palette: palette, journal: nil, note: note)
+        #expect(!settings.assign(palette, to: .note))
+        #expect(settings.shortcut(for: .note) == note)
+        #expect(!settings.assign(note, to: .journal))
+        #expect(settings.shortcut(for: .palette) == palette)
+    }
     private let controT = KeyCombo(keyCode: 17, modifiers: 4096 + 2048)
     private let controlK = KeyCombo(keyCode: 40, modifiers: 4096 + 2048)
 

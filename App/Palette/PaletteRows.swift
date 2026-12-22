@@ -20,11 +20,14 @@ struct PaletteChipView: View {
                 .accessibilityLabel(armed ? "Category \(typed), press Delete again to edit" : "Category \(typed)")
         } else if let chip {
             if chip.isGhost {
-                Text(chip.category)
-                    .typeRole(.bodyEmphasis)
-                    .foregroundStyle(Color.textTertiary)
-                    .padding(.horizontal, Space.x3)
-                    .padding(.vertical, 6) // 6 has no spacing token
+                HStack(spacing: 6) { // 6 has no spacing token; the mockup token gap
+                    CategoryDot(storedHex: hex(chip.category)).opacity(0.55)
+                    Text(chip.category).typeRole(.caption).fontWeight(.medium).lineLimit(1)
+                }
+                    .foregroundStyle(Color.textSecondary)
+                    .padding(.leading, Space.x2)
+                    .padding(.trailing, Space.x3)
+                    .frame(minHeight: 26)
                     .overlay(Capsule().strokeBorder(Color.borderGhost, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                     .accessibilityLabel("Default category \(chip.category)")
             } else {
@@ -73,7 +76,7 @@ struct PaletteRunningRow: View {
 
     var body: some View {
         HStack(spacing: Space.x3) {
-            Text("Running: " + (entry.title ?? entry.category?.name ?? ""))
+            Text("Running: \(entry.title ?? entry.category?.name ?? "")")
                 .typeRole(.body)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
@@ -87,7 +90,7 @@ struct PaletteRunningRow: View {
             }
             Text(DurationFormat.clock(elapsed)).monospacedDigit()
         }
-        .typeRole(.micro)
+        .typeRole(.caption)
         .foregroundStyle(Color.textSecondary)
         .padding(.horizontal, Space.x4)
         .padding(.vertical, Space.x2)
@@ -126,23 +129,27 @@ struct PaletteOptionList: View {
                 .typeRole(.bodyEmphasis)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
+            Spacer(minLength: Space.x2)
             Text(Self.meta(for: item))
-                .typeRole(.micro)
+                .typeRole(.caption)
                 .foregroundStyle(Color.textTertiary)
                 .lineLimit(1)
-            Spacer(minLength: Space.x2)
             if isSelected {
-                Text("↩")
-                    .typeRole(.micro)
-                    .foregroundStyle(Color.textSecondary)
+                KeyHint(keys: "↩").foregroundStyle(Color.textSecondary)
             }
         }
         .padding(.horizontal, Space.x3)
         .frame(height: Space.suggestionRowHeight)
         .background(
-            isSelected ? Color.surfaceInset : Color.clear,
+            isSelected ? Color.surfaceSelected : Color.clear,
             in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
         )
+        // DESIGN.md palette-option: the selected option carries a 2 pt accent mark at its leading edge.
+        .overlay(alignment: .leading) {
+            if isSelected {
+                Capsule().fill(Color.actionPrimary).frame(width: 2).padding(.vertical, Space.x2)
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
@@ -153,7 +160,7 @@ struct PaletteOptionList: View {
             CategoryDot(storedHex: colorHex)
                 .overlay(Circle().strokeBorder(Color.borderGhost, style: StrokeStyle(lineWidth: 1, dash: [2, 2])))
         } else {
-            CategoryDot(storedHex: hex(item.draft.category))
+            CategoryToken(name: item.draft.category, storedHex: hex(item.draft.category))
         }
     }
 
@@ -163,13 +170,13 @@ struct PaletteOptionList: View {
             switch item.draft.chip {
             case .ghost: "new activity in the default category"
             case .activity: "existing activity"
-            case .typed, .new: item.draft.category
+            case .typed, .new: "start now"
             }
         case .newCategory(let colorHex):
             "next free color: \(CategoryTone(storedHex: colorHex).displayName)"
                 + (item.draft.title.map { " · title “\($0)”" } ?? "")
-        case .activity, .recent:
-            item.draft.category
+        case .activity: "existing activity"
+        case .recent: "recent"
         }
     }
 }
@@ -207,7 +214,7 @@ struct PaletteActionRow: View {
 
 /// Always-visible short hints (EXPERIENCE.md, Syntax cheat sheet).
 struct PaletteFooter: View {
-    static let hints = [
+    static let hints: [(String, LocalizedStringKey)] = [
         ("⇥", "category"), ("⌫", "edit chip"), ("//", "note"), ("-20m", "earlier"),
         ("↑↓", "select"), ("↩", "start"), ("⌥↩", "earliest")
     ]
@@ -216,13 +223,13 @@ struct PaletteFooter: View {
         HStack(spacing: Space.x3) {
             ForEach(Self.hints, id: \.0) { key, label in
                 HStack(spacing: Space.x1) {
-                    Text(key).foregroundStyle(Color.textSecondary)
+                    KeyHint(keys: key).foregroundStyle(Color.textSecondary)
                     Text(label)
                 }
             }
             Spacer(minLength: 0)
         }
-        .typeRole(.micro)
+        .typeRole(.caption)
         .foregroundStyle(Color.textTertiary)
         .padding(.horizontal, Space.x4)
         .padding(.vertical, Space.x2)

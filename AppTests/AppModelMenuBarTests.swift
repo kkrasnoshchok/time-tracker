@@ -27,10 +27,10 @@ struct AppModelMenuBarTests {
         let (model, store) = try makeModel()
         let work = try store.addCategory(name: "Работа", colorHex: "#0A84FF")
         try store.startTimer(
-            category: work, title: nil, startedAt: now.addingTimeInterval(-725))
+            category: work, title: "Reading", startedAt: now.addingTimeInterval(-725))
         model.refresh()
-        #expect(model.menuBarTitle == "Работа 12:05")
-        #expect(model.menuBarAccessibilityLabel == "Работа, 12 min")
+        #expect(model.menuBarTitle == "Работа 12m")
+        #expect(model.menuBarAccessibilityLabel == "Reading, Работа, 12 min")
     }
 
     @Test func runningUnderAMinuteIsSpokenAsLessThanAMinute() throws {
@@ -39,7 +39,7 @@ struct AppModelMenuBarTests {
         try store.startTimer(
             category: work, title: nil, startedAt: now.addingTimeInterval(-30))
         model.refresh()
-        #expect(model.menuBarTitle == "Работа 0:30")
+        #expect(model.menuBarTitle == "Работа 0m")
         #expect(model.menuBarAccessibilityLabel == "Работа, less than a minute")
     }
 }

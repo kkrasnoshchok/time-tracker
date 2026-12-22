@@ -33,6 +33,8 @@ public enum StoreBootstrap {
                 directory: directory, appVersion: appVersion, clock: clock, storeName: storeURL.lastPathComponent
             )
             try generation.resumePending()
+            let backups = StoreBackups(storeURL: storeURL, appVersion: appVersion, clock: clock)
+            try backups.restorePending(using: generation)
 
             let exists = files.fileExists(atPath: storeURL.path)
             if exists {

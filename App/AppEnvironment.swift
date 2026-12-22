@@ -4,22 +4,50 @@ import TimeTrackerCore
 /// Builds the one persistent `TimeStore` the whole app shares.
 @MainActor
 enum AppEnvironment {
-    static func openStore() -> StoreBootstrap.Outcome {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+    static var backups: StoreBackups {
+        StoreBackups(storeURL: storeURL, appVersion: version, clock: SystemTimeProvider())
+    }
+
+    private static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+    }
+
+    private static var storeURL: URL {
         #if DEBUG
-        if let url = debugStoreURL() {
-            return StoreBootstrap.open(storeURL: url, appVersion: version, clock: SystemTimeProvider())
+        if let url = debugStoreURL() { return url }
+        #endif
+        return URL.applicationSupportDirectory.appendingPathComponent("TimeTracker/store.sqlite")
+    }
+
+    static func openStore() -> StoreBootstrap.Outcome {
+        if Bundle.main.bundleIdentifier == "dev.hesoyam.TimeTracker.uitest" {
+            #if DEBUG
+            let timestamp = UserDefaults.standard.double(forKey: "TTUITestNow")
+            guard let url = debugStoreURL(), timestamp.isFinite, timestamp > 0 else { exit(EXIT_FAILURE) }
+            let clock = UITestClock(date: Date(timeIntervalSince1970: timestamp))
+            return StoreBootstrap.open(storeURL: url, appVersion: version, clock: clock)
+            #else
+            exit(EXIT_FAILURE)
+            #endif
         }
-        if PerfHarness.paletteRuns() != nil {
+        #if DEBUG
+        if (PerfHarness.paletteRuns() != nil || PerfHarness.statsRuns != nil) && debugStoreURL() == nil {
             print("perf harness: -TTStorePath is required; refusing to measure against the live store")
             exit(EXIT_FAILURE)
         }
+        if PerfHarness.statsRuns != nil {
+            return StoreBootstrap.open(storeURL: storeURL, appVersion: version, clock: PerfHarness.StatsClock())
+        }
         #endif
-        let live = URL.applicationSupportDirectory.appendingPathComponent("TimeTracker/store.sqlite")
-        return StoreBootstrap.open(storeURL: live, appVersion: version, clock: SystemTimeProvider())
+        return StoreBootstrap.open(storeURL: storeURL, appVersion: version, clock: SystemTimeProvider())
     }
 
     #if DEBUG
+    private struct UITestClock: TimeProvider {
+        let date: Date
+        func now() -> Date { date }
+    }
+
     /// DEBUG builds only: `-TTStorePath /path/store.sqlite` opens that file instead of the live store, so
     /// measurements and drills never touch real data (INV-12, spike 1.3).
     static func debugStoreURL(arguments: [String] = ProcessInfo.processInfo.arguments) -> URL? {

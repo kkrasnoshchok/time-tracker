@@ -3,51 +3,112 @@ import TimeTrackerCore
 
 struct CategoriesView: View {
     let journal: JournalViewModel
-    @State private var newName = ""
+    let model: AppModel
+    let calendar: ReportCalendar
+    @State private var selection: Selection?
+    @State private var usage: [UUID: [TimeInterval]]?
     @State private var problem: StoreError?
-    @State private var deleting: EntryCategory?
+
+    private enum Selection: Hashable {
+        case category(UUID)
+        case new
+    }
+
+    private struct UsageRequest: Hashable {
+        let month: Range<Date>?
+        let timeZone: TimeZone
+        let revision: UInt64
+        let runningMinute: Int?
+    }
+
+    init(journal: JournalViewModel, model: AppModel, calendar: ReportCalendar) {
+        self.journal = journal
+        self.model = model
+        self.calendar = calendar
+        _selection = State(initialValue: journal.categories.first.map { .category($0.id) } ?? .new)
+    }
 
     var body: some View {
-        VStack(spacing: Space.x4) {
-            // `List` stays: it gives drag-to-reorder (`onMove`). Its own background and
-            // separators are hidden, and the card around it supplies the paper look.
-            List {
+        let request = UsageRequest(
+            month: calendar.range(for: .month, containing: model.now),
+            timeZone: calendar.timeZone,
+            revision: model.store.revision,
+            runningMinute: model.running.map { _ in Int(model.now.timeIntervalSince1970 / 60) }
+        )
+        VStack(alignment: .leading, spacing: Space.x4) {
+            HStack {
+                Text("Categories").typeRole(.display).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("New category", systemImage: "plus") {
+                    selection = .new
+                    problem = nil
+                }
+                .buttonStyle(.primary)
+                .disabled(selection == .new)
+            }
+            HStack(alignment: .top, spacing: Space.x5) {
+                categoryList
+                editor.frame(width: 350)
+            }
+            if let problem { ErrorStrip(EntryProblem.message(problem)) }
+        }
+        .padding(Space.x5)
+        .foregroundStyle(Color.textPrimary)
+        .background(Color.surfaceCanvas)
+        .task(id: request) { await loadUsage(request) }
+    }
+
+    private var categoryList: some View {
+        VStack(spacing: Space.x2) {
+            HStack {
+                Text("Category")
+                Spacer()
+                Text("This month")
+            }
+            .typeRole(.micro)
+            .foregroundStyle(Color.textSecondary)
+            .padding(.horizontal, Space.x2)
+            List(selection: $selection) {
                 ForEach(journal.categories) { category in
-                    CategoryRow(journal: journal, category: category, problem: $problem) {
-                        requestDelete(category)
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    CategoryListRow(category: category, daily: usage.map { $0[category.id] ?? [] })
+                        .tag(Selection.category(category.id))
+                        .listRowBackground(Color.clear)
                 }
                 .onMove(perform: move)
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .card()
-            HStack(spacing: Space.x3) {
-                InputField("New category", text: $newName)
-                    .onSubmit(add)
-                Button("Add", action: add)
-                    .buttonStyle(.primary)
-                    .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            if let problem {
-                ErrorStrip(EntryProblem.message(problem))
+            .overlay {
+                if journal.categories.isEmpty {
+                    Text("No categories yet.").typeRole(.body).foregroundStyle(Color.textSecondary)
+                }
             }
         }
-        .padding(Space.x5)
-        .background(Color.surfaceCanvas)
-        .sheet(item: $deleting) { category in
-            MoveEntriesSheet(journal: journal, category: category, problem: $problem)
-        }
+        .card()
     }
 
-    private func add() {
-        do {
-            try journal.addCategory(name: newName, colorHex: newCategoryHex())
-            newName = ""
-            problem = nil
-        } catch {
-            problem = error
+    @ViewBuilder private var editor: some View {
+        switch selection {
+        case .category(let id):
+            if let category = journal.categories.first(where: { $0.id == id }) {
+                CategoryEditor(
+                    category: category, initialColor: category.colorHex,
+                    journal: journal, onSaved: { _ in }, onDeleted: { selection = nil }, onCancel: { selection = nil }
+                )
+                .id(id)
+            }
+        case .new:
+            let tone = CategoryTone.nextFree(usedStoredHexes: journal.categories.map(\.colorHex))
+            CategoryEditor(
+                category: nil, initialColor: tone.hex, journal: journal,
+                onSaved: { selection = .category($0.id) }, onDeleted: {}, onCancel: { selection = nil }
+            )
+        case nil:
+            Text("Select a category to edit it.")
+                .typeRole(.body)
+                .foregroundStyle(Color.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
         }
     }
 
@@ -62,127 +123,84 @@ struct CategoriesView: View {
         }
     }
 
-    private func requestDelete(_ category: EntryCategory) {
-        if (category.entries ?? []).isEmpty {
-            do {
-                try journal.deleteCategory(category, movingEntriesTo: nil)
-                problem = nil
-            } catch {
-                problem = error
+    private func loadUsage(_ request: UsageRequest) async {
+        let now = model.now
+        guard let month = request.month else { return }
+        guard month.lowerBound < now else { usage = [:]; return }
+        let store = model.store
+        guard let result = try? await store.reader.period(
+            from: month.lowerBound, to: now, now: now, revision: request.revision
+        ), !Task.isCancelled, store.revision == request.revision else { return }
+        let days = (0..<31).compactMap { calendar.dayStart(-$0, relativeTo: month.lowerBound) }
+            .filter { $0 <= now && month.contains($0) }
+        let indices = Dictionary(uniqueKeysWithValues: days.enumerated().map { ($0.element, $0.offset) })
+        let empty = Array(repeating: TimeInterval.zero, count: days.count)
+        var totals: [UUID: [TimeInterval]] = [:]
+        for day in DayProjection.project(result.values, in: month, calendar: calendar, now: now) {
+            guard let index = indices[day.day.lowerBound] else { continue }
+            for contribution in day.contributions {
+                guard let id = contribution.entry.category?.id else { continue }
+                totals[id, default: empty][index] += contribution.duration
             }
-        } else {
-            deleting = category
         }
-    }
-
-    /// First tone no category uses yet; its own hex is stored so it maps to itself.
-    private func newCategoryHex() -> String {
-        CategoryTone.nextFree(usedStoredHexes: journal.categories.map(\.colorHex)).hex
+        usage = totals
     }
 }
 
-private struct CategoryRow: View {
-    let journal: JournalViewModel
+private struct CategoryListRow: View {
     let category: EntryCategory
-    @Binding var problem: StoreError?
-    let onDelete: () -> Void
-    @State private var name: String
-
-    init(
-        journal: JournalViewModel,
-        category: EntryCategory,
-        problem: Binding<StoreError?>,
-        onDelete: @escaping () -> Void
-    ) {
-        self.journal = journal
-        self.category = category
-        _problem = problem
-        self.onDelete = onDelete
-        _name = State(initialValue: category.name)
-    }
+    let daily: [TimeInterval]?
 
     var body: some View {
+        let tone = CategoryTone(storedHex: category.colorHex)
+        let color = ColorToken.category(tone).color
         HStack(spacing: Space.x3) {
-            ToneSwatchPicker(storedHex: category.colorHex, onSelect: select)
-            InputField("Name", text: $name)
-                .onSubmit(rename)
-            Text("\(category.entries?.count ?? 0) entries")
+            Image(systemName: category.symbolName)
+                .foregroundStyle(color)
+                .frame(width: Space.x8, height: Space.x8)
+                .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.row))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.x1) {
+                Text(category.name).typeRole(.bodyEmphasis).lineLimit(1).help(category.name)
+                Text(tone.displayName).typeRole(.caption).foregroundStyle(Color.textSecondary)
+            }
+            if category.isArchived { Badge("Archived") }
+            Spacer(minLength: Space.x2)
+            sparkline(color: color)
+                .frame(width: 88, height: Space.x6)
+                .accessibilityHidden(true)
+            Text(daily.map { DurationFormat.compact($0.reduce(0, +)) } ?? "–")
                 .typeRole(.caption)
-                .foregroundStyle(Color.textSecondary)
-            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
-                .labelStyle(.iconOnly)
-                .buttonStyle(.ghost)
+                .tabularFigures()
+                .frame(width: 76, alignment: .trailing)
+            Image(systemName: "chevron.right")
+                .typeRole(.micro)
+                .foregroundStyle(Color.textTertiary)
+                .accessibilityHidden(true)
         }
+        .padding(.vertical, Space.x1)
+        .frame(minHeight: Space.rowHeight)
     }
 
-    private func select(_ tone: CategoryTone) {
-        do throws(StoreError) {
-            try journal.setColor(tone.hex, for: category)
-            problem = nil
-        } catch {
-            problem = error
-        }
-    }
-
-    private func rename() {
-        do {
-            try journal.renameCategory(category, to: name)
-            problem = nil
-        } catch {
-            problem = error
-            name = category.name
-        }
-    }
-}
-
-/// A category with entries cannot be deleted until its entries move somewhere else.
-private struct MoveEntriesSheet: View {
-    let journal: JournalViewModel
-    let category: EntryCategory
-    @Binding var problem: StoreError?
-    @Environment(\.dismiss) private var dismiss
-    @State private var destinationID: UUID?
-
-    private var others: [EntryCategory] { journal.categories.filter { $0.id != category.id } }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.x4) {
-            Text("“\(category.name)” has entries (\(category.entries?.count ?? 0)).")
-                .typeRole(.bodyEmphasis)
-                .foregroundStyle(Color.textPrimary)
-            Text("Move them to another category; then this category is deleted.")
-                .typeRole(.body)
-                .foregroundStyle(Color.textSecondary)
-            // Native menu `Picker`, like in the entry form (design session owns restyling it).
-            Picker("Move to", selection: $destinationID) {
-                ForEach(others) { Text($0.name).tag(UUID?.some($0.id)) }
-            }
-            .typeRole(.body)
-            HStack {
-                Button("Cancel", role: .cancel) { dismiss() }
-                    .buttonStyle(.ghost)
-                    .keyboardShortcut(.cancelAction)
-                Spacer()
-                Button("Move and delete", role: .destructive, action: moveAndDelete)
-                    .buttonStyle(.primary)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(destinationID == nil)
+    private func sparkline(color: Color) -> some View {
+        let values = daily ?? []
+        let peak = values.max() ?? 0
+        return GeometryReader { proxy in
+            if peak > 0 {
+                HStack(alignment: .bottom, spacing: Space.x05) {
+                    ForEach(values.indices, id: \.self) { index in
+                        let value = values[index]
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(value > 0 ? color : Color.hairline)
+                            .frame(height: max(1, proxy.size.height * value / peak))
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            } else {
+                Rectangle().fill(Color.hairline)
+                    .frame(height: 1)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
             }
         }
-        .padding(Space.x5)
-        .frame(width: 420)
-        .background(Color.surfaceCanvas)
-        .onAppear { destinationID = others.first?.id }
-    }
-
-    private func moveAndDelete() {
-        guard let destination = others.first(where: { $0.id == destinationID }) else { return }
-        do {
-            try journal.deleteCategory(category, movingEntriesTo: destination)
-            problem = nil
-        } catch {
-            problem = error
-        }
-        dismiss()
     }
 }

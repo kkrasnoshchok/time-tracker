@@ -36,7 +36,17 @@ struct PopoverTextTests {
     }
 
     @Test func elapsedAccessibilityLabelAddsLongNoteOnlyWhenLong() {
-        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 5400, isLong: false) == "1 h 30 min")
-        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 30_000, isLong: true) == "8 h 20 min, long")
+        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 5400, isLong: false) == "1 h 30 min 0 s")
+        #expect(PopoverText.elapsedAccessibilityLabel(elapsed: 30_000, isLong: true) == "8 h 20 min 0 s, long")
+    }
+
+    @Test func sinceShowsTheStartClockInTheGivenZone() {
+        let start = Date(timeIntervalSince1970: 1_797_430_200) // 2026-12-16 14:10 UTC
+        #expect(PopoverText.since(start, timeZone: .gmt) == "since 14:10")
+        #expect(PopoverText.since(start, timeZone: TimeZone(identifier: "Europe/Warsaw")!) == "since 15:10")
+    }
+
+    @Test func todayLineUsesTheCompactTotal() {
+        #expect(PopoverText.today(15_600) == "4h 20m")
     }
 }

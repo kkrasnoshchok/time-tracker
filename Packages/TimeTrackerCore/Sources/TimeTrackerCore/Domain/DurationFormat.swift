@@ -23,4 +23,22 @@ public enum DurationFormat {
         if hours == 0 { return "\(minutes) min" }
         return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
     }
+
+    /// Live card timer: `h:mm` for the large numerals and `:ss` for the half-size seconds (DESIGN.md, Typography).
+    public static func live(_ interval: TimeInterval) -> (hoursMinutes: String, seconds: String) {
+        let total = Int(max(0, interval))
+        let minutes = total % 3600 / 60
+        let seconds = total % 60
+        return ("\(total / 3600):\(minutes < 10 ? "0" : "")\(minutes)", ":\(seconds < 10 ? "0" : "")\(seconds)")
+    }
+
+    /// Compact totals as in the mockups: `4h 20m`, `45m`, `3h`, minutes padded once hours show.
+    public static func compact(_ interval: TimeInterval) -> String {
+        let total = Int(max(0, interval))
+        let hours = total / 3600
+        let minutes = total % 3600 / 60
+        if hours == 0 { return "\(minutes)m" }
+        if minutes == 0 { return "\(hours)h" }
+        return "\(hours)h \(minutes < 10 ? "0" : "")\(minutes)m"
+    }
 }

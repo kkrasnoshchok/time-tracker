@@ -48,6 +48,7 @@ private struct PaletteFixture {
     let viewModel: PaletteViewModel
     let states = [
         ("p1-empty", ""), ("p2-one-line", "Reading -15m // ch. 4, state machines"),
+        ("typed-chip", "Writing Spec draft"), ("typed-chip-cleared", "Spec draft"),
         ("p4-unknown-word", "Gardening plan #home"), ("p5-too-long", "Reading -15h"),
         ("p5-overlap", "Reading -40m"), ("p3-completion", "wri")
     ]
@@ -85,13 +86,15 @@ private struct PaletteSnapshotView: View {
     let hex: (String) -> String
 
     var body: some View {
+        let split = CategoryResolver.split(viewModel.input, among: viewModel.categoryNames)
+        let field = split?.rest ?? viewModel.input
         VStack(spacing: 0) {
             HStack(spacing: Space.x3) {
                 Image(systemName: "magnifyingglass").typeRole(.paletteInput).foregroundStyle(Color.textTertiary)
-                PaletteChipView(typed: nil, chip: viewModel.chip, armed: false, hex: hex)
-                let line = viewModel.input.isEmpty
+                PaletteChipView(typed: split?.name, chip: viewModel.chip, armed: false, hex: hex)
+                let line = field.isEmpty
                     ? Text("What are you working on?").foregroundStyle(Color.textTertiary)
-                    : Text(viewModel.input).foregroundStyle(Color.textPrimary)
+                    : Text(field).foregroundStyle(Color.textPrimary)
                 Text("\(line)\(Text(viewModel.completionSuffix ?? "").foregroundStyle(Color.textGhost))")
                     .typeRole(.paletteInput)
                 Spacer()

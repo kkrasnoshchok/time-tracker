@@ -1,6 +1,20 @@
 import SwiftUI
 import TimeTrackerCore
 
+enum AppTheme: String, CaseIterable {
+    case system = "System"
+    case light = "Light"
+    case dark = "Dark"
+
+    @MainActor func apply() {
+        switch self {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The app lives in the menu bar; closing the Journal window must not quit it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -16,48 +30,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct TimeTrackerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var session = Session.open()
+    @AppStorage(ReportTimeZone.key) private var reportTimeZoneIdentifier = ""
+    @AppStorage("appearance") private var theme: AppTheme = .system
 
     var body: some Scene {
-        MenuBarExtra {
-            switch session {
-            case .ready(let model, let coordinator):
-                MenuBarContent(model: model, onTogglePalette: coordinator.palette.toggle)
-            case .recovery(let report):
-                StoreRecoveryView(report: report) { session = .open() }
-            }
-        } label: {
-            Group {
-                switch session {
-                case .ready(let model, _):
-                    if let title = model.menuBarTitle {
-                        Text(title).monospacedDigit()
-                            .accessibilityLabel(model.menuBarAccessibilityLabel)
-                    } else {
-                        Image(systemName: "clock")
-                            .accessibilityLabel(model.menuBarAccessibilityLabel)
-                    }
-                case .recovery:
-                    Image(systemName: "exclamationmark.triangle")
-                        .accessibilityLabel("Time Tracker recovery")
-                }
-            }
-            .background(RouterCapture())
-        }
-        .menuBarExtraStyle(.window)
-
         Settings {
             switch session {
-            case .ready(let model, _): SettingsView(store: model.store)
+            case .ready(let model, _):
+                SettingsView(store: model.store, zoneIdentifier: $reportTimeZoneIdentifier, theme: $theme)
+                    .onChange(of: theme) { theme.apply() }
             case .recovery(let report): StoreRecoveryView(report: report) { session = .open() }
             }
         }
 
         Window("Journal", id: "journal") {
-            switch session {
-            case .ready(let model, _): JournalRootView(model: model)
-            case .recovery(let report): StoreRecoveryView(report: report) { session = .open() }
+            Group {
+                switch session {
+                case .ready(let model, _):
+                    JournalRootView(model: model, zoneIdentifier: reportTimeZoneIdentifier)
+                case .recovery(let report):
+                    StoreRecoveryView(report: report) { session = .open() }
+                }
             }
+            .background(RouterCapture())
+            .onChange(of: theme, initial: true) { theme.apply() }
         }
+        .defaultLaunchBehavior(.presented)
+        .commands { JournalTabCommands() }
     }
 
     private enum Session {

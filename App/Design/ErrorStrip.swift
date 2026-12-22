@@ -29,7 +29,7 @@ struct ErrorStrip: View {
             Spacer(minLength: Space.x2)
             if let action {
                 Button(action.label, action: action.handler)
-                    .buttonStyle(.ghost)
+                    .buttonStyle(.secondary)
                     .fixedSize()
             }
         }

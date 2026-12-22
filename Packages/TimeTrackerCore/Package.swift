@@ -9,6 +9,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "TimeTrackerCore"),
+        .executableTarget(name: "TimeTrackerInstaller", dependencies: ["TimeTrackerCore"]),
         .testTarget(
             name: "TimeTrackerCoreTests",
             dependencies: ["TimeTrackerCore"],

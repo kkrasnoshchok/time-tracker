@@ -16,6 +16,7 @@ public struct KeyCombo: Equatable, Sendable {
 public enum HotkeyAction: CaseIterable, Sendable {
     case palette
     case journal
+    case note
 }
 
 /// Rules for assigning hotkeys: one shortcut cannot serve two actions.
@@ -26,8 +27,8 @@ public final class HotkeySettingsViewModel {
     private var shortcuts: [HotkeyAction: KeyCombo]
     private var errors: [HotkeyAction: String] = [:]
 
-    public init(palette: KeyCombo?, journal: KeyCombo?) {
-        shortcuts = [.palette: palette, .journal: journal].compactMapValues { $0 }
+    public init(palette: KeyCombo?, journal: KeyCombo?, note: KeyCombo? = nil) {
+        shortcuts = [.palette: palette, .journal: journal, .note: note].compactMapValues { $0 }
     }
 
     public func shortcut(for action: HotkeyAction) -> KeyCombo? { shortcuts[action] }
@@ -51,6 +52,7 @@ public final class HotkeySettingsViewModel {
         switch action {
         case .palette: "palette"
         case .journal: "journal"
+        case .note: "note action"
         }
     }
 }

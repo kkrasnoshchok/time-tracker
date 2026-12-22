@@ -17,7 +17,7 @@ enum ToneSwatch {
     }
 }
 
-/// Row of eight tone swatches. The chosen one is marked by a ring and a check,
+/// Row of eight tone swatches. The chosen one is marked by a ring and a center dot,
 /// so color is never the only carrier. Like a `<RadioGroup>` of colored buttons:
 /// `ForEach` over the tones is `tones.map(...)`, and `onSelect` is the
 /// `onChange` callback prop. The parent owns the value (a controlled component).
@@ -43,16 +43,14 @@ struct ToneSwatchPicker: View {
             ZStack {
                 Circle().fill(ColorToken.category(tone).color)
                 if selected {
-                    Image(systemName: "checkmark")
-                        .typeRole(.micro)
-                        .foregroundStyle(Color.onActionPrimary)
+                    Circle().fill(Color.liveInk).frame(width: Space.x1, height: Space.x1)
                 }
             }
             .frame(width: Self.swatchSize - 8, height: Self.swatchSize - 8)
             .padding(4)
             .overlay {
                 if selected {
-                    Circle().strokeBorder(Color.textPrimary, lineWidth: 1.5)
+                    Circle().strokeBorder(Color.textPrimary, lineWidth: 2)
                 }
             }
             .contentShape(Circle())

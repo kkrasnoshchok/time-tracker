@@ -147,7 +147,7 @@ extension TimeStore {
     public func update(
         _ entry: TimeEntry,
         span: TimeSpan,
-        category: EntryCategory,
+        category: EntryCategory?,
         title: String?,
         notes: String?,
         allowOverlap: Bool = false
@@ -157,7 +157,7 @@ extension TimeStore {
         entry.start = span.start
         entry.end = span.end
         entry.category = category
-        if entry.activity?.category?.id != category.id { entry.activity = nil }
+        if entry.activity?.category?.id != category?.id { entry.activity = nil }
         entry.title = cleaned(title)
         entry.notes = cleaned(notes)
         try save()
@@ -210,10 +210,14 @@ extension TimeStore {
 
     // MARK: Helpers
 
-    private func validate(_ span: TimeSpan, excluding entry: TimeEntry?, allowOverlap: Bool) throws(StoreError) {
+    func validateTiming(_ span: TimeSpan) throws(StoreError) {
         let now = time.now()
         guard span.start <= now else { throw .startInFuture }
         if let end = span.end, end > now { throw .endInFuture }
+    }
+
+    private func validate(_ span: TimeSpan, excluding entry: TimeEntry?, allowOverlap: Bool) throws(StoreError) {
+        try validateTiming(span)
         if !allowOverlap {
             let clashes = conflicts(for: span, excluding: entry)
             if !clashes.isEmpty { throw .overlap(clashes.map(\.id)) }

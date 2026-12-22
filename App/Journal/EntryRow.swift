@@ -2,21 +2,22 @@ import SwiftUI
 import TimeTrackerCore
 
 /// One journal row: a single 44px line. Like a small function component that
-/// receives `entry` and `now` as props and renders from them only.
+/// renders a single day’s contribution.
 struct EntryRow: View {
-    let entry: EntrySnapshot
+    let row: JournalDay.Row
     let now: Date
+    let timeZone: TimeZone
     let isSelected: Bool
+    /// Set when the entry has no note: hover or selection shows "+ Add note" (D3).
+    var onAddNote: (() -> Void)?
+    @State private var isHovered = false
 
-    private var model: EntryRowModel {
-        EntryRowModel(start: entry.start, end: entry.end, title: entry.title,
-                      categoryName: entry.category?.name, now: now)
-    }
+    private var model: EntryRowModel { EntryRowModel(row: row, now: now) }
     private var isRunning: Bool { model.isRunning }
 
     var body: some View {
         HStack(spacing: Space.x3) {
-            Text(model.start.formatted(date: .omitted, time: .shortened))
+            Text(model.start.formatted(Date.FormatStyle(timeZone: timeZone).hour().minute()))
                 .typeRole(.caption)
                 .foregroundStyle(secondaryText)
                 .tabularFigures()
@@ -26,23 +27,28 @@ struct EntryRow: View {
                 .typeRole(.body)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
+            if let onAddNote, isHovered || isSelected {
+                Button("Add note", systemImage: "plus", action: onAddNote)
+                    .buttonStyle(.secondary)
+                    .fixedSize()
+            }
             Spacer(minLength: Space.x2)
             HStack(spacing: Space.x2) {
-                CategoryDot(storedHex: entry.category?.colorHex ?? "")
+                CategoryDot(storedHex: row.entry.category?.colorHex ?? "")
                 Text(model.displayCategory)
                     .typeRole(.body)
                     .foregroundStyle(secondaryText)
                     .lineLimit(1)
             }
             HStack(spacing: Space.x2) {
-                if isLong {
+                if model.isLong {
                     Text(EntryRowText.longNote)
                         .typeRole(.caption)
                         .foregroundStyle(secondaryText)
                         .lineLimit(1)
                         .fixedSize()
                 }
-                Text(DurationFormat.short(duration))
+                Text(DurationFormat.short(model.duration))
                     .typeRole(isRunning ? .bodyEmphasis : .body)
                     .foregroundStyle(isRunning ? Color.textPrimary : secondaryText)
                     .tabularFigures()
@@ -57,9 +63,13 @@ struct EntryRow: View {
             in: RoundedRectangle(cornerRadius: Radius.row)
         )
         .contentShape(Rectangle())
+        .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityLabel(model.accessibilityLabel)
+        .accessibilityActions {
+            if let onAddNote { Button("Add note", action: onAddNote) }
+        }
     }
 
     /// `text-secondary` is 3.83:1 on `surface-selected` (below AA), so a selected row uses `text-primary`.
@@ -72,7 +82,4 @@ struct EntryRow: View {
         if isRunning { return Color.surfaceInset }
         return isSelected ? Color.surfaceSelected : Color.clear
     }
-
-    private var isLong: Bool { model.isLong }
-    private var duration: TimeInterval { model.duration }
 }

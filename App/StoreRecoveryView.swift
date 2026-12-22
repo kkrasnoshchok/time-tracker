@@ -6,6 +6,7 @@ struct StoreRecoveryView: View {
     let report: RecoveryReport
     let onRestore: () -> Void
     @State private var problem: String?
+    @State private var confirmingRestore = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x3) {
@@ -17,9 +18,19 @@ struct StoreRecoveryView: View {
             if let snapshot = report.snapshot {
                 Text(snapshot.lastPathComponent)
                     .foregroundStyle(Color.textSecondary)
-                Button("Restore verified snapshot", action: restore)
+                Button("Restore verified snapshot…") { confirmingRestore = true }
                 Button("Export snapshot CSV…") {
                     problem = ExportActions.exportCSV { try report.exportCSV() }
+                }
+            }
+            if report.hasPendingRestore {
+                Button("Cancel pending restore") {
+                    do {
+                        try report.cancelPendingRestore()
+                        onRestore()
+                    } catch {
+                        problem = error.localizedDescription
+                    }
                 }
             }
             Button("Show store folder") {
@@ -32,6 +43,13 @@ struct StoreRecoveryView: View {
             }
         }
         .padding(Space.x4)
+        .alert("Restore verified snapshot", isPresented: $confirmingRestore, presenting: report.snapshotPreview) { _ in
+            Button("Restore", role: .destructive, action: restore)
+            Button("Cancel", role: .cancel) {}
+        } message: { details in
+            let timer = details.hasRunningEntry ? "Timer running" : "No running timer"
+            Text("\(details.createdAt.formatted()) · \(details.entryCount) entries · \(timer)")
+        }
     }
 
     private func restore() {

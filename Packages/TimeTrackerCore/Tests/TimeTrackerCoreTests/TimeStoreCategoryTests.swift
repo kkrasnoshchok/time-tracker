@@ -74,6 +74,38 @@ struct TimeStoreCategoryTests {
         #expect(work.name == "Работа")
     }
 
+    @Test func categoryEditorSavesNameColorAndSymbolTogether() throws {
+        let store = try makeStore()
+        let category = try store.addCategory(name: "Work", colorHex: "#0A84FF", symbolName: "briefcase")
+        #expect(category.symbolName == "briefcase")
+        insertEntry(store, in: category)
+        let revision = store.revision
+
+        try store.updateCategory(category, name: "  Focus  ", colorHex: "#30D158", symbolName: "book")
+
+        #expect(store.revision == revision + 1)
+        #expect(store.categories().first?.id == category.id)
+        #expect(category.name == "Focus")
+        #expect(category.colorHex == "#30D158")
+        #expect(category.symbolName == "book")
+        #expect(store.entryCount(in: category) == 1)
+    }
+
+    @Test func duplicateNameLeavesAllCategoryFieldsUntouched() throws {
+        let store = try makeStore()
+        let category = try store.addCategory(name: "Work", colorHex: "#0A84FF")
+        try store.addCategory(name: "Study", colorHex: "#30D158")
+        let revision = store.revision
+
+        #expect(throws: StoreError.duplicateName) {
+            try store.updateCategory(category, name: "study", colorHex: "#BF5AF2", symbolName: "book")
+        }
+        #expect(store.revision == revision)
+        #expect(category.name == "Work")
+        #expect(category.colorHex == "#0A84FF")
+        #expect(category.symbolName == "circle.fill")
+    }
+
     @Test func deleteEmptyCategorySucceeds() throws {
         let store = try makeStore()
         let work = try store.addCategory(name: "Работа", colorHex: "#0A84FF")

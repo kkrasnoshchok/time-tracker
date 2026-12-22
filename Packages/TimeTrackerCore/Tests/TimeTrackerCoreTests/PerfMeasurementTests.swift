@@ -56,6 +56,17 @@ struct PerfMeasurementTests {
         print("perf.month entries_in_month=\(count) runs=\(Self.runs)")
         print("perf.month.v2.reader p50=\(period.p50) p95=\(period.p95) max=\(period.max) ms")
         #expect(count > 500)
+
+        let calendar = ReportCalendar(timeZone: Calendar.utc.timeZone)
+        let stats = try await measure {
+            let result = try await #require(reader.stats(
+                for: .month, containing: Self.monthStart, calendar: calendar,
+                now: SyntheticStore.referenceNow, revision: revision
+            ))
+            #expect(result.selected.dailyTotals(calendar: calendar).count == 30)
+            #expect(result.selected.total > 0)
+        }
+        print("perf.stats.month.core p50=\(stats.p50) p95=\(stats.p95) max=\(stats.max) ms")
     }
 
     // E01A-REQ-19 / OQ-22: a SwiftData `#Index` becomes a Core Data fetch index and adds no uniqueness constraint,

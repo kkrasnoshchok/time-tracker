@@ -18,13 +18,19 @@ struct SnapshotManifest: Codable, Equatable {
 
 @MainActor
 enum StoreSnapshotter {
-    static func create(from source: URL, in snapshots: URL, appVersion: String, clock: any TimeProvider) throws -> URL {
+    static func create(
+        from source: URL, in snapshots: URL, appVersion: String, clock: any TimeProvider, installBuild: Int? = nil
+    ) throws -> URL {
         let files = FileManager.default
         try files.createDirectory(at: snapshots, withIntermediateDirectories: true)
         let draft = try makeWorkDirectory(in: snapshots)
         defer { try? files.removeItem(at: draft) }
         let store = draft.appendingPathComponent("store.sqlite")
-        try SQLiteSnapshot.vacuumInto(from: source, to: store)
+        if installBuild != nil {
+            try SQLiteSnapshot.backup(from: source, to: store)
+        } else {
+            try SQLiteSnapshot.vacuumInto(from: source, to: store)
+        }
         let now = clock.now()
         let manifest = try inspect(snapshotStore: store, appVersion: appVersion, createdAt: now).manifest
 
@@ -36,7 +42,8 @@ enum StoreSnapshotter {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
-        let name = formatter.string(from: now) + "-s1"
+        var name = formatter.string(from: now) + "-s\(manifest.schemaVersion)"
+        if let installBuild { name += "-v\(appVersion)-build\(installBuild)" }
         var target = snapshots.appendingPathComponent(name, isDirectory: true)
         if files.fileExists(atPath: target.path) {
             target = snapshots.appendingPathComponent(name + "-" + UUID().uuidString, isDirectory: true)
@@ -75,25 +82,33 @@ enum StoreSnapshotter {
         let digest = try digest(of: copy)
         if let expectedDigest, expectedDigest != digest { throw UpgradeError.snapshotMismatch }
         try checkIntegrity(copy)
-        guard try StoreMetadata.compatibility(of: copy, with: SchemaV1.self).matches else {
+        let schemaVersion: Int
+        let schema: Schema
+        if try StoreMetadata.compatibility(of: copy, with: SchemaV2.self).matches {
+            schemaVersion = 2
+            schema = Schema(versionedSchema: SchemaV2.self)
+        } else if try StoreMetadata.compatibility(of: copy, with: SchemaV1.self).matches {
+            schemaVersion = 1
+            schema = Schema(versionedSchema: SchemaV1.self)
+        } else {
             throw UpgradeError.unsupportedSchema
         }
         if let stagingCopy { try files.copyItem(at: copy, to: stagingCopy) }
 
-        let schema = Schema(versionedSchema: SchemaV1.self)
         let container = try ModelContainer(
             for: schema, configurations: ModelConfiguration(url: copy, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
-        let records = try UpgradeRecords.v1(context)
-        let entries = try context.fetch(FetchDescriptor<SchemaV1.TimeEntry>())
-        let running = entries.filter { $0.end == nil }
+        let records = try schemaVersion == 1 ? UpgradeRecords.v1(context) : UpgradeRecords.v2(context)
+        let tagCount = try schemaVersion == 1 ? context.fetchCount(FetchDescriptor<SchemaV1.Tag>()) : 0
+        let tagLinks = try schemaVersion == 1
+            ? context.fetch(FetchDescriptor<SchemaV1.TimeEntry>()).reduce(0) { $0 + $1.tagList.count } : 0
+        let running = records.entries.filter { $0.end == nil }
         guard running.count <= 1 else { throw UpgradeError.multipleRunningEntries }
         let manifest = SnapshotManifest(
-            formatVersion: 1, schemaVersion: 1, appVersion: appVersion, createdAt: createdAt,
+            formatVersion: 1, schemaVersion: schemaVersion, appVersion: appVersion, createdAt: createdAt,
             entryCount: records.entries.count, categoryCount: records.categories.count,
-            tagCount: try context.fetchCount(FetchDescriptor<SchemaV1.Tag>()),
-            tagLinkCount: entries.reduce(0) { $0 + $1.tagList.count },
+            tagCount: tagCount, tagLinkCount: tagLinks,
             runningEntryID: running.first?.id, sha256: digest
         )
         return (manifest, records)
@@ -106,7 +121,9 @@ enum StoreSnapshotter {
 
     private static func checkIntegrity(_ store: URL) throws {
         var handle: OpaquePointer?
-        let open = sqlite3_open_v2(store.path, &handle, SQLITE_OPEN_READONLY, nil)
+        // The private inspection copy has no WAL, even when the backup retained a WAL-mode header.
+        let uri = store.absoluteString + "?immutable=1"
+        let open = sqlite3_open_v2(uri, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil)
         defer { sqlite3_close(handle) }
         guard open == SQLITE_OK, let handle else { throw UpgradeError.snapshotIntegrity }
 

@@ -32,7 +32,13 @@ struct DesignTokenTests {
         (.categoryEmber, "#C76D49", "#D17652"),
         (.categorySlate, "#4F86C3", "#5E96D4"),
         (.categoryClay, "#BB666F", "#CC757E"),
-        (.categoryGraphite, "#70747E", "#888C96")
+        (.categoryGraphite, "#70747E", "#888C96"),
+        // Live card, the only saturated surface (DESIGN.md live-a/b/c, live-ink, live-stop-ink).
+        (.liveA, "#091C7C", "#071869"),
+        (.liveB, "#1633B1", "#1633B1"),
+        (.liveC, "#456FE9", "#3C67E8"),
+        (.liveInk, "#FFFFFF", "#FFFFFF"),
+        (.liveStopInk, "#091C7C", "#091C7C")
     ])
     func colorTokenMatchesDesignInBothThemes(token: ColorToken, light: String, dark: String) {
         #expect(token.hex == light)
@@ -40,7 +46,7 @@ struct DesignTokenTests {
     }
 
     @Test func tokenTableCoversEveryColor() {
-        #expect(ColorToken.allCases.count == 28)
+        #expect(ColorToken.allCases.count == 33)
     }
 
     @Test(arguments: ColorToken.allCases)
@@ -93,15 +99,18 @@ struct DesignTokenTests {
 
     // MARK: Type and spacing
 
+    // Feedback 2026-12-20: text was too small everywhere; small steps moved up, body back to 15 as in v1.
     @Test(arguments: [
         (TypeRole.timerDisplay, 44.0, 300, -0.035, 1.05),
         (.dayTotal, 30, 300, -0.035, 1.0),
-        (.title, 16, 600, 0, 1.3),
-        (.paletteInput, 20, 400, 0, 1.3),
-        (.body, 13, 400, 0, 1.4),
-        (.bodyEmphasis, 13, 600, 0, 1.4),
-        (.caption, 11, 400, 0, 1.45),
-        (.micro, 11, 500, 0, 1.2)
+        (.display, 30, 600, -0.025, 1.05),
+        (.title, 18, 600, 0, 1.3),
+        (.paletteInput, 22, 400, 0, 1.3),
+        (.body, 15, 400, 0, 1.4),
+        (.bodyEmphasis, 15, 600, 0, 1.4),
+        (.control, 15, 500, 0, 1.2),
+        (.caption, 13, 400, 0, 1.45),
+        (.micro, 12, 500, 0, 1.2)
     ])
     func typeRoleMatchesTheMapping(role: TypeRole, size: Double, weight: Int, tracking: Double, line: Double) {
         #expect(role.size == size)
@@ -111,23 +120,30 @@ struct DesignTokenTests {
     }
 
     @Test(arguments: TypeRole.allCases)
-    func everyRoleSitsOnTheSixStepScale(role: TypeRole) {
+    func everyRoleSitsOnTheScale(role: TypeRole) {
         #expect(TypeRole.scale.contains(role.size))
         #expect([300, 400, 500, 600].contains(role.weightValue))
         let negative = role.tracking < 0
-        #expect(negative == (role == .timerDisplay || role == .dayTotal))
+        #expect(negative == [.timerDisplay, .dayTotal, .display].contains(role))
+        #expect(role.isSerif == (role == .display))
     }
 
-    @Test func scaleIsTheConfirmedSixSteps() {
-        #expect(TypeRole.scale == [11, 13, 16, 20, 30, 44])
+    @Test func scaleIsTheEnlargedSevenSteps() {
+        #expect(TypeRole.scale == [12, 13, 15, 18, 22, 30, 44])
+    }
+
+    @Test func noRoleIsBelowTwelvePoints() {
+        #expect(TypeRole.allCases.allSatisfy { $0.size >= 12 })
     }
 
     @Test func spacingAndRadiiMatchDesign() {
         #expect([Space.x1, Space.x2, Space.x3, Space.x4, Space.x5, Space.x6, Space.x8, Space.x10] == [4, 8, 12, 16, 20, 24, 32, 40])
         #expect(Space.rowHeight == 44)
         #expect(Space.paletteFieldHeight == 62)
-        #expect(Space.suggestionRowHeight == 40)
+        #expect(Space.suggestionRowHeight == 44)
+        #expect(Space.controlHeight == 32)
         #expect([Radius.input, Radius.row, Radius.card, Radius.panel, Radius.pill] == [7, 10, 14, 16, 9999])
+        #expect(Radius.button == 7)
     }
 
     // MARK: Motion (E03A-REQ-05, -06)

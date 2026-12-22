@@ -17,7 +17,7 @@ final class PalettePanel: NSPanel {
 
     init<Content: View>(rootView: Content) {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 420),
+            contentRect: NSRect(x: 0, y: 0, width: 680, height: 560),
             styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -32,7 +32,15 @@ final class PalettePanel: NSPanel {
         // Reduce Motion: no show/hide fade or zoom, whatever the system setting is.
         animationBehavior = .none
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        contentView = NSHostingView(rootView: rootView)
+        // An NSHostingView installed directly as window content can resize the panel during layout.
+        // The container owns the frame; SwiftUI can lay out its changing rows inside it.
+        let container = NSView(frame: NSRect(origin: .zero, size: frame.size))
+        let host = NSHostingView(rootView: rootView)
+        host.sizingOptions = []
+        host.frame = container.bounds
+        host.autoresizingMask = [.width, .height]
+        container.addSubview(host)
+        contentView = container
     }
 
     /// Puts the panel in the upper third of the screen that currently holds the mouse.

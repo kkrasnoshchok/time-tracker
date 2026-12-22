@@ -141,3 +141,34 @@ for (label, index, unique) in [("index", true, false), ("unique", false, true), 
 | 2026-12-17 | same, `swift test -c release` | Month, background reader with 535 entry snapshots | 77 ms | 81 ms | 86 ms |
 
 The first cut of the v2 palette regressed `palette.open` to 112.9 ms p95: every option row and chip asked the store for all categories while the panel drew. Doubling up the newest-entry fetch was not the cause (111.8 ms after removing it). With the category names and hexes fetched once per `reload()` the p95 is 32.6 ms, inside OKR-2 Excellent (≤ 100 ms). Same seed, 50 openings after five warm-ups, zero timeouts, settled p95 34.0 ms; the 50k store matched the golden first and last UUID.
+
+## E04 working-tree results: OKR-3 route count
+
+Scripted in Core (`Packages/TimeTrackerCore/Tests/TimeTrackerCoreTests/OKR3RouteTests.swift`, 2026-12-19), through the same `JournalViewModel` and `EntryEditor` calls the inline composer makes. There is no XCUITest target yet, so key presses are not driven through AppKit. Counting rule: an action is an open, an edit (one typed value, one ↑/↓ step or one preset) or a save. List navigation (`↓` to the row, `⇥` between fields) is counted separately, because OQ-29 is still open.
+
+| Route | Actions | Navigation | Band |
+|---|---|---|---|
+| Change the note (click the row → type → `⌘↩`) | 3 | 0 | Good (≤ 3) |
+| "+ Add note" (opens with focus in the note → type → `⌘↩`) | 3 | 0 | Good |
+| Change the end by typing (`↩` → `⇥` → type `14:10` → `⌘↩`) | 3 | 1 | Good |
+| Change the end by arrows (J2: `↓` `↩` `⇥` `↑` `↑` `⌘↩`) | 4 | 2 | Passable: 6 key presses after `⌃⌥J` |
+| Log a gap with a preset ("+ Log" → `15m` → `⌘↩`) | 3 | 0 | Good |
+
+Not measured: real key handling in the app (focus, `↑↓` inside the time field, `⌘↩` inside `List`). That needs the XCUITest run at E04 done or the author's manual pass.
+
+## E05 working-tree results
+
+The Release build with the DEBUG compilation condition can time native Month transitions on an explicit copy of the synthetic 50k store. In UTC the runner alternates November and October 2026 after five warm-ups. It uses the report's appearance callback for the final numbers and excludes automated key delivery and display scanout.
+
+```bash
+TimeTracker -TTStorePath /absolute/path/to/copy/store.sqlite -reportTimeZoneIdentifier UTC \
+  -TTPerfStatsRuns 50 -TTPerfOut /absolute/path/to/stats.json
+```
+
+| Date | Reading | p50 | p95 | max |
+|---|---|---:|---:|---:|
+| 2026-12-20 | November fetch and snapshot transfer, Core, Release | 95 ms | 143 ms | 214 ms |
+| 2026-12-20 | November and full previous month, Core projection and daily totals, Release | 155 ms | 192 ms | 211 ms |
+| 2026-12-20 | October / November transitions in the native Stats window, Release + DEBUG | 186.0 ms | 196.5 ms | 201.5 ms |
+
+The app completed 50 timed samples with zero timeouts. 196.5 ms is within the proposed OKR-5 Excellent band (≤ 250 ms).

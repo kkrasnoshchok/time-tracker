@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Pill with the category name on the slot color mixed into the window surface: 13% in light,
-/// 20% in blue-black dark (DESIGN.md, Colors). Text stays ink. No dot.
+/// 20% in blue-black dark (DESIGN.md, Colors). Text stays ink; a dot in the category color leads.
 /// Like a `<Tag color={tone}>{name}</Tag>` React component.
 struct CategoryToken: View {
     let name: String
@@ -26,12 +26,20 @@ struct CategoryToken: View {
     }
 
     var body: some View {
-        Text(name)
-            .typeRole(.bodyEmphasis)
-            .foregroundStyle(Color.textPrimary)
-            .padding(.horizontal, Space.x3)
-            .padding(.vertical, 6) // 6 has no spacing token
-            .background(background, in: Capsule())
-            .accessibilityLabel(name)
+        // DESIGN.md category-token: glyph circle in the category color, then the name in caption ink.
+        HStack(spacing: 6) { // 6 has no spacing token; the mockup token gap
+            CategoryDot(storedHex: storedHex)
+            Text(name)
+                .typeRole(.caption)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(1)
+        }
+        .padding(.leading, Space.x2)
+        .padding(.trailing, Space.x3)
+        .frame(minHeight: 26)
+        .background(background, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
     }
 }

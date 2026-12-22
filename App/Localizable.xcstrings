@@ -1,0 +1,19 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Category %@": {},
+    "Category %@, press Delete again to edit": {},
+    "Default category %@": {},
+    "Recent": {},
+    "Running: %@": {},
+    "What are you working on?": {},
+    "category": {},
+    "earlier": {},
+    "earliest": {},
+    "edit chip": {},
+    "note": {},
+    "select": {},
+    "start": {}
+  },
+  "version": "1.0"
+}

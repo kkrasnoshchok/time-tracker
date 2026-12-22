@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 final class AppRouter {
     static let shared = AppRouter()
+    static let journalToday = Notification.Name("TimeTracker.journalToday")
 
     private var openWindowAction: OpenWindowAction?
     private var openSettingsAction: OpenSettingsAction?
@@ -17,12 +18,13 @@ final class AppRouter {
         openSettingsAction = openSettings
     }
 
-    func openJournal() {
+    func openJournal(onToday: Bool = false) {
         // A minimized window is not brought back by `openWindow`, so restore it first.
         // The title is the one declared in `Window("Журнал", id: "journal")`.
         NSApp.windows.first { $0.title == "Journal" && $0.isMiniaturized }?.deminiaturize(nil)
         openWindowAction?(id: "journal")
         bringToFront()
+        if onToday { NotificationCenter.default.post(name: Self.journalToday, object: nil) }
     }
 
     func openSettings() {

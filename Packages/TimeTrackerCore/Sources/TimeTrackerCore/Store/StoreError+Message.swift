@@ -14,6 +14,8 @@ extension StoreError {
         case .overlap(let ids): "Overlaps other entries: \(ids.count)."
         case .noRunningTimer: "No timer is running."
         case .notFound: "Entry not found."
+        case .noCategory: "Add a category first: Categories ⌘3."
+        case .categoryNotFound: "The category no longer exists. Pick another one."
         case .saveFailed(let reason): "Couldn't save: \(reason)"
         }
     }

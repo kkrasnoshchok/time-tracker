@@ -6,6 +6,49 @@ public struct StatsComparison: Equatable, Sendable {
         public let days: [DayProjection]
 
         public var total: TimeInterval { days.reduce(0) { $0 + $1.total } }
+
+        public var categoryTotals: [CategoryTotal] {
+            Self.categories(days.flatMap(\.contributions))
+        }
+
+        public func dailyTotals(calendar: ReportCalendar) -> [DailyTotal] {
+            let byStart = Dictionary(uniqueKeysWithValues: days.map { ($0.day.lowerBound, $0) })
+            var start = range.lowerBound
+            var result: [DailyTotal] = []
+            while start < range.upperBound, let day = calendar.range(for: .day, containing: start) {
+                let projection = byStart[start]
+                result.append(DailyTotal(
+                    range: day, total: projection?.total ?? 0,
+                    categories: Self.categories(projection?.contributions ?? [])
+                ))
+                start = day.upperBound
+            }
+            return result
+        }
+
+        private static func categories(_ contributions: [DayProjection.Contribution]) -> [CategoryTotal] {
+            let groups = Dictionary(grouping: contributions, by: { $0.entry.category?.id })
+            return groups.values.map { group in
+                CategoryTotal(category: group.first?.entry.category, total: group.reduce(0) { $0 + $1.duration })
+            }.sorted {
+                if $0.total != $1.total { return $0.total > $1.total }
+                return ($0.category?.name ?? "", $0.id?.uuidString ?? "")
+                    < ($1.category?.name ?? "", $1.id?.uuidString ?? "")
+            }
+        }
+    }
+
+    public struct CategoryTotal: Identifiable, Equatable, Sendable {
+        public let category: CategorySnapshot?
+        public let total: TimeInterval
+        public var id: UUID? { category?.id }
+    }
+
+    public struct DailyTotal: Identifiable, Equatable, Sendable {
+        public let range: Range<Date>
+        public let total: TimeInterval
+        public let categories: [CategoryTotal]
+        public var id: Date { range.lowerBound }
     }
 
     public let selected: Period

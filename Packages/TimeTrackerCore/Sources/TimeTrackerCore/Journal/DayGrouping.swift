@@ -27,10 +27,6 @@ public enum DayGrouping {
         group(entries, calendar: calendar, now: now, start: \.start, end: \.end)
     }
 
-    static func group(snapshots entries: [EntrySnapshot], calendar: Calendar, now: Date) -> [DayGroup<EntrySnapshot>] {
-        group(entries, calendar: calendar, now: now, start: \.start, end: \.end)
-    }
-
     private static func group<Entry: Equatable>(
         _ entries: [Entry], calendar: Calendar, now: Date, start: KeyPath<Entry, Date>, end: KeyPath<Entry, Date?>
     ) -> [DayGroup<Entry>] {

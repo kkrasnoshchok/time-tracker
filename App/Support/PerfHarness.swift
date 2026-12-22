@@ -19,6 +19,23 @@ enum PerfHarness {
         value(after: "-TTPerfPaletteRuns", in: arguments).flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
     }
 
+    static var statsRuns: Int? {
+        value(after: "-TTPerfStatsRuns", in: ProcessInfo.processInfo.arguments)
+            .flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    struct StatsClock: TimeProvider {
+        func now() -> Date { Date(timeIntervalSince1970: 1_796_083_200) }
+    }
+
+    static func reportStats(_ samples: [Double], timeouts: Int) {
+        write([
+            "span": "stats.period", "runs": samples.count, "warmUp": warmUpRuns, "timeouts": timeouts,
+            "samplesMs": samples, "p95Ms": Percentile.nearestRank(95, of: samples) ?? 0,
+            "medianMs": Percentile.nearestRank(50, of: samples) ?? 0, "maxMs": samples.max() ?? 0
+        ])
+    }
+
     static func start(runs: Int, palette: PaletteController) {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
@@ -76,6 +93,10 @@ enum PerfHarness {
             "medianMs": Percentile.nearestRank(50, of: spans) ?? 0,
             "settledSamplesMs": rounded(settled), "settledP95Ms": Percentile.nearestRank(95, of: settled) ?? 0
         ]
+        write(summary)
+    }
+
+    private static func write(_ summary: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: summary, options: [.sortedKeys]) else { return }
         print(String(bytes: data, encoding: .utf8) ?? "")
         if let path = value(after: "-TTPerfOut", in: ProcessInfo.processInfo.arguments) {

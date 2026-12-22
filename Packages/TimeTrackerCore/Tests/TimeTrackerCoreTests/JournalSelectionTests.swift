@@ -7,7 +7,7 @@ struct JournalSelectionTests {
     private var ids: [UUID] { [first, second, third] }
 
     @Test func emptyListHasNoMove() {
-        #expect(JournalSelection.next(from: nil, in: [], step: 1) == nil)
+        #expect(JournalSelection.next(from: nil, in: [UUID](), step: 1) == nil)
         #expect(JournalSelection.next(from: first, in: [], step: -1) == nil)
     }
 

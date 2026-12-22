@@ -26,7 +26,7 @@ struct EntryFilterTests {
     }
 
     private func matches(_ filter: EntryFilter) -> [TimeEntry] {
-        [meeting, reading].filter { filter.matches($0) }
+        [meeting, reading].filter { filter.matches($0, now: time.current) }
     }
 
     @Test func defaultFilterMatchesEverything() {
@@ -47,9 +47,9 @@ struct EntryFilterTests {
         #expect(matches(EntryFilter(text: "   ")) == [meeting, reading])
     }
 
-    @Test func rangeUsesStartAndExcludesTheEnd() {
+    @Test func rangeUsesHalfOpenOverlap() {
         #expect(matches(EntryFilter(from: at(9), to: at(14))) == [meeting])
-        #expect(matches(EntryFilter(from: at(9, 1), to: at(15))) == [reading])
+        #expect(matches(EntryFilter(from: at(9, 1), to: at(15))) == [meeting, reading])
         #expect(matches(EntryFilter(from: at(15))).isEmpty)
     }
 

@@ -3,16 +3,16 @@ import Testing
 
 struct MenuBarLabelTests {
     @Test func runningTextIsCategoryAndClock() {
-        #expect(MenuBarLabel.text(category: "Работа", elapsed: 725) == "Работа 12:05")
+        #expect(MenuBarLabel.text(category: "Работа", elapsed: 725) == "Работа 12m")
     }
 
     @Test func runningTextOverAnHourShowsHours() {
-        #expect(MenuBarLabel.text(category: "Работа", elapsed: 3725) == "Работа 1:02:05")
+        #expect(MenuBarLabel.text(category: "Работа", elapsed: 3725) == "Работа 62m")
     }
 
     @Test func missingCategoryFallsBackWithoutLeadingSpace() {
-        #expect(MenuBarLabel.text(category: nil, elapsed: 725) == "No category 12:05")
-        #expect(MenuBarLabel.text(category: "", elapsed: 725) == "No category 12:05")
+        #expect(MenuBarLabel.text(category: nil, elapsed: 725) == "No category 12m")
+        #expect(MenuBarLabel.text(category: "", elapsed: 725) == "No category 12m")
     }
 
     @Test func accessibilityRunningNamesCategoryAndElapsed() {

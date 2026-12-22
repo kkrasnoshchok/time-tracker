@@ -6,6 +6,7 @@ extension KeyboardShortcuts.Name {
     @MainActor static let togglePalette = Self("togglePalette", default: .init(.t, modifiers: [.control, .option]))
     /// Default ⌃⌥J; the user can change it in Settings.
     @MainActor static let openJournal = Self("openJournal", default: .init(.j, modifiers: [.control, .option]))
+    @MainActor static let openNote = Self("openNote", default: .init(.n, modifiers: [.control, .option]))
 }
 
 extension KeyboardShortcuts.Shortcut {
@@ -18,12 +19,18 @@ extension KeyboardShortcuts.Shortcut {
 /// Listens for the global hotkeys and calls the matching callback on the main actor.
 @MainActor
 final class HotkeyService {
-    init(onTogglePalette: @escaping @MainActor () -> Void, onOpenJournal: @escaping @MainActor () -> Void) {
+    init(
+        onTogglePalette: @escaping @MainActor () -> Void, onOpenJournal: @escaping @MainActor () -> Void,
+        onOpenNote: @escaping @MainActor () -> Void
+    ) {
         KeyboardShortcuts.onKeyDown(for: .togglePalette) {
             MainActor.assumeIsolated { onTogglePalette() }
         }
         KeyboardShortcuts.onKeyDown(for: .openJournal) {
             MainActor.assumeIsolated { onOpenJournal() }
+        }
+        KeyboardShortcuts.onKeyDown(for: .openNote) {
+            MainActor.assumeIsolated { onOpenNote() }
         }
     }
 

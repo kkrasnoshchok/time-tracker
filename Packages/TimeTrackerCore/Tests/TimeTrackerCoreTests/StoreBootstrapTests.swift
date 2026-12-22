@@ -9,6 +9,43 @@ struct StoreBootstrapTests {
         func now() -> Date { Date(timeIntervalSince1970: 1_797_451_200) }
     }
 
+    @Test func manualV2RestoreKeepsTheCurrentStoreAndRestoresThePreviewedSnapshot() throws {
+        let temp = try TempDirectory()
+        let live = temp.url.appendingPathComponent("store.sqlite")
+        let backups = StoreBackups(storeURL: live, appVersion: "test", clock: FixtureClock())
+        let external = try temp.subdirectory("manual")
+
+        func schedule() throws -> UUID {
+            guard case .freshInstall(let store) = StoreBootstrap.open(
+                storeURL: live, appVersion: "test", clock: FixtureClock()
+            ) else { throw UpgradeError.missingStore }
+            let work = try store.addCategory(name: "Work", colorHex: "#111111")
+            let entry = try store.startTimer(category: work, title: "Snapshot")
+            let snapshot = try backups.create(in: external)
+            let preview = try backups.preview(snapshot)
+            #expect(preview.entryCount == 1)
+            #expect(preview.hasRunningEntry)
+            #expect(preview.createdAt == FixtureClock().now())
+            _ = try store.addCategory(name: "Added later", colorHex: "#222222")
+            try backups.scheduleRestore(preview)
+            #expect(store.categories().count == 2)
+            return entry.id
+        }
+
+        let entryID = try schedule()
+        guard case .ready(let restored) = StoreBootstrap.open(
+            storeURL: live, appVersion: "test", clock: FixtureClock()
+        ) else { Issue.record("Expected to reopen the restored V2 store"); return }
+        #expect(restored.categories().map(\.name) == ["Work"])
+        #expect(restored.entries(from: .distantPast, to: .distantFuture).map(\.id) == [entryID])
+        let internalSnapshots = temp.url.appendingPathComponent("Snapshots")
+        let copies = try FileManager.default.contentsOfDirectory(at: internalSnapshots, includingPropertiesForKeys: nil)
+        let copy = try #require(copies.first)
+        let manifest = try StoreSnapshotter.verify(copy)
+        #expect(manifest.schemaVersion == 2)
+        #expect(manifest.categoryCount == 2)
+    }
+
     @Test func opensTheV1FixtureAndExportsTheV1CSVWithoutItsTagColumn() throws {
         let temp = try TempDirectory()
         let live = try V1Fixture.copyStore(to: temp.url)

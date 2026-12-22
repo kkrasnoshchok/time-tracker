@@ -5,6 +5,7 @@ public struct RecoveryReport {
     public let directory: URL
     public let details: String
     public let snapshot: URL?
+    public let snapshotPreview: StoreBackups.Preview?
     private let storeURL: URL
     private let appVersion: String
     private let clock: any TimeProvider
@@ -19,14 +20,27 @@ public struct RecoveryReport {
         let candidates = FileManager.default.enumerator(
             at: snapshots, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
         )
-        var latest: (url: URL, date: Date)?
+        let backups = StoreBackups(storeURL: storeURL, appVersion: appVersion, clock: clock)
+        var latest: StoreBackups.Preview?
         while let url = candidates?.nextObject() as? URL {
-            guard let manifest = try? StoreSnapshotter.verify(url) else { continue }
-            if latest.map({ manifest.createdAt >= $0.date }) ?? true {
-                latest = (url, manifest.createdAt)
+            guard let preview = try? backups.preview(url) else { continue }
+            if latest.map({ preview.createdAt >= $0.createdAt }) ?? true {
+                latest = preview
             }
         }
         snapshot = latest?.url
+        snapshotPreview = latest
+    }
+
+    public var hasPendingRestore: Bool {
+        StoreBackups(storeURL: storeURL, appVersion: appVersion, clock: clock).hasPendingRestore
+    }
+
+    public func cancelPendingRestore() throws {
+        let lease = try StoreLease(directory: directory)
+        try withExtendedLifetime(lease) {
+            try StoreBackups(storeURL: storeURL, appVersion: appVersion, clock: clock).cancelPendingRestore()
+        }
     }
 
     public func exportCSV() throws -> String {

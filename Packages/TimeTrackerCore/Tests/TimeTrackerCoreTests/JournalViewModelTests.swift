@@ -10,19 +10,11 @@ struct JournalViewModelTests {
     private let study: EntryCategory
     private let viewModel: JournalViewModel
 
-    private var utc: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        return calendar
-    }
-
     init() throws {
         store = try TimeStore.inMemory(time: time)
         work = try store.addCategory(name: "Работа", colorHex: "#0A84FF")
         study = try store.addCategory(name: "Учёба", colorHex: "#30D158")
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        viewModel = JournalViewModel(store: store, calendar: calendar)
+        viewModel = JournalViewModel(store: store, calendar: ReportCalendar(timeZone: .gmt))
     }
 
     @discardableResult
@@ -80,6 +72,55 @@ struct JournalViewModelTests {
         #expect(viewModel.groups.flatMap(\.entries).count == 2)
     }
 
+    @Test func journalClipsAnOvernightEntryAndAgreesWithStats() async throws {
+        let midnight = at(0)
+        let crossing = try add(midnight.addingTimeInterval(-1800), at(0, 30), title: "Overnight")
+        try store.addEntry(
+            span: TimeSpan(start: at(0, 15), end: at(0, 45)),
+            category: work, title: "Overlap", notes: nil, allowOverlap: true
+        )
+        viewModel.reload()
+        await viewModel.readEntries()
+        #expect(viewModel.groups.map(\.total) == [3600, 1800])
+        #expect(viewModel.groups.allSatisfy { $0.entries.contains { $0.id == crossing.id } })
+        #expect(viewModel.editableEntry(id: crossing.id) === crossing)
+
+        viewModel.filter = EntryFilter(from: midnight, to: midnight.addingTimeInterval(86_400))
+        await viewModel.readEntries()
+        let stats = try #require(try await store.reader.stats(
+            for: .day, containing: midnight, calendar: ReportCalendar(timeZone: .gmt),
+            now: time.current, revision: store.revision
+        ))
+        #expect(viewModel.groups.map(\.total) == [3600])
+        #expect(viewModel.groups.first?.total == stats.selected.total)
+        #expect(viewModel.exportRows().map(\.title) == ["Overnight", "Overlap"])
+    }
+
+    @Test func runningJournalTotalStopsGrowingAtMidnight() async throws {
+        let today = at(0)
+        time.current = today
+        let running = try store.startTimer(category: work, title: "Live")
+        viewModel.reload()
+        await viewModel.readEntries()
+        let day = try #require(viewModel.groups.first)
+        #expect(day.entries.map(\.id) == [running.id])
+        #expect(day.total == 0)
+        #expect(day.liveTotal(at: today.addingTimeInterval(90_000)) == 86_400)
+    }
+
+    @Test func runningEntryAppearsOnTheNewDayAtMidnight() async throws {
+        let midnight = at(0)
+        time.current = midnight.addingTimeInterval(-60)
+        let entry = try store.startTimer(category: work, title: "Live")
+        time.current = midnight
+        viewModel.filter = EntryFilter(from: midnight)
+        await viewModel.readEntries()
+        let row = try #require(viewModel.groups.first?.entries.first)
+        #expect(row.id == entry.id)
+        #expect(row.interval.isEmpty)
+        #expect(row.duration(at: midnight.addingTimeInterval(30)) == 30)
+    }
+
     // MARK: Drafts
 
     @Test func draftFromEntryCopiesEveryField() throws {
@@ -109,18 +150,18 @@ struct JournalViewModelTests {
         #expect(viewModel.groups.flatMap(\.entries).map(\.id) == [entry.id])
     }
 
-    @Test func savingWithUnknownCategoryThrowsNotFound() async {
+    @Test func savingWithUnknownCategoryThrowsCategoryNotFound() async {
         let unknown = EntryDraft(start: at(9), end: at(10), categoryID: UUID(), title: "", notes: "")
-        #expect(throws: StoreError.notFound) {
+        #expect(throws: StoreError.categoryNotFound) {
             try viewModel.save(unknown, to: nil)
         }
         await viewModel.readEntries()
         #expect(viewModel.groups.isEmpty)
     }
 
-    @Test func savingWithoutCategoryThrowsNotFound() {
+    @Test func savingWithoutCategoryAsksForOne() {
         let none = EntryDraft(start: at(9), end: at(10), categoryID: nil, title: "", notes: "")
-        #expect(throws: StoreError.notFound) {
+        #expect(throws: StoreError.noCategory) {
             try viewModel.save(none, to: nil)
         }
     }
@@ -192,7 +233,7 @@ struct JournalViewModelTests {
         try viewModel.deleteCategory(work, movingEntriesTo: study)
         #expect(viewModel.categories.map(\.name) == ["Учёба"])
         await viewModel.readEntries()
-        #expect(viewModel.groups.flatMap(\.entries).first?.category?.id == study.id)
+        #expect(viewModel.groups.flatMap(\.entries).first?.entry.category?.id == study.id)
     }
 
     // MARK: Edge cases found via coverage

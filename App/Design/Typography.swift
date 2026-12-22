@@ -1,21 +1,22 @@
 import SwiftUI
 
-/// The eight text styles, each on one step of the confirmed scale 11 · 13 · 16 · 20 · 30 · 44 (E03A-REQ-02).
-/// The role → step mapping is Sally's proposal in EXPERIENCE.md, Type role mapping (OQ-27, pending sign-off).
+/// The nine text styles on the enlarged scale 12 · 13 · 15 · 18 · 22 · 30 · 44 (author feedback 2026-12-20:
+/// the 11 · 13 · 16 · 20 scale read too small everywhere; body is back to v1's 15). See DESIGN.md, Typography.
 enum TypeRole: CaseIterable, Sendable {
-    case timerDisplay, dayTotal, title, paletteInput, body, bodyEmphasis, caption, micro
+    case timerDisplay, dayTotal, display, title, paletteInput, body, bodyEmphasis, control, caption, micro
 
     /// The only sizes a role may take.
-    static let scale: [Double] = [11, 13, 16, 20, 30, 44]
+    static let scale: [Double] = [12, 13, 15, 18, 22, 30, 44]
 
     var size: Double {
         switch self {
         case .timerDisplay: 44
-        case .dayTotal: 30
-        case .paletteInput: 20
-        case .title: 16
-        case .body, .bodyEmphasis: 13
-        case .caption, .micro: 11
+        case .dayTotal, .display: 30
+        case .paletteInput: 22
+        case .title: 18
+        case .body, .bodyEmphasis, .control: 15
+        case .caption: 13
+        case .micro: 12
         }
     }
 
@@ -23,8 +24,8 @@ enum TypeRole: CaseIterable, Sendable {
     var weightValue: Int {
         switch self {
         case .timerDisplay, .dayTotal: 300
-        case .title, .bodyEmphasis: 600
-        case .micro: 500
+        case .title, .bodyEmphasis, .display: 600
+        case .micro, .control: 500
         default: 400
         }
     }
@@ -34,6 +35,7 @@ enum TypeRole: CaseIterable, Sendable {
         switch self {
         case .timerDisplay: -0.035
         case .dayTotal: -0.035
+        case .display: -0.025
         default: 0
         }
     }
@@ -41,14 +43,17 @@ enum TypeRole: CaseIterable, Sendable {
     /// Unitless CSS-style line height multiplier.
     var lineHeight: Double {
         switch self {
-        case .timerDisplay: 1.05
+        case .timerDisplay, .display: 1.05
         case .dayTotal: 1.0
         case .title, .paletteInput: 1.3
         case .body, .bodyEmphasis: 1.4
         case .caption: 1.45
-        case .micro: 1.2
+        case .micro, .control: 1.2
         }
     }
+
+    /// Type set A: New York only for screen headlines (dates), SF Pro everywhere else.
+    var isSerif: Bool { self == .display }
 
     var fontWeight: Font.Weight {
         switch weightValue {
@@ -70,7 +75,7 @@ struct TypeRoleModifier: ViewModifier {
     func body(content: Content) -> some View {
         let size = role.size * scale
         content
-            .font(.system(size: size, weight: role.fontWeight))
+            .font(.system(size: size, weight: role.fontWeight, design: role.isSerif ? .serif : .default))
             .tracking(size * role.tracking)
             // SwiftUI has no line-height; this approximates it.
             .lineSpacing(size * (role.lineHeight - 1))

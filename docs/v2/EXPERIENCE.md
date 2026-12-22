@@ -1,7 +1,7 @@
 ---
 name: Time Tracker v2 — Experience spine
 status: draft (Sally, headless, 2026-12-16; author sign-off: PENDING (Vadim))
-updated: 2026-12-16
+updated: 2026-12-21
 sources:
   - _bmad-output/initiative-time-tracker-v2/prd-time-tracker-v2/prd-time-tracker-v2.md
   - _bmad-output/initiative-time-tracker-v2/tickets/epic-contracts-and-mockups/epic-contracts-and-mockups.md
@@ -31,7 +31,7 @@ Behavior contract for the v2 UI. Visual identity, tokens and component anatomy l
 | Popover | click on the item; `⌃⌥N` from anywhere | Live card with seconds, note, Stop, Switch, resume |
 | Journal | `⌃⌥J` from anywhere; `⌘1` in the window; `⌘J` in the popover | Correct the day: entries, gaps, composer |
 | Stats | `⌘2` | Review a day, week or month against the full previous one |
-| Categories / Settings | `⌘3` / `⌘,` | As prototype B; hotkeys and theme in Settings |
+| Categories / Settings | `⌘3` / `⌘,` | Edit category appearance and order; configure hotkeys and theme in Settings |
 
 ## Voice and tone
 
@@ -62,7 +62,9 @@ One line, read left to right. Parsing is shown live in the action row before Ret
 | Note | Everything after the first `//` is the note, kept verbatim (inner `//` included). An empty note after `//` saves no note. | `// ch. 4` |
 | `#` | Plain text, part of the title. No tag parsing in v2. | `plan #home` |
 | Empty field | Return restarts the selected recent item as a new entry. | P1 |
-| Chip edit | First ⌫ at the field start arms the chip (ring + halo); second ⌫ turns it into text. ← at the field start or a click opens the category list. | P3 |
+| Chip edit | First ⌫ at the field start arms the typed chip. Second ⌫ removes the separator and returns the category name to the field. Replacing or clearing the full field removes the typed chip. The dashed default can appear again on an empty line. | P3 |
+
+The palette opens centered horizontally in the upper part of the screen under the pointer. The input stays in place as recents and suggestions lay out.
 
 Starting while another entry runs is a switch: the previous entry's end equals the new start, in one save (AD-10). The start time is fixed when Return is pressed, before any note (R03). The palette closes at once after a successful start (D3); focus returns to the previous app.
 
@@ -84,6 +86,8 @@ An error never starts anything and never clears the line. The bad token is under
 
 ## Note after start
 
+The running popover puts Stop and Switch on the live card, with the note field directly below. The footer shows today's total and the Journal shortcut. Change global shortcuts in Settings.
+
 Four paths (D3), in order of cost:
 
 1. `//` in the palette line (0 extra actions).
@@ -99,7 +103,8 @@ Four paths (D3), in order of cost:
 
 ## Journal and composer
 
-- Day strip: 7 days of the selected week; ←/→ move a day, `T` jumps to today; future days are disabled.
+- Day strip shows seven days of the selected week. Click a date or press ←/→ to change days. Future days are disabled.
+- Today appears when Entries shows a past date or a range. Click it or press `T` to return to today's day view. The category filter stays selected.
 - Entry rows: click or `↩` on the selected row opens the inline composer in place. ↑↓ move the selection.
 - Gap rows: hover or selection shows "+ Log 20m"; `↩` opens the composer prefilled with the gap bounds.
 - `N` opens an empty composer at the end of the day (or in the selected gap).
@@ -122,7 +127,13 @@ Four paths (D3), in order of cost:
 - The comparison is always against the full previous period, with both exact ranges ("−14h 45m vs full Dec 7 – 13") (D2).
 - A current period shows the "so far" badge and "Week in progress · day N of 7" (or "Month in progress · day N of 31"); a finished period shows neither (S1, S2).
 - Zero base: "No time in full Nov 16 – 22 to compare"; never a percentage (S3).
-- Click or `↩` on a bar or category opens the Journal with the same period and filter.
+- Click or `↩` on a day bar or day table row to open that date in Entries with the day strip. A category opens Entries with the same report period and category filter. A one-day period shows the day strip and a week or month keeps the full date range.
+
+## Categories
+
+- The list shows the icon, name, color name, daily trend and total for the current month in the report time zone. Drag rows to reorder them.
+- Select a category or click New category to open the editor. The token and menu bar previews update as you edit the name, color or icon. Save or `⌘↩` applies all three fields together. Cancel or Esc discards the draft.
+- Archive keeps the category on existing entries and removes it from choices for new entries. Unarchive brings it back. Delete is available for unused categories and can be undone with `⌘Z`.
 - **[PROPOSAL]** an extra line "same point last week: 15h 50m (+35m)" under the progress line; drop it if it competes with D2.
 
 ## Empty states
@@ -147,7 +158,6 @@ Four paths (D3), in order of cost:
 | Palette | `↩` / `⌥↩` | Start / start at the earliest free time |
 | Palette | `⇥` | Accept the category completion |
 | Palette | `⌫` `⌫` at field start | Arm, then clear the chip |
-| Palette | `←` at field start | Open the category list |
 | Palette | `↑` `↓` | Move in the option list |
 | Palette | `⌘/` | Cheat sheet |
 | Palette | `esc` | Close without change |
@@ -178,30 +188,31 @@ Checked 2026-12-16 on the author's Mac (macOS 27, Darwin 27.2), headless, withou
 
 ## Type role mapping
 
-**[PROPOSAL OQ-27]** DESIGN.md's ramp still lists 12, 14, 15, 17, 38 and 46 px roles. The mockups map every role onto the confirmed scale 11 · 13 · 16 · 20 · 30 · 44:
+The native scale used after the December 20 feedback is 12 · 13 · 15 · 18 · 22 · 30 · 44 pt. The HTML mockups illustrate layout. Use the AppKit renders to compare type sizes.
 
-| Role | DESIGN.md | Mockups |
-|---|---|---|
-| micro-caps, caption, kbd, time-mono | 11, 12, 11, 12 | 11 |
-| body, body-strong, entry-title, field-mono | 13, 13, 14, 13 | 13 |
-| emphasis, live-title | 15, 17 | 16 |
-| input, big-numeral units, live seconds | 20, 18–20, 23 | 20 |
-| display, summary-total | 30, 38 | 30 (summary-total stays Light 300) |
-| hero-total, timer | 44, 46 | 44 |
+| Role | Size |
+|---|---:|
+| Section labels and key hints | 12 |
+| Captions and notes metadata | 13 |
+| Body text and buttons | 15 |
+| Day and timer titles | 18 |
+| Palette input, live seconds and large total units | 22 |
+| Display headlines and day totals | 30 |
+| Live timer and Stats total | 44 |
 
 ## Accessibility floor
 
 - VoiceOver labels: menu bar item reads "Reading, Learning, 15 minutes"; the popover timer reads hours, minutes and seconds once on focus, not every second.
 - Category color is never the only carrier: every chip, rail and bar has a label or table mode.
-- Focus rings use the accent; `Tab` order follows reading order; Esc always closes the topmost surface.
+- Buttons use the macOS focus indicator. Inputs use an accent border when focused. Tab follows reading order and Esc closes the active editor or palette.
 - Reduce Motion: breathe, tick, spring and slides become opacity or nothing.
-- Dynamic Type through `relativeTo:`; no text below 11 px.
+- Dynamic Type through `relativeTo:`; minimum type role of 12 pt.
 
 ## Open questions
 
 Priority order (what blocks the earliest story first). Author: Vadim. Each needs a yes or a change at sign-off.
 
-1. **OQ-27 — Type role mapping** (table above). Blocks E03a S1.
+1. **OQ-27 — Type role mapping** — DECIDED 2026-12-20. The native scale is listed above.
 2. **OQ-23 — Unknown first word** — DECIDED 2026-12-16 (Vadim): proposal accepted, Return keeps the ghost/last-chosen category, second option offers to create a new category.
    Original question: title in the ghost category (proposal) or a new category by default? Blocks E03a S2.
 3. **OQ-24 — Shift limits** — DECIDED 2026-12-16 (Vadim): yes, as written (12 h cap and earliest-start rule).

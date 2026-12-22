@@ -5,7 +5,8 @@ import Testing
 struct StoreErrorMessageTests {
     @Test(arguments: [
         StoreError.emptyName, .duplicateName, .categoryHasEntries, .startInFuture, .endInFuture,
-        .missingEnd, .endBeforeStart, .overlap([UUID()]), .noRunningTimer, .notFound, .saveFailed("диск")
+        .missingEnd, .endBeforeStart, .overlap([UUID()]), .noRunningTimer, .notFound, .noCategory,
+        .categoryNotFound, .saveFailed("диск")
     ])
     func everyErrorHasAReadableMessage(error: StoreError) {
         #expect(!error.message.isEmpty)

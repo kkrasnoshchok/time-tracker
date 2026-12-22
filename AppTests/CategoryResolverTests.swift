@@ -100,10 +100,30 @@ struct TokenEditingTests {
         #expect(CategoryResolver.input(afterEditing: "", split: s) == "Работа")
     }
 
-    @Test func replacingEverythingKeepsTheTokenAndStripsAnyAnchor() {
+    // Feedback 2026-12-20: the chip stayed after the whole line was replaced or cleared.
+    @Test func replacingEverythingDropsTheToken() {
         let s = split("Работа отчёт")
 
-        #expect(CategoryResolver.input(afterEditing: "план", split: s) == "Работа план")
+        #expect(CategoryResolver.input(afterEditing: "план", split: s) == "план")
+    }
+
+    @Test func clearingTheWholeFieldDropsTheToken() {
+        let s = split("Работа отчёт")
+
+        #expect(CategoryResolver.input(afterEditing: "", split: s) == "")
+    }
+
+    @Test(arguments: [
+        // (rest, caret offset in the field text, Backspace reaches the chip)
+        ("", nil as Int?, true),
+        ("", 1, true),
+        ("отчёт", 0, true),
+        ("отчёт", 1, true),
+        ("отчёт", 2, false),
+        ("отчёт", nil, false)
+    ])
+    func backspaceReachesTheChipOnlyAtTheFieldStart(rest: String, caret: Int?, expected: Bool) {
+        #expect(CategoryResolver.backspaceReachesChip(rest: rest, caretOffset: caret) == expected)
     }
 
     @Test func pastedAnchorsAreStripped() {

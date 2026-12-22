@@ -39,7 +39,7 @@ struct StoreReaderTests {
         let matching = try store.addEntry(
             span: TimeSpan(start: at(10), end: at(11)), category: category, title: "Second", notes: "Match"
         )
-        let journal = JournalViewModel(store: store, calendar: .utc)
+        let journal = JournalViewModel(store: store, calendar: ReportCalendar(timeZone: Calendar.utc.timeZone))
         #expect(journal.groups.isEmpty)
         journal.filter = EntryFilter(text: "match", from: at(10), to: at(12))
         await journal.readEntries()
@@ -66,5 +66,53 @@ struct StoreReaderTests {
         let reader = store.reader
         let result = try await reader.recents(limit: 50, revision: store.revision)
         #expect(result.values.map(\.name) == v1Recents)
+    }
+
+    @Test func journalShowsOnlyInternalGapsAndRemovesOneAfterLoggingIt() async throws {
+        let store = try TimeStore.inMemory(time: TestTimeProvider(at(12)))
+        let category = try store.addCategory(name: "Work", colorHex: "#111111")
+        try store.addEntry(span: TimeSpan(start: at(8), end: at(10)), category: category, title: "First", notes: nil)
+        try store.addEntry(
+            span: TimeSpan(start: at(8, 30), end: at(9)), category: category,
+            title: "Nested", notes: nil, allowOverlap: true
+        )
+        try store.addEntry(
+            span: TimeSpan(start: at(10, 20), end: at(11)), category: category, title: "Second", notes: nil
+        )
+        let journal = JournalViewModel(store: store, calendar: ReportCalendar(timeZone: .gmt))
+        await journal.readEntries()
+        let day = try #require(journal.groups.first)
+        #expect(day.gaps == [at(10)..<at(10, 20)])
+
+        let gap = try #require(day.gaps.first)
+        try journal.save(EntryDraft(start: gap.lowerBound, end: gap.upperBound, categoryID: category.id), to: nil)
+        await journal.readEntries()
+        #expect(journal.groups.first?.gaps == [])
+        #expect(journal.groups.first?.total == day.total + 1_200)
+    }
+
+    /// Search and the category filter hide gaps (R07); a day or period range keeps them (J1 day strip).
+    @Test func journalHidesGapsForSearchAndCategoryButNotForADateRange() async throws {
+        let store = try TimeStore.inMemory(time: TestTimeProvider(at(12)))
+        let category = try store.addCategory(name: "Work", colorHex: "#111111")
+        try store.addEntry(span: TimeSpan(start: at(8), end: at(9)), category: category, title: "Work 1", notes: nil)
+        try store.addEntry(span: TimeSpan(start: at(10), end: at(11)), category: category, title: "Work 2", notes: nil)
+        let journal = JournalViewModel(store: store, calendar: ReportCalendar(timeZone: .gmt))
+
+        for filter in [EntryFilter(category: category.id), EntryFilter(text: "Work")] {
+            journal.filter = filter
+            await journal.readEntries()
+            #expect(journal.groups.first?.entries.count == 2)
+            #expect(journal.groups.first?.gaps == [])
+        }
+        for filter in [EntryFilter(from: at(7)), EntryFilter(to: at(12))] {
+            journal.filter = filter
+            await journal.readEntries()
+            #expect(journal.groups.first?.gaps == [at(9)..<at(10)])
+        }
+
+        journal.filter = EntryFilter(text: " \n")
+        await journal.readEntries()
+        #expect(journal.groups.first?.gaps == [at(9)..<at(10)])
     }
 }

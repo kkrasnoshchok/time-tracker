@@ -72,6 +72,22 @@ struct SQLiteSnapshotTests {
         #expect(report.passed, "\(report.lines)")
     }
 
+    @Test func onlineBackupOfAClosedWALStoreNeedsNoSidecars() throws {
+        let temp = try TempDirectory()
+        let fixture = try V1Fixture.copyStore(to: try temp.subdirectory("fixture"))
+        let closed = try temp.subdirectory("closed").appendingPathComponent("store.sqlite")
+        let result = temp.url.appendingPathComponent("snapshot.sqlite")
+        try SQLiteSnapshot.backup(from: fixture, to: closed)
+        try SQLiteSnapshot.backup(from: closed, to: result)
+
+        #expect(try FileManager.default.contentsOfDirectory(atPath: closed.deletingLastPathComponent().path)
+            == ["store.sqlite"])
+        let report = try SnapshotDrill.run(
+            snapshot: result, expected: try V1Fixture.expected(), workDirectory: try temp.subdirectory("restore")
+        )
+        #expect(report.passed, "\(report.lines)")
+    }
+
     enum Tamper: String, CaseIterable {
         case editTitle, deleteWALOnlyEntry, renameTag, dropTagLink
 

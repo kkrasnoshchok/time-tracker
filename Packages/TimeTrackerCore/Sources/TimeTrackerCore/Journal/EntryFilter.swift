@@ -1,12 +1,24 @@
 import Foundation
 
-/// Journal filter. All conditions that are set must hold. `from` is inclusive, `to` exclusive,
-/// and both compare against the entry's start.
+/// Journal filter. All conditions that are set must hold, including overlap with the half-open period.
 public struct EntryFilter: Equatable, Sendable {
     public var category: UUID?
     public var text: String
     public var from: Date?
     public var to: Date?
+
+    public var isActive: Bool {
+        category != nil || from != nil || to != nil || !searchText.isEmpty
+    }
+
+    /// Search and the category filter hide gaps (R07); a day or period range does not.
+    public var hidesGaps: Bool {
+        category != nil || !searchText.isEmpty
+    }
+
+    private var searchText: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
 
     public init(
         category: UUID? = nil,
@@ -20,19 +32,28 @@ public struct EntryFilter: Equatable, Sendable {
         self.to = to
     }
 
-    public func matches(_ entry: TimeEntry) -> Bool {
-        matches(categoryID: entry.category?.id, start: entry.start, title: entry.title, notes: entry.notes)
+    var period: Range<Date>? {
+        let start = from ?? .distantPast
+        let end = to ?? .distantFuture
+        return start < end ? start..<end : nil
     }
 
-    func matches(_ entry: EntrySnapshot) -> Bool {
-        matches(categoryID: entry.category?.id, start: entry.start, title: entry.title, notes: entry.notes)
+    public func matches(_ entry: TimeEntry, now: Date) -> Bool {
+        guard let period, entry.start < period.upperBound else { return false }
+        let end = entry.end ?? now
+        let overlaps = end > entry.start ? end > period.lowerBound : period.contains(entry.start)
+        let touchesLiveStart = entry.end == nil && now == period.lowerBound
+        guard overlaps || touchesLiveStart else { return false }
+        return matchesDetails(categoryID: entry.category?.id, title: entry.title, notes: entry.notes)
     }
 
-    private func matches(categoryID: UUID?, start: Date, title: String?, notes: String?) -> Bool {
+    func matchesDetails(_ entry: EntrySnapshot) -> Bool {
+        matchesDetails(categoryID: entry.category?.id, title: entry.title, notes: entry.notes)
+    }
+
+    private func matchesDetails(categoryID: UUID?, title: String?, notes: String?) -> Bool {
         if let category, categoryID != category { return false }
-        if let from, start < from { return false }
-        if let to, start >= to { return false }
-        let needle = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let needle = searchText
         if needle.isEmpty { return true }
         let haystacks = [title, notes].compactMap { $0 }
         return haystacks.contains { $0.lowercased().contains(needle) }

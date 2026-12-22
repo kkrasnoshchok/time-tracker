@@ -14,7 +14,7 @@ struct PaletteView: View {
     /// First ⌫ at the field start arms the typed chip; the second turns it back into text (E03A-REQ-12).
     @State private var chipArmed = false
 
-    private static let placeholder = "What are you working on?"
+    private static let placeholder: LocalizedStringKey = "What are you working on?"
 
     var body: some View {
         VStack(spacing: 0) {
@@ -108,6 +108,8 @@ struct PaletteView: View {
                 .accessibilityLabel(Self.placeholder)
                 .focused($focused)
                 .onSubmit { handle(viewModel.enter()) }
+                // ⌫ at the field start acts on the chip even when the field has nothing left to delete.
+                .onKeyPress(.delete) { backspaceOnChip(split: split) }
                 .modifier(PaletteKeys(viewModel: viewModel, onEarliest: { handle(viewModel.enterAtEarliest()) },
                                       onClose: onClose))
         }
@@ -140,6 +142,32 @@ struct PaletteView: View {
                 }
             }
         )
+    }
+
+    private func backspaceOnChip(split: CategoryResolver.Split?) -> KeyPress.Result {
+        guard let split, CategoryResolver.backspaceReachesChip(rest: split.rest, caretOffset: caretOffset) else {
+            return .ignored
+        }
+        switch CategoryResolver.backspace(armed: chipArmed) {
+        case .arm:
+            chipArmed = true
+        case .dissolve:
+            chipArmed = false
+            let input = split.inputAfterBackspace
+            viewModel.input = input
+            if let offset = CategoryResolver.caretOffsetAfterDissolve(split, among: categoryNames) {
+                textSelection = TextSelection(insertionPoint: input.index(input.startIndex, offsetBy: offset))
+            }
+        }
+        return .handled
+    }
+
+    /// Caret position in the field text when the selection is a plain insertion point.
+    private var caretOffset: Int? {
+        guard let textSelection, case .selection(let range) = textSelection.indices, range.isEmpty else { return nil }
+        let text = fieldText(split: typedSplit).wrappedValue
+        guard range.lowerBound <= text.endIndex else { return nil }
+        return text.distance(from: text.startIndex, to: range.lowerBound)
     }
 
     /// Ghost completion after the caret that ⇥ accepts (E03A-REQ-11).

@@ -6,6 +6,36 @@ import Testing
 struct StatsComparisonTests {
     private let warsaw = ReportCalendar(timeZone: TimeZone(identifier: "Europe/Warsaw")!)
 
+    @Test func breakdownUsesCalendarDaysAndTheSameCategoryTotalsAsJournal() async throws {
+        let now = instant("2026-03-30T09:00:00Z")
+        let store = try TimeStore.inMemory(time: TestTimeProvider(now))
+        let work = try store.addCategory(name: "Work", colorHex: "#111111")
+        let rest = try store.addCategory(name: "Rest", colorHex: "#222222")
+        try store.addEntry(
+            span: TimeSpan(start: instant("2026-03-28T22:00:00Z"), end: instant("2026-03-29T00:00:00Z")),
+            category: work, title: nil, notes: nil
+        )
+        try store.addEntry(
+            span: TimeSpan(start: instant("2026-03-29T00:00:00Z"), end: instant("2026-03-29T00:30:00Z")),
+            category: rest, title: nil, notes: nil
+        )
+        let comparison = try await #require(store.reader.stats(
+            for: .week, containing: now, calendar: warsaw, now: now, revision: store.revision
+        ))
+        let period = comparison.previous
+        let days = period.dailyTotals(calendar: warsaw)
+        #expect(days.count == 7)
+        #expect(days.map(\.total) == [0, 0, 0, 0, 0, 3600, 5400])
+        let last = try #require(days.last)
+        #expect(last.range.upperBound.timeIntervalSince(last.range.lowerBound) == 82_800)
+        #expect(period.categoryTotals.map(\.total) == [7200, 1800])
+        let workFilter = EntryFilter(category: work.id, from: period.range.lowerBound, to: period.range.upperBound)
+        let journal = try await store.reader.journal(
+            filter: workFilter, calendar: warsaw, now: now, revision: store.revision
+        )
+        #expect(journal.values.reduce(0) { $0 + $1.total } == period.categoryTotals.first?.total)
+    }
+
     @Test func currentWeekComparesAgainstTheFullPreviousWeekAcrossDST() async throws {
         let now = instant("2026-03-29T23:00:00Z")
         let store = try TimeStore.inMemory(time: TestTimeProvider(now))

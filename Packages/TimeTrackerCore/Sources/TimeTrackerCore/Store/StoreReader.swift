@@ -73,15 +73,22 @@ public final class StoreReader: Sendable {
     }
 
     func journal(
-        filter: EntryFilter, calendar: Calendar, now: Date, revision: UInt64
-    ) async throws -> StoreRead<DayGroup<EntrySnapshot>> {
-        try await read { context in
-            let from = filter.from ?? Date.distantPast
-            let to = filter.to ?? Date.distantFuture
-            var descriptor = FetchDescriptor<TimeEntry>(predicate: #Predicate { $0.start >= from && $0.start < to })
+        filter: EntryFilter, calendar: ReportCalendar, now: Date, revision: UInt64
+    ) async throws -> StoreRead<JournalDay> {
+        guard let period = filter.period else { return StoreRead(revision: revision, values: []) }
+        let from = period.lowerBound
+        let to = period.upperBound
+        return try await read { context in
+            var descriptor = FetchDescriptor<TimeEntry>(predicate: #Predicate {
+                $0.start < to && (($0.end ?? now) > from || $0.start >= from || ($0.end == nil && now == from))
+            })
             descriptor.relationshipKeyPathsForPrefetching = [\.category]
-            let entries = try context.fetch(descriptor).map { EntrySnapshot($0, now: now) }.filter(filter.matches)
-            let groups = DayGrouping.group(snapshots: entries, calendar: calendar, now: now)
+            let entries = try context.fetch(descriptor)
+                .map { EntrySnapshot($0, now: now) }
+                .filter(filter.matchesDetails)
+            let groups = JournalDay.group(
+                entries, in: period, calendar: calendar, now: now, showGaps: !filter.hidesGaps
+            )
             return StoreRead(revision: revision, values: groups)
         }
     }

@@ -18,6 +18,8 @@ enum ColorToken: CaseIterable, Sendable {
     // Category slots.
     case categoryMeadow, categoryLilac, categoryMaize, categoryDeepTeal
     case categoryEmber, categorySlate, categoryClay, categoryGraphite
+    // Live card (popover): the only saturated surface.
+    case liveA, liveB, liveC, liveInk, liveStopInk
 
     /// Light value, `#RRGGBB` or `#RRGGBBAA`. The single place where hex values live.
     var hex: String { values.light }
@@ -53,6 +55,11 @@ enum ColorToken: CaseIterable, Sendable {
         case .categorySlate: ("#4F86C3", "#5E96D4")
         case .categoryClay: ("#BB666F", "#CC757E")
         case .categoryGraphite: ("#70747E", "#888C96")
+        case .liveA: ("#091C7C", "#071869")
+        case .liveB: ("#1633B1", "#1633B1")
+        case .liveC: ("#456FE9", "#3C67E8")
+        case .liveInk: ("#FFFFFF", "#FFFFFF")
+        case .liveStopInk: ("#091C7C", "#091C7C")
         }
     }
 
@@ -98,6 +105,11 @@ extension Color {
     static let danger = ColorToken.danger.color
     static let dangerSoft = ColorToken.dangerSoft.color
     static let success = ColorToken.success.color
+    static let liveA = ColorToken.liveA.color
+    static let liveB = ColorToken.liveB.color
+    static let liveC = ColorToken.liveC.color
+    static let liveInk = ColorToken.liveInk.color
+    static let liveStopInk = ColorToken.liveStopInk.color
 }
 
 extension Color {
