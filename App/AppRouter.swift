@@ -45,6 +45,9 @@ struct RouterCapture: View {
     var body: some View {
         Color.clear
             .frame(width: 1, height: 1)
-            .onAppear { AppRouter.shared.capture(openWindow: openWindow, openSettings: openSettings) }
+            .onAppear {
+                AppRouter.shared.capture(openWindow: openWindow, openSettings: openSettings)
+                if UITestMode.opensSettings { AppRouter.shared.openSettings() }
+            }
     }
 }

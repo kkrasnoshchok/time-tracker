@@ -1,6 +1,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-window-fixes-and-journal-hotkey.md`
   summary: Add an App test target to cover the KeyCombo <-> KeyboardShortcuts.Shortcut mapping and the rollback of a rejected hotkey.
   evidence: The duplicate rule is tested in Core only; the glue in SettingsView/HotkeyService has no tests, so dropping the rollback line would pass all 187 tests.
+  resolved: 2026-12-05 in `spec-v2-popover-and-hotkey-bugs`. The glue moved to `App/Hotkey/HotkeyAssignment.swift`; `AppTests/HotkeyGlueTests.swift` covers the round trip (⌃⌥T, ⌃⌥J, each modifier) and the rollback (fake seam plus the real library with a Carbon probe). Dropping the rollback line fails 4 tests.
 
 ## Deferred from: code review of spec-1-1-category-tone-mapping-with-an-app-test-target (2026-11-01)
 
@@ -187,3 +188,7 @@ Closed in the review of 3-1 (2026-11-04): the guard now catches `Color.white`/`.
 - Guard is not in any automatic path (not in a pre-commit hook or Xcode build phase); a literal added under `App/` is caught only when someone runs `scripts/check-tokens.sh`. Process decision for the author: hook or build phase.
 - `Color(hex:)` in `App/Design/ColorToken.swift` falls back to system `.gray` on a malformed hex (moved code, behavior unchanged). Decide on a token fallback or a debug `assertionFailure`; there is also no test for valid / `#`-prefixed / invalid input.
 - Process: story is `review` while the visual pass, 13h «долго» flow and B6/VoiceOver checks are owed (already listed above and in the spec); only the author's running-app pass settles it.
+
+## Deferred from: code review of spec-v2-popover-and-hotkey-bugs.md (2026-12-08)
+
+- Recorder click routing (`HotkeyRecorderField.Container.handleClick`: catcher z-order, `hasShortcut`/`isRecording` wiring) is verified only by the separate `TimeTrackerUITests` scheme; the everyday `-scheme TimeTracker` run stays green if it regresses. Run the UI-test scheme before merging changes under `App/Hotkey/`.

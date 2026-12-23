@@ -32,6 +32,7 @@ swift test --package-path Packages/TimeTrackerCore --filter X # один наб�
 xcodegen generate                                             # собрать TimeTracker.xcodeproj из project.yml
 xcodebuild -scheme TimeTracker -destination 'platform=macOS' build | xcbeautify
 xcodebuild test -scheme TimeTracker -destination 'platform=macOS'  # тесты приложения (App/), Core ими не покрыт
+xcodebuild test -scheme TimeTrackerUITests -destination 'platform=macOS'  # e2e (XCUITest): двигает настоящую мышь ~30 с, копия приложения с bundle id .uitest
 swiftlint
 scripts/check-tokens.sh                                    # guard: нет hex/системных цветов/акцента/своих размеров шрифта во всём App/
 scripts/test-check-tokens.sh                               # тесты guard на фикстурах

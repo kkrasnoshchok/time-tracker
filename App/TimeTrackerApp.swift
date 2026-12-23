@@ -19,6 +19,7 @@ struct TimeTrackerApp: App {
     @State private var coordinator: AppCoordinator
 
     init() {
+        UITestMode.resetDefaults()
         let model = AppModel(store: AppEnvironment.makeStore())
         _model = State(initialValue: model)
         _coordinator = State(initialValue: AppCoordinator(model: model))

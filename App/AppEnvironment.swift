@@ -5,6 +5,15 @@ import TimeTrackerCore
 @MainActor
 enum AppEnvironment {
     static func makeStore() -> TimeStore {
+        if UITestMode.isActive {
+            do {
+                let store = try TimeStore.inMemory(time: SystemTimeProvider())
+                seedDefaultCategoriesIfEmpty(store)
+                return store
+            } catch {
+                fatalError("Cannot open the in-memory store: \(error)")
+            }
+        }
         do {
             let directory = try FileManager.default
                 .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
