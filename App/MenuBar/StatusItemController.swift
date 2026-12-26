@@ -29,7 +29,11 @@ final class StatusItemController: NSObject {
             model: model, onTogglePalette: { [weak self] in
                 self?.popover.close()
                 onTogglePalette()
-            }, request: request
+            }, request: request, onContentSizeChange: { [weak self] size in
+                guard let popover = self?.popover, size.width > 0, size.height > 0,
+                      size != popover.contentSize else { return }
+                popover.contentSize = size
+            }
         ))
         item.button?.target = self
         item.button?.action = #selector(toggle)

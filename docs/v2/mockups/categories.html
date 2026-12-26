@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time Tracker v2 — Categories</title>
+  <link rel="stylesheet" href="tokens.css">
+  <script defer src="mockup.js"></script>
+  <style>
+    .categories { padding: var(--s-5); }
+    .heading, .actions, .preview { display: flex; align-items: center; gap: var(--s-3); }
+    .heading { justify-content: space-between; margin-bottom: var(--s-4); }
+    .category-grid { display: grid; grid-template-columns: minmax(0, 1fr) min(350px, 42%); gap: var(--s-5); }
+    .card { padding: var(--s-4); background: var(--window); border-radius: var(--r-lg); box-shadow: var(--elev-1); }
+    .list { margin: 0; padding: 0; list-style: none; }
+    .list li { display: grid; grid-template-columns: 20px 1fr 72px auto; align-items: center; gap: var(--s-2);
+      min-height: 52px; padding: var(--s-2); border-bottom: 1px solid var(--hairline); }
+    .list li:first-child { background: var(--press); border-radius: var(--r-sm); }
+    .mark { color: var(--c); font-size: 18px; }
+    .name { font-size: 15px; font-weight: 600; }
+    .name small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+    .trend { height: 22px; background: var(--c);
+      clip-path: polygon(0 100%, 0 74%, 8% 74%, 8% 100%, 18% 100%, 18% 43%, 26% 43%, 26% 100%,
+                         36% 100%, 36% 61%, 44% 61%, 44% 100%, 54% 100%, 54% 26%, 62% 26%, 62% 100%,
+                         72% 100%, 72% 8%, 80% 8%, 80% 100%, 90% 100%, 90% 50%, 98% 50%, 98% 100%); }
+    .alt { transform: scaleY(.65); }
+    .editor { display: grid; gap: var(--s-4); align-content: start; }
+    .editor h2 { margin: 0; font-size: 18px; }
+    .preview { background: var(--sunken); border-radius: var(--r-md); padding: var(--s-3); }
+    .preview p, .editor p { margin: 0 0 var(--s-2); color: var(--ink-2); }
+    .preview .bar-preview { border-radius: var(--r-sm); padding: var(--s-1) var(--s-2); background: var(--window); }
+    .editor input { width: 100%; padding: 8px 12px; color: var(--ink); background: var(--sunken);
+      border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); font: inherit; }
+    .swatches, .icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--s-1); }
+    .swatches span { margin: 4px; display: grid; width: 16px; height: 16px; place-content: center;
+      border-radius: 50%; background: var(--c); }
+    .swatches .selected { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .swatches .selected::after { content: ""; height: 4px; width: 4px; background: white; border-radius: 50%; }
+    .icons span { display: grid; min-height: 32px; place-items: center; background: var(--sunken); border-radius: var(--r-sm); }
+    .icons .selected { background: var(--accent-soft); color: var(--accent-text); }
+    .actions .spacer { flex: 1; }
+    @media (max-width: 720px) { .category-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<nav class="mk-bar">
+  <a href="index.html">TT v2</a><a href="journal.html">Journal</a><a href="stats.html">Stats</a>
+  <a href="categories.html" aria-current="page">Categories</a><span class="spacer"></span>
+  <div class="mk-theme" role="group" aria-label="Theme">
+    <button data-mode="system">System</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button>
+  </div>
+</nav>
+<main class="mk-page">
+  <div class="categories">
+    <header class="heading"><h1 class="headline">Categories</h1><span class="btn primary">+ New category</span></header>
+    <div class="category-grid">
+      <section class="card" aria-label="Categories and this month's usage">
+        <div class="heading micro"><span>Category</span><span>This month</span></div>
+        <ul class="list">
+          <li class="c-slate"><span class="mark" aria-hidden="true">▣</span><span class="name">Deep work<small>Slate</small></span><i class="trend" aria-hidden="true"></i><span>29h 10m</span></li>
+          <li class="c-meadow"><span class="mark" aria-hidden="true">▤</span><span class="name">Learning<small>Meadow</small></span><i class="trend alt" aria-hidden="true"></i><span>6h 45m</span></li>
+          <li class="c-lilac"><span class="mark" aria-hidden="true">◇</span><span class="name">Meetings<small>Lilac</small></span><i class="trend" aria-hidden="true"></i><span>8h 20m</span></li>
+        </ul>
+      </section>
+      <section class="card editor" aria-label="Edit category">
+        <h2>Edit category</h2>
+        <div class="preview c-slate">
+          <div><p>Token</p><span class="token"><span class="g" aria-hidden="true"></span>Deep work</span></div>
+          <div><p>Menu bar preview</p><span class="bar-preview"><span class="mark" aria-hidden="true">▣</span> Deep work 0m</span></div>
+        </div>
+        <label><p>Name</p><input value="Deep work" readonly></label>
+        <div><p>Color</p><div class="swatches" aria-label="Slate selected">
+          <span class="c-meadow"></span><span class="c-lilac"></span><span class="c-maize"></span><span class="c-teal"></span>
+          <span class="c-ember"></span><span class="c-slate selected"></span><span class="c-clay"></span><span class="c-graphite"></span>
+        </div></div>
+        <div><p>Menu bar icon</p><div class="icons" aria-label="Briefcase selected">
+          <span>●</span><span class="selected">▣</span><span>▤</span><span>✎</span><span>▱</span><span>◇</span><span>☎</span><span>✉</span>
+          <span>⌂</span><span>☕</span><span>♡</span><span>↟</span><span>🛒</span><span>◷</span><span>♪</span><span>☆</span>
+        </div></div>
+        <div class="actions"><span class="btn">Archive</span><span class="spacer"></span><span>Cancel</span><span class="btn primary">Save <i class="kbd">⌘↩</i></span></div>
+        <p>Archiving keeps this category in Entries and Stats.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

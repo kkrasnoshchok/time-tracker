@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu bar and popover — TT v2 mockups</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="mockup.js"></script>
+<style>
+  .pop { position: absolute; right: var(--s-6); top: 30px; width: 340px; background: var(--window); border-radius: var(--r-xl); box-shadow: var(--elev-3); padding: var(--s-2); }
+  .desk.tall { min-height: 470px; }
+  .live { position: relative; overflow: hidden; border-radius: 11px; padding: var(--s-3); color: var(--live-ink);
+    background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--live-c) 70%, transparent), transparent 60%), linear-gradient(160deg, var(--live-b), var(--live-a)); }
+  .live::after { content: ""; position: absolute; inset: 0; opacity: .04; pointer-events: none;
+    background-image: repeating-radial-gradient(circle at 30% 30%, #fff 0 .5px, transparent .5px 2px); }
+  .live .top { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-11); opacity: .85; }
+  .live .token { background: #FFFFFF26; color: var(--live-ink); }
+  .live .title { font-size: var(--fs-16); font-weight: 600; letter-spacing: -0.01em; margin: var(--s-3) 0 var(--s-1); }
+  .timer { font-weight: 300; font-size: var(--fs-44); line-height: 1.05; letter-spacing: -0.035em; }
+  .timer .sec { font-size: var(--fs-20); opacity: .55; letter-spacing: 0; }
+  .ribbon { display: flex; gap: 2px; height: 6px; margin: var(--s-3) 0 4px; }
+  .ribbon i { display: block; border-radius: 2px; background: #FFFFFF2E; }
+  .ribbon i.c { background: var(--c); }
+  .ribbon i.now { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .6; } }
+  .rlabels { display: flex; justify-content: space-between; font-size: var(--fs-11); opacity: .7; }
+  .live .acts { display: flex; gap: var(--s-2); margin-top: var(--s-3); }
+  .bstop { background: var(--live-ink); color: var(--live-stop-ink); border: 0; }
+  .bstop .kbd { color: var(--live-stop-ink); border-color: #091C7C40; }
+  .bsw { background: #FFFFFF1F; color: var(--live-ink); border: 0; }
+  .bsw .kbd { color: var(--live-ink); border-color: #FFFFFF40; }
+  .notef { margin: var(--s-2) 0 0; border-radius: var(--r-md); background: var(--sunken); border: 1px solid var(--hairline); padding: var(--s-2) var(--s-3); min-height: 74px; }
+  .notef.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); background: var(--window); }
+  .notef .txt { color: var(--ink); } .notef .ph { color: var(--ink-3); }
+  .notef .meta { display: flex; justify-content: space-between; margin-top: var(--s-2); font-size: var(--fs-11); color: var(--ink-3); }
+  .notef .saved { color: var(--success); font-weight: 600; }
+  .notef.err { border-color: var(--danger); }
+  .notef .errm { color: var(--danger); }
+  .caret { display: inline-block; width: 1.5px; height: 15px; background: var(--accent); transform: translateY(3px); }
+  .pfoot { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-2) var(--s-1); font-size: var(--fs-11); color: var(--ink-3); }
+  .pfoot b { color: var(--ink); font-weight: 600; }
+  .row { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); }
+  .row.start { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  .row .r { margin-left: auto; color: var(--ink-3); font-size: var(--fs-11); display: flex; gap: var(--s-2); align-items: center; }
+  .row .t { font-weight: 600; }
+  .hint { margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--sunken); color: var(--ink-2); font-size: var(--fs-11); }
+  .states { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-6); }
+  .states .menubar { border-radius: var(--r-sm); border: 1px solid var(--hairline); }
+  .clock { width: 15px; height: 15px; stroke: var(--ink); fill: none; stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M2 3.5h4.5A1.5 1.5 0 0 1 8 5v8a1.5 1.5 0 0 0-1.5-1.5H2zM14 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H14z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M3 13l1-3.5 7-7 2.5 2.5-7 7zM9.5 4l2.5 2.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 16 16"><path d="M6 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM2 13c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5M10.5 3.3a2.2 2.2 0 0 1 0 4.2M12 9.8c1.1.5 1.8 1.6 2 3.2"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 16 16"><path d="M2 9.5l1.8-5.5h8.4L14 9.5v3H2zM2 9.5h3.5l1 1.5h3l1-1.5H14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+</svg>
+
+<nav class="mk-bar">
+  <a href="index.html">Overview</a>
+  <a href="palette.html">Palette</a>
+  <a href="popover.html" aria-current="page">Menu bar &amp; popover</a>
+  <a href="journal.html">Journal</a>
+  <a href="stats.html">Stats</a>
+  <span class="spacer"></span>
+  <div class="mk-theme" role="group" aria-label="Theme"><button data-mode="system">System</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
+</nav>
+
+<main class="mk-page">
+  <h1 class="mk-h1">Menu bar &amp; popover</h1>
+  <p class="mk-lead">The menu bar shows minutes (<code>h:mm</code>), the popover shows seconds. There is no pause: a timer runs or it does not (<code>end == nil</code>). ⌃⌥N opens the popover from any app with focus in the note. Rules: <a href="../EXPERIENCE.md">EXPERIENCE.md</a> → Note after start, Keyboard map.</p>
+
+  <div class="mk-grid">
+
+    <section class="mk-frame" id="m1">
+      <div class="mk-label"><b>M1 · Running, opened with ⌃⌥N</b><span>note focused, autosaved</span></div>
+      <div class="desk tall">
+        <div class="menubar"><span class="sys">Wed 16 Dec</span><span class="mb-item open c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Reading <span>0:15</span></span><span class="sys">14:25</span></div>
+        <div class="pop">
+          <div class="live">
+            <div class="top"><span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span><span>since 14:10</span></div>
+            <div class="title">Reading</div>
+            <div class="timer">0:15<span class="sec">:42</span></div>
+            <div class="ribbon">
+              <i style="flex:1"></i><i class="c c-maize" style="flex:.5"></i><i class="c c-slate" style="flex:1.5"></i><i style="flex:.33"></i>
+              <i class="c c-lilac" style="flex:.67"></i><i style="flex:1"></i><i class="c c-lilac" style="flex:1"></i><i class="c c-meadow now" style="flex:.4"></i><i style="flex:5.6"></i>
+            </div>
+            <div class="rlabels"><span>08</span><span>14</span><span>20</span></div>
+            <div class="acts"><span class="btn bstop">Stop <i class="kbd">⌘.</i></span><span class="btn bsw">Switch <i class="kbd">⌃⌥T</i></span></div>
+          </div>
+          <div class="notef focus"><span class="txt">ch. 4, state machines. Try the enum-with-payload idea in the parser</span><span class="caret"></span>
+            <div class="meta"><span>Autosaves · ⌃⌥N from anywhere</span><span class="saved">✓ Saved</span></div></div>
+          <div class="pfoot"><span>Today <b>4h 20m</b></span><span>Journal <i class="kbd">⌘J</i></span></div>
+        </div>
+      </div>
+      <p class="mk-note">Seconds are 20 px at 55% opacity next to the 44 px Light timer. "✓ Saved" appears 380 ms after typing settles. Esc closes the popover; the timer keeps running.</p>
+    </section>
+
+    <section class="mk-frame" id="m2">
+      <div class="mk-label"><b>M2 · Running, empty note</b><span>opened by clicking the menu bar item</span></div>
+      <div class="desk tall">
+        <div class="menubar"><span class="sys">Wed 16 Dec</span><span class="mb-item open c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Spec draft <span>1:02</span></span><span class="sys">15:12</span></div>
+        <div class="pop">
+          <div class="live">
+            <div class="top"><span class="token c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Writing</span><span>since 14:10</span></div>
+            <div class="title">Spec draft</div>
+            <div class="timer">1:02<span class="sec">:07</span></div>
+            <div class="ribbon"><i style="flex:1"></i><i class="c c-maize" style="flex:.5"></i><i class="c c-slate" style="flex:1.5"></i><i style="flex:.33"></i><i class="c c-lilac" style="flex:.67"></i><i style="flex:1"></i><i class="c c-lilac" style="flex:1"></i><i class="c c-ember now" style="flex:1.2"></i><i style="flex:4.8"></i></div>
+            <div class="rlabels"><span>08</span><span>14</span><span>20</span></div>
+            <div class="acts"><span class="btn bstop">Stop <i class="kbd">⌘.</i></span><span class="btn bsw">Switch <i class="kbd">⌃⌥T</i></span></div>
+          </div>
+          <div class="notef"><span class="ph">Add a note…</span>
+            <div class="meta"><span>Autosaves · ⌃⌥N from anywhere</span><span></span></div></div>
+          <div class="pfoot"><span>Today <b>5h 07m</b></span><span>Journal <i class="kbd">⌘J</i></span></div>
+        </div>
+      </div>
+      <p class="mk-note">The title is editable in place (click). Switch opens the palette; the next start closes this entry at the same instant.</p>
+    </section>
+
+    <section class="mk-frame" id="m3">
+      <div class="mk-label"><b>M3 · Idle</b><span class="mk-proposal">layout proposal · OQ-28</span></div>
+      <div class="desk" style="min-height:330px">
+        <div class="menubar"><span class="sys">Wed 16 Dec</span><span class="mb-item open"><svg class="clock"><use href="#i-clock"/></svg></span><span class="sys">18:40</span></div>
+        <div class="pop">
+          <div class="row start">Start a timer<span class="r" style="color:var(--accent-text)"><i class="kbd" style="color:var(--accent-text)">⌃⌥T</i></span></div>
+          <div class="micro" style="padding:var(--s-3) var(--s-3) var(--s-1)">Resume</div>
+          <div class="row"><span class="token c-ember"><span class="g"><svg><use href="#i-pen"/></svg></span>Writing</span><span class="t">Spec draft</span><span class="r">1h 30m · ended 15:40</span></div>
+          <div class="row"><span class="token c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Learning</span><span class="t">Reading</span><span class="r">0:45</span></div>
+          <div class="row"><span class="token c-lilac"><span class="g"><svg><use href="#i-people"/></svg></span>Meetings</span><span class="t">Team sync</span><span class="r">1:00</span></div>
+          <div class="pfoot"><span>Today <b>6h 05m</b></span><span>Journal <i class="kbd">⌘J</i></span></div>
+        </div>
+      </div>
+      <p class="mk-note">No live card and no note field when nothing runs. Clicking a resume row starts a new entry of that activity now.</p>
+    </section>
+
+    <section class="mk-frame" id="m4">
+      <div class="mk-label"><b>M4 · ⌃⌥N with no timer · note save error</b><span class="mk-proposal">proposal · OQ-26</span></div>
+      <div class="desk tall">
+        <div class="menubar"><span class="sys">Wed 16 Dec</span><span class="mb-item open"><svg class="clock"><use href="#i-clock"/></svg></span><span class="sys">18:41</span></div>
+        <div class="pop" style="right:auto;left:var(--s-6)">
+          <div class="hint">Nothing is running, so there is no entry to note. Start a timer first · <i class="kbd">⌃⌥T</i></div>
+          <div class="row start">Start a timer<span class="r"><i class="kbd" style="color:var(--accent-text)">⌃⌥T</i></span></div>
+          <div class="pfoot"><span>Today <b>6h 05m</b></span><span>Journal <i class="kbd">⌘J</i></span></div>
+        </div>
+        <div class="pop" style="top:200px">
+          <div class="notef err focus"><span class="txt">call notes: agree on the export column order</span><span class="caret"></span>
+            <div class="meta"><span class="errm">Couldn't save the note. Your text is kept.</span><span style="color:var(--accent-text);font-weight:600">Retry</span></div></div>
+        </div>
+      </div>
+      <p class="mk-note">Left: ⌃⌥N while idle. Right: a failed autosave keeps the typed text (INV-9) and retries on the next edit or Retry.</p>
+    </section>
+
+    <section class="mk-frame" id="m5">
+      <div class="mk-label"><b>M5 · Menu bar states</b><span>22 pt item; minutes only</span></div>
+      <div class="desk"><div class="states">
+        <div class="menubar"><span class="caption">Idle</span><span class="mb-item"><svg class="clock"><use href="#i-clock"/></svg></span><span class="sys">09:02</span></div>
+        <div class="menubar"><span class="caption">Running</span><span class="mb-item c-slate"><span class="g"><svg><use href="#i-code"/></svg></span>Time tracker v2 <span>1:24</span></span><span class="sys">10:54</span></div>
+        <div class="menubar"><span class="caption">Running, long title (truncates at 160 pt)</span><span class="mb-item c-lilac"><span class="g"><svg><use href="#i-people"/></svg></span>Quarterly planning w…<span>0:07</span></span><span class="sys">13:07</span></div>
+        <div class="menubar"><span class="caption">Just started (tick)</span><span class="mb-item tick c-meadow"><span class="g"><svg><use href="#i-book"/></svg></span>Reading <span>0:00</span></span><span class="sys">14:10</span></div>
+      </div></div>
+      <p class="mk-note">No pause or resume state exists anywhere. The 8 h "long entry" indicator is passive and lives in the journal, not here.</p>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

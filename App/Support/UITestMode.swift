@@ -8,15 +8,14 @@ import Foundation
 enum UITestMode {
     static let launchArgument = "-uiTesting"
     static let openSettingsArgument = "-uiTestingOpenSettings"
-    static let realAppBundleID = "dev.hesoyam.TimeTracker"
+    static let testAppBundleID = "dev.hesoyam.TimeTracker.uitest"
 
     static var isActive: Bool {
         isActive(arguments: ProcessInfo.processInfo.arguments, bundleID: Bundle.main.bundleIdentifier)
     }
 
     static func isActive(arguments: [String], bundleID: String?) -> Bool {
-        guard let bundleID, bundleID != realAppBundleID else { return false }
-        return arguments.contains(launchArgument)
+        bundleID == testAppBundleID && arguments.contains(launchArgument)
     }
 
     static var opensSettings: Bool {

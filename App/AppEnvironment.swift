@@ -15,12 +15,18 @@ enum AppEnvironment {
     private static var storeURL: URL {
         #if DEBUG
         if let url = debugStoreURL() { return url }
+        if Bundle.main.bundleIdentifier == UITestMode.testAppBundleID { return temporaryTestStoreURL }
+        if isHostedTest {
+            let path = ProcessInfo.processInfo.environment["TT_TEST_STORE_PATH"]
+            if let path, path.hasPrefix("/") { return URL(fileURLWithPath: path) }
+            return temporaryTestStoreURL
+        }
         #endif
         return URL.applicationSupportDirectory.appendingPathComponent("TimeTracker/store.sqlite")
     }
 
     static func openStore() -> StoreBootstrap.Outcome {
-        if Bundle.main.bundleIdentifier == "dev.hesoyam.TimeTracker.uitest" {
+        if Bundle.main.bundleIdentifier == UITestMode.testAppBundleID {
             #if DEBUG
             if UITestMode.isActive {
                 do {
@@ -51,6 +57,13 @@ enum AppEnvironment {
     }
 
     #if DEBUG
+    private static let temporaryTestStoreURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("tt-test-\(UUID().uuidString)/store.sqlite")
+
+    private static var isHostedTest: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
     private struct UITestClock: TimeProvider {
         let date: Date
         func now() -> Date { date }
