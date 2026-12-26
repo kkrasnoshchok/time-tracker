@@ -1,36 +1,61 @@
 import Foundation
 
-/// Journal filter. All conditions that are set must hold. `from` is inclusive, `to` exclusive,
-/// and both compare against the entry's start.
-public struct EntryFilter: Equatable {
+/// Journal filter. All conditions that are set must hold, including overlap with the half-open period.
+public struct EntryFilter: Equatable, Sendable {
     public var category: UUID?
-    public var tag: UUID?
     public var text: String
     public var from: Date?
     public var to: Date?
 
+    public var isActive: Bool {
+        category != nil || from != nil || to != nil || !searchText.isEmpty
+    }
+
+    /// Search and the category filter hide gaps (R07); a day or period range does not.
+    public var hidesGaps: Bool {
+        category != nil || !searchText.isEmpty
+    }
+
+    private var searchText: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
     public init(
         category: UUID? = nil,
-        tag: UUID? = nil,
         text: String = "",
         from: Date? = nil,
         to: Date? = nil
     ) {
         self.category = category
-        self.tag = tag
         self.text = text
         self.from = from
         self.to = to
     }
 
-    public func matches(_ entry: TimeEntry) -> Bool {
-        if let category, entry.category?.id != category { return false }
-        if let tag, !entry.tagList.contains(where: { $0.id == tag }) { return false }
-        if let from, entry.start < from { return false }
-        if let to, entry.start >= to { return false }
-        let needle = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    var period: Range<Date>? {
+        let start = from ?? .distantPast
+        let end = to ?? .distantFuture
+        return start < end ? start..<end : nil
+    }
+
+    public func matches(_ entry: TimeEntry, now: Date) -> Bool {
+        guard let period, entry.start < period.upperBound else { return false }
+        let end = entry.end ?? now
+        let overlaps = end > entry.start ? end > period.lowerBound : period.contains(entry.start)
+        let touchesLiveStart = entry.end == nil && now == period.lowerBound
+        guard overlaps || touchesLiveStart else { return false }
+        return matchesDetails(categoryID: entry.category?.id, title: entry.title, notes: entry.notes)
+    }
+
+    func matchesDetails(_ entry: EntrySnapshot) -> Bool {
+        matchesDetails(categoryID: entry.category?.id, title: entry.title, notes: entry.notes)
+    }
+
+    private func matchesDetails(categoryID: UUID?, title: String?, notes: String?) -> Bool {
+        if let category, categoryID != category { return false }
+        let needle = searchText
         if needle.isEmpty { return true }
-        let haystacks = [entry.title, entry.notes].compactMap { $0 } + entry.tagList.map(\.name)
+        let haystacks = [title, notes].compactMap { $0 }
         return haystacks.contains { $0.lowercased().contains(needle) }
     }
 }

@@ -22,7 +22,7 @@ struct DayGroupingTests {
     @discardableResult
     private func add(_ start: Date, _ end: Date, title: String? = nil) throws -> TimeEntry {
         try store.addEntry(
-            span: TimeSpan(start: start, end: end), category: work, title: title, tags: [], notes: nil,
+            span: TimeSpan(start: start, end: end), category: work, title: title, notes: nil,
             allowOverlap: true
         )
     }
@@ -113,7 +113,7 @@ struct DayGroupingTests {
 
     @Test func runningEntryUsesNowForTotal() throws {
         time.current = day(3).addingTimeInterval(9 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let now = day(3).addingTimeInterval(10.5 * 3600)
         let groups = DayGrouping.group([running], calendar: utc, now: now)
         #expect(groups.count == 1)
@@ -122,7 +122,7 @@ struct DayGroupingTests {
 
     @Test func totalOfDayWithRunningEntryGrowsWithNow() throws {
         time.current = day(3).addingTimeInterval(9 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let reloadedAt = day(3).addingTimeInterval(10 * 3600)
         let groups = DayGrouping.group([running], calendar: utc, now: reloadedAt)
         #expect(groups[0].total == 3600)
@@ -132,7 +132,7 @@ struct DayGroupingTests {
 
     @Test func totalNeverShrinksWhenNowIsEarlierThanGrouping() throws {
         time.current = day(3).addingTimeInterval(9 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let reloadedAt = day(3).addingTimeInterval(10 * 3600)
         let groups = DayGrouping.group([running], calendar: utc, now: reloadedAt)
         #expect(groups[0].liveTotal(at: reloadedAt.addingTimeInterval(-60)) == 3600)
@@ -148,7 +148,7 @@ struct DayGroupingTests {
     @Test func pastDayStaysFixedWhileRunningEntryGrowsToday() throws {
         let yesterday = try add(day(2).addingTimeInterval(9 * 3600), day(2).addingTimeInterval(10 * 3600))
         time.current = day(3).addingTimeInterval(9 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let reloadedAt = day(3).addingTimeInterval(10 * 3600)
         let groups = DayGrouping.group([yesterday, running], calendar: utc, now: reloadedAt)
         let later = reloadedAt.addingTimeInterval(300)
@@ -158,7 +158,7 @@ struct DayGroupingTests {
 
     @Test func overnightRunningEntryMakesOnlyTodayLive() throws {
         time.current = day(2).addingTimeInterval(23 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let reloadedAt = day(3).addingTimeInterval(3600)
         let groups = DayGrouping.group([running], calendar: utc, now: reloadedAt)
         let later = reloadedAt.addingTimeInterval(300)
@@ -170,7 +170,7 @@ struct DayGroupingTests {
 
     @Test func runningEntryStartingAfterNowDoesNotMakeGroupLive() throws {
         time.current = day(3).addingTimeInterval(11 * 3600)
-        let running = try store.startTimer(category: work, title: nil, tags: [])
+        let running = try store.startTimer(category: work, title: nil)
         let reloadedAt = day(3).addingTimeInterval(10 * 3600)
         let groups = DayGrouping.group([running], calendar: utc, now: reloadedAt)
         #expect(groups[0].isLive == false)

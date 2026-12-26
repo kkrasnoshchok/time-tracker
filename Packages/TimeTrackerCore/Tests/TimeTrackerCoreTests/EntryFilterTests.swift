@@ -17,16 +17,16 @@ struct EntryFilterTests {
         study = try store.addCategory(name: "Учёба", colorHex: "#30D158")
         meeting = try store.addEntry(
             span: TimeSpan(start: at(9), end: at(10)), category: work, title: "Созвон с клиентом",
-            tags: ["клиентX", "созвон"], notes: "обсудили бюджет"
+            notes: "обсудили бюджет"
         )
         reading = try store.addEntry(
             span: TimeSpan(start: at(14), end: at(15)), category: study, title: "Книга по Swift",
-            tags: ["swift"], notes: nil
+            notes: nil
         )
     }
 
     private func matches(_ filter: EntryFilter) -> [TimeEntry] {
-        [meeting, reading].filter { filter.matches($0) }
+        [meeting, reading].filter { filter.matches($0, now: time.current) }
     }
 
     @Test func defaultFilterMatchesEverything() {
@@ -37,16 +37,9 @@ struct EntryFilterTests {
         #expect(matches(EntryFilter(category: study.id)) == [reading])
     }
 
-    @Test func filterByTag() throws {
-        let tag = try #require(store.tags().first { $0.name == "созвон" })
-        #expect(matches(EntryFilter(tag: tag.id)) == [meeting])
-    }
-
-    @Test func textMatchesTitleNotesAndTagsIgnoringCase() {
-        #expect(matches(EntryFilter(text: "КЛИЕНТОМ")) == [meeting])
+    @Test func textMatchesTitleAndNotesIgnoringCase() {
         #expect(matches(EntryFilter(text: "бюджет")) == [meeting])
         #expect(matches(EntryFilter(text: "SWIFT")) == [reading])
-        #expect(matches(EntryFilter(text: "клиентx")) == [meeting])
         #expect(matches(EntryFilter(text: "нет такого")).isEmpty)
     }
 
@@ -54,9 +47,9 @@ struct EntryFilterTests {
         #expect(matches(EntryFilter(text: "   ")) == [meeting, reading])
     }
 
-    @Test func rangeUsesStartAndExcludesTheEnd() {
+    @Test func rangeUsesHalfOpenOverlap() {
         #expect(matches(EntryFilter(from: at(9), to: at(14))) == [meeting])
-        #expect(matches(EntryFilter(from: at(9, 1), to: at(15))) == [reading])
+        #expect(matches(EntryFilter(from: at(9, 1), to: at(15))) == [meeting, reading])
         #expect(matches(EntryFilter(from: at(15))).isEmpty)
     }
 

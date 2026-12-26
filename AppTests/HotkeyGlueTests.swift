@@ -92,7 +92,7 @@ struct HotkeyAssignmentTests {
 
         #expect(storage.values[palette.rawValue] == ctrlOptT)
         #expect(assignment.viewModel.shortcut(for: .palette) == ctrlOptT.keyCombo)
-        #expect(assignment.viewModel.error(for: .palette) == "Это сочетание уже занято: журнал.")
+        #expect(assignment.viewModel.error(for: .palette) == "This shortcut is already used by the journal.")
     }
 
     @Test func rollbackSetsTheOtherActionsShortcutAgainAfterwards() {
@@ -116,7 +116,7 @@ struct HotkeyAssignmentTests {
         #expect(storage.values[palette.rawValue] == ctrlOptK)
         #expect(storage.values[journal.rawValue] == ctrlOptJ)
         #expect(storage.writes.last?.name == journal.rawValue)
-        #expect(assignment.viewModel.error(for: .palette) == "Это сочетание уже занято: журнал.")
+        #expect(assignment.viewModel.error(for: .palette) == "This shortcut is already used by the journal.")
     }
 
     @Test func clearedShortcutCanBeAssignedLater() {
@@ -166,7 +166,7 @@ struct HotkeyLibraryTests {
         #expect(KeyboardShortcuts.getShortcut(for: nameB) == comboY)
         #expect(!CarbonProbe.isFree(comboX), "A's restored X is registered")
         #expect(!CarbonProbe.isFree(comboY), "B's Y must still be registered after the rollback")
-        #expect(assignment.viewModel.error(for: .palette) == "Это сочетание уже занято: журнал.")
+        #expect(assignment.viewModel.error(for: .palette) == "This shortcut is already used by the journal.")
     }
 
     /// Reset of A to a default that B holds behaves like a rejected duplicate.

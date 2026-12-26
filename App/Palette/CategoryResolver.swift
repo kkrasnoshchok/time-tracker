@@ -42,9 +42,13 @@ enum CategoryResolver {
     }
 
     /// The new `viewModel.input` after the field's text changed while a token is shown.
-    /// Deleting only the anchor (Backspace at the start) dissolves the token; any other edit keeps it.
+    /// Deleting only the anchor (Backspace at the start) dissolves the token. An edit that removed the anchor
+    /// together with other text (select all, then delete or type) replaces the whole line, chip included.
+    /// Any edit that keeps the anchor keeps the token.
     static func input(afterEditing text: String, split: Split) -> String {
-        if !text.contains(anchor), text == split.rest { return split.inputAfterBackspace }
+        if !text.contains(anchor) {
+            return text == split.rest ? split.inputAfterBackspace : text
+        }
         return split.prefix + text.replacingOccurrences(of: anchor, with: "")
     }
 
@@ -54,5 +58,25 @@ enum CategoryResolver {
     static func caretOffsetAfterDissolve(_ split: Split, among names: [String]) -> Int? {
         guard Self.split(split.inputAfterBackspace, among: names) == nil else { return nil }
         return split.prefix.dropLast().count
+    }
+
+    /// Whether ⌫ acts on the chip instead of the text: the caret sits before or right after the anchor,
+    /// or, with no known caret, there is no text after the chip. Lets the key handler arm and clear the chip
+    /// even when the field has nothing left to delete and swallows the key.
+    static func backspaceReachesChip(rest: String, caretOffset: Int?) -> Bool {
+        guard let caretOffset else { return rest.isEmpty }
+        return caretOffset <= 1
+    }
+
+    enum Backspace: Equatable {
+        /// First ⌫ at the field start: the chip gets a ring, nothing is deleted yet.
+        case arm
+        /// Second ⌫: the chip turns back into editable text.
+        case dissolve
+    }
+
+    /// Armed backspace (E03A-REQ-12), like a two-step confirm in a TS reducer.
+    static func backspace(armed: Bool) -> Backspace {
+        armed ? .dissolve : .arm
     }
 }

@@ -1,5 +1,10 @@
 included:
   - App
+  - AppTests/AppModelMenuBarTests.swift
+  - AppTests/EntryProblemTests.swift
+  - AppTests/MenuBarLabelTests.swift
+  - AppTests/PopoverTextTests.swift
+  - UITests
   - Packages/TimeTrackerCore/Sources
   - Packages/TimeTrackerCore/Tests
 excluded:
