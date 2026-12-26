@@ -13,7 +13,15 @@ In Settings, choose **Create backup…** to make a verified backup. To restore, 
 
 ## Rolling back to v1
 
-Quit v2. Save its support directory and export any time entered since upgrading as CSV. In a separate support directory, copy the pre-upgrade snapshot's `store.sqlite` by itself. Use a fresh directory so that no older WAL or SHM attaches to the restored file. Open it with the saved v1 build and verify the tag list, a tagged entry and the active timer. To use that copy as the personal v1 store, keep the current support directory under a separate name before putting the restored directory in its place. Entries made after the snapshot remain in the retained v2 store and CSV.
+Use an actual v1 build and a schema 1 snapshot from the migration, usually named `Snapshots/<UTC timestamp>-s1` with an optional uniqueness suffix. The app saved by the installer may already be a v2 build. A pre-install backup under `Backups` may also use schema 2.
+
+1. Export entries added since the snapshot as CSV if you need them, then quit Time Tracker v2.
+2. In `~/Library/Application Support`, rename the existing `TimeTracker` directory to a name that does not exist, such as `TimeTracker-v2-saved`. Keep the entire directory, including its `store.sqlite`, any `store.sqlite-wal` or `store.sqlite-shm`, and `Snapshots`.
+3. Create a new, empty `~/Library/Application Support/TimeTracker`. Copy only `store.sqlite` from the saved directory’s verified `Snapshots/<UTC timestamp>-s1` folder into it. Leave any WAL and SHM files in the saved directory. The snapshot is a standalone SQLite file.
+4. Launch the saved v1 build. It opens `~/Library/Application Support/TimeTracker/store.sqlite` by design. Verify the tag list, a tagged entry and the active timer.
+5. To return to the preserved v2 store, quit v1, rename its `TimeTracker` directory to another unused name, and rename `TimeTracker-v2-saved` back to `TimeTracker` before launching v2.
+
+If you set `TT_SUPPORT_DIR` when running the installer, point it to the directory containing the existing `store.sqlite`. For a first install without a database, leave the override unset.
 
 ## Personal week
 
