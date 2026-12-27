@@ -3,8 +3,8 @@ import TimeTrackerCore
 
 /// Pure text for a Journal row, kept out of the view so it can be tested.
 enum EntryRowText {
-    static let longNote = "долго"
-    static let untitled = "Без названия"
+    static let longNote = "long"
+    static let untitled = "Untitled"
 
     /// One VoiceOver sentence: title, category, duration, then «долго» and «идёт» when they apply.
     static func accessibilityLabel(
@@ -18,7 +18,7 @@ enum EntryRowText {
         if let category, !category.isEmpty { parts.append(category) }
         parts.append(DurationFormat.short(duration))
         if isLong { parts.append(longNote) }
-        if isRunning { parts.append("идёт") }
+        if isRunning { parts.append("running") }
         return parts.joined(separator: ", ")
     }
 }

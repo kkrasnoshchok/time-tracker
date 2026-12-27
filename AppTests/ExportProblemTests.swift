@@ -8,11 +8,11 @@ struct ExportProblemTests {
     }
 
     @Test func messageNamesTheExportAndTheReason() {
-        #expect(ExportProblem.message(DiskFull()) == "Не удалось экспортировать: диск заполнен")
+        #expect(ExportProblem.message(DiskFull()) == "Couldn't export: диск заполнен")
     }
 
     @Test func messageFallsBackToTheSystemDescription() {
         let error = NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "no access"])
-        #expect(ExportProblem.message(error) == "Не удалось экспортировать: no access")
+        #expect(ExportProblem.message(error) == "Couldn't export: no access")
     }
 }

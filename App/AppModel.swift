@@ -41,7 +41,17 @@ final class AppModel {
 
     var menuBarAccessibilityLabel: String {
         MenuBarLabel.accessibilityLabel(
-            category: running?.category?.name, elapsed: running == nil ? nil : elapsed)
+            category: running?.category?.name, elapsed: running == nil ? nil : elapsed, title: running?.title)
+    }
+
+    func resume(_ activity: ActivitySnapshot) {
+        perform {
+            guard let categoryID = activity.category?.id,
+                  let category = store.categories().first(where: { $0.id == categoryID && !$0.isArchived }) else {
+                throw StoreError.noCategory
+            }
+            try store.startTimer(category: category, title: activity.name)
+        }
     }
 
     func stopTimer() {

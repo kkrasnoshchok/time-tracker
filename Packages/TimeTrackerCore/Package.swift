@@ -9,7 +9,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "TimeTrackerCore"),
-        .testTarget(name: "TimeTrackerCoreTests", dependencies: ["TimeTrackerCore"])
+        .executableTarget(name: "TimeTrackerInstaller", dependencies: ["TimeTrackerCore"]),
+        .testTarget(
+            name: "TimeTrackerCoreTests",
+            dependencies: ["TimeTrackerCore"],
+            resources: [.copy("Fixtures")]
+        )
     ],
     swiftLanguageModes: [.v6]
 )

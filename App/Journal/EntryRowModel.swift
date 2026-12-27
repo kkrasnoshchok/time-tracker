@@ -11,19 +11,23 @@ struct EntryRowModel: Equatable {
     let isRunning: Bool
     let isLong: Bool
 
-    init(start: Date, end: Date?, title: String?, categoryName: String?, now: Date) {
-        self.start = start
+    init(
+        start: Date, end: Date?, title: String?, categoryName: String?, now: Date,
+        contribution: JournalDay.Row? = nil
+    ) {
+        self.start = contribution?.interval.lowerBound ?? start
         displayTitle = title ?? EntryRowText.untitled
         displayCategory = categoryName ?? ""
-        duration = (end ?? now).timeIntervalSince(start)
-        isRunning = end == nil
+        duration = contribution?.duration(at: now) ?? (end ?? now).timeIntervalSince(start)
+        isRunning = contribution?.isLive ?? (end == nil)
         isLong = LongEntry.isLong(start: start, end: end, now: now)
     }
 
-    init(entry: TimeEntry, now: Date) {
+    init(row: JournalDay.Row, now: Date) {
         self.init(
-            start: entry.start, end: entry.end, title: entry.title,
-            categoryName: entry.category?.name, now: now)
+            start: row.entry.start, end: row.entry.end, title: row.entry.title,
+            categoryName: row.entry.category?.name, now: now, contribution: row
+        )
     }
 
     var accessibilityLabel: String {

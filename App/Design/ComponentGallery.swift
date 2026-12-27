@@ -7,14 +7,12 @@ private struct StateRow: View {
 
     var body: some View {
         HStack(spacing: Space.x4) {
-            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: true, isPressed: false, isFocused: false),
+            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: true, isPressed: false),
                             label: Text("Normal"))
-            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: true, isPressed: true, isFocused: false),
+            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: true, isPressed: true),
                             label: Text("Pressed"))
-            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: false, isPressed: false, isFocused: false),
+            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: false, isPressed: false),
                             label: Text("Disabled"))
-            ButtonShellBody(kind: kind, appearance: .resolve(isEnabled: true, isPressed: false, isFocused: true),
-                            label: Text("Focused"))
         }
     }
 }
@@ -24,12 +22,12 @@ private struct StateRow: View {
 #Preview("Buttons and card") {
     VStack(alignment: .leading, spacing: Space.x6) {
         StateRow(kind: .primary)
-        StateRow(kind: .ghost)
+        StateRow(kind: .secondary)
         VStack(alignment: .leading, spacing: Space.x3) {
             Text("Card").typeRole(.bodyEmphasis).foregroundStyle(Color.textPrimary)
             HStack(spacing: Space.x2) {
                 Button("Save") {}.buttonStyle(.primary)
-                Button("Cancel") {}.buttonStyle(.ghost)
+                Button("Cancel") {}.buttonStyle(.secondary)
             }
         }
         .card()
@@ -41,7 +39,7 @@ private struct StateRow: View {
 /// Hosts a real `InputField` with its own state, since a preview needs a binding.
 private struct InputHost: View {
     @State var text: String
-    var body: some View { InputField("Что делаете?", text: $text) }
+    var body: some View { InputField("What are you working on?", text: $text) }
 }
 
 #Preview("Input, badge and error strip") {
@@ -49,9 +47,9 @@ private struct InputHost: View {
         InputHost(text: "")
         InputHost(text: "Design")
         InputFieldShell(isFocused: true, content: Text("Design (focused)"))
-        Badge("3 записи")
-        ErrorStrip("Не удалось сохранить запись")
-        ErrorStrip("Таймер уже запущен", action: (label: "Всё равно", handler: {}))
+        Badge("3 entries")
+        ErrorStrip("Couldn't save the entry.")
+        ErrorStrip("A timer is already running.", action: (label: "Anyway", handler: {}))
     }
     .frame(width: 360)
     .padding(Space.x6)

@@ -2,18 +2,9 @@ import SwiftUI
 
 /// Pure facts about a swatch, kept out of the view so tests can pin them.
 enum ToneSwatch {
-    /// Russian name read by VoiceOver and shown in the tooltip.
+    /// English slot name read by VoiceOver and shown in the tooltip (INV-15).
     static func displayName(_ tone: CategoryTone) -> String {
-        switch tone {
-        case .clay: "Глина"
-        case .ochre: "Охра"
-        case .moss: "Мох"
-        case .lagoon: "Лагуна"
-        case .slate: "Сланец"
-        case .plum: "Слива"
-        case .rose: "Роза"
-        case .taupe: "Тауп"
-        }
+        tone.displayName
     }
 
     /// A stored hex (even an old bright one) selects the tone it maps to.
@@ -22,11 +13,11 @@ enum ToneSwatch {
     }
 
     static func accessibilityName(_ tone: CategoryTone, isSelected: Bool) -> String {
-        isSelected ? "\(displayName(tone)), выбран" : displayName(tone)
+        isSelected ? "\(displayName(tone)), selected" : displayName(tone)
     }
 }
 
-/// Row of eight tone swatches. The chosen one is marked by a ring and a check,
+/// Row of eight tone swatches. The chosen one is marked by a ring and a center dot,
 /// so color is never the only carrier. Like a `<RadioGroup>` of colored buttons:
 /// `ForEach` over the tones is `tones.map(...)`, and `onSelect` is the
 /// `onChange` callback prop. The parent owns the value (a controlled component).
@@ -43,7 +34,7 @@ struct ToneSwatchPicker: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Цвет категории")
+        .accessibilityLabel("Category color")
     }
 
     private func swatch(_ tone: CategoryTone) -> some View {
@@ -52,16 +43,14 @@ struct ToneSwatchPicker: View {
             ZStack {
                 Circle().fill(ColorToken.category(tone).color)
                 if selected {
-                    Image(systemName: "checkmark")
-                        .typeRole(.micro)
-                        .foregroundStyle(Color.onActionPrimary)
+                    Circle().fill(Color.liveInk).frame(width: Space.x1, height: Space.x1)
                 }
             }
             .frame(width: Self.swatchSize - 8, height: Self.swatchSize - 8)
             .padding(4)
             .overlay {
                 if selected {
-                    Circle().strokeBorder(Color.textPrimary, lineWidth: 1.5)
+                    Circle().strokeBorder(Color.textPrimary, lineWidth: 2)
                 }
             }
             .contentShape(Circle())

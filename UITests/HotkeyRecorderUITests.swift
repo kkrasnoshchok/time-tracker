@@ -63,7 +63,7 @@ final class HotkeyRecorderUITests: XCTestCase {
         return app
     }
 
-    /// The first recorder in Settings is "Открыть палитру".
+    /// The first recorder in Settings is "Open palette".
     @MainActor
     private func paletteField(in app: XCUIApplication) -> XCUIElement {
         let field = app.searchFields.element(boundBy: 0)

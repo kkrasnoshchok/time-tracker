@@ -7,6 +7,8 @@ import TimeTrackerCore
 /// keeps its look on purpose; only its label, hint and error line use the design tokens.
 struct SettingsView: View {
     let store: TimeStore
+    @Binding var zoneIdentifier: String
+    @Binding var theme: AppTheme
     /// Last export failure; cleared by the next export attempt.
     @State private var exportProblem: String?
     /// Recorder glue: Core's duplicate rule plus rollback, kept out of the view (`HotkeyAssignment`).
@@ -14,34 +16,44 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            Text("Горячие клавиши")
+            Text("Hotkeys")
                 .typeRole(.title)
                 .foregroundStyle(Color.textPrimary)
             VStack(alignment: .leading, spacing: Space.x4) {
-                recorder("Открыть палитру", name: .togglePalette, action: .palette, resetTitle: "Сбросить на ⌃⌥T")
-                recorder("Открыть журнал", name: .openJournal, action: .journal, resetTitle: "Сбросить на ⌃⌥J")
-                Text("Нажмите в поле и введите новое сочетание. Крестик в поле убирает хоткей.")
+                recorder("Open palette", name: .togglePalette, action: .palette, resetTitle: "Reset to ⌃⌥T")
+                recorder("Open journal", name: .openJournal, action: .journal, resetTitle: "Reset to ⌃⌥J")
+                recorder("Add note", name: .openNote, action: .note, resetTitle: "Reset to ⌃⌥N")
+                Text("Click the field and press a new shortcut. The cross in the field removes the hotkey.")
                     .typeRole(.caption)
                     .foregroundStyle(Color.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            Text("Экспорт")
+            Picker("Appearance", selection: $theme) {
+                ForEach(AppTheme.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            Text("Reports")
+                .typeRole(.title)
+                .foregroundStyle(Color.textPrimary)
+            ReportTimeZonePicker(identifier: $zoneIdentifier)
+                .card()
+            Text("Export")
                 .typeRole(.title)
                 .foregroundStyle(Color.textPrimary)
             VStack(alignment: .leading, spacing: Space.x4) {
                 HStack(spacing: Space.x3) {
-                    Button("CSV…") { exportProblem = ExportActions.exportCSV(allRows()) }
-                        .buttonStyle(.ghost)
-                    Button("SQLite…") { exportProblem = ExportActions.exportSQLite(allRows()) }
-                        .buttonStyle(.ghost)
+                    Button("All entries CSV…") {
+                        exportProblem = ExportActions.exportCSV(allRows(), scope: "All entries")
+                    }
+                    .buttonStyle(.secondary)
                 }
-                Text("Все записи без фильтров.")
+                Text("All entries, no filters.")
                     .typeRole(.caption)
                     .foregroundStyle(Color.textSecondary)
                 if let exportProblem {
                     ErrorStrip(exportProblem)
                 }
+                StoreBackupControls()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
@@ -53,7 +65,7 @@ struct SettingsView: View {
 
     /// A fresh view model has no filter, so this exports every entry.
     private func allRows() -> [ExportRow] {
-        JournalViewModel(store: store).exportRows()
+        JournalViewModel(store: store, calendar: ReportTimeZone.calendar(for: zoneIdentifier)).exportRows()
     }
 
     /// `LabeledContent` is a label on the left and a control on the right in one row,
@@ -75,7 +87,7 @@ struct SettingsView: View {
                 ErrorStrip(error)
             }
             Button(resetTitle) { hotkeys.reset(action) }
-                .buttonStyle(.ghost)
+                .buttonStyle(.secondary)
         }
     }
 }

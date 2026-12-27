@@ -34,7 +34,7 @@ struct EntryRowModelTests {
     }
 
     @Test func missingTitleFallsBackToUntitled() {
-        #expect(model(now: 60, title: nil).displayTitle == "Без названия")
+        #expect(model(now: 60, title: nil).displayTitle == "Untitled")
         #expect(model(now: 60).displayTitle == "Отчёт")
     }
 
@@ -44,18 +44,18 @@ struct EntryRowModelTests {
 
     @Test func accessibilityLabelMatchesRowText() {
         let row = model(now: 9 * 3600)
-        #expect(row.accessibilityLabel == "Отчёт, Работа, 9 ч, долго, идёт")
+        #expect(row.accessibilityLabel == "Отчёт, Работа, 9 h, long, running")
     }
 
     @Test func labelUsesUntitledWhenTitleMissing() {
-        #expect(model(now: 60, title: nil).accessibilityLabel == "Без названия, Работа, 1 мин, идёт")
+        #expect(model(now: 60, title: nil).accessibilityLabel == "Untitled, Работа, 1 min, running")
     }
 
     @Test func labelOmitsCategoryWhenMissing() {
-        #expect(model(now: 60, category: nil).accessibilityLabel == "Отчёт, 1 мин, идёт")
+        #expect(model(now: 60, category: nil).accessibilityLabel == "Отчёт, 1 min, running")
     }
 
     @Test func labelOfFinishedShortEntryHasNoLongOrRunning() {
-        #expect(model(end: 5400, now: 99_999).accessibilityLabel == "Отчёт, Работа, 1 ч 30 мин")
+        #expect(model(end: 5400, now: 99_999).accessibilityLabel == "Отчёт, Работа, 1 h 30 min")
     }
 }

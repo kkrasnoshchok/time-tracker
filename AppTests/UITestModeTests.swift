@@ -18,5 +18,6 @@ struct UITestModeTests {
 
     @Test func unknownBundleIgnoresTheFlag() {
         #expect(!UITestMode.isActive(arguments: ["app", "-uiTesting"], bundleID: nil))
+        #expect(!UITestMode.isActive(arguments: ["app", "-uiTesting"], bundleID: "com.example.OtherApp"))
     }
 }

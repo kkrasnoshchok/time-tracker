@@ -6,8 +6,12 @@ set -euo pipefail
 THRESHOLD="${1:-90}"
 PACKAGE="$(cd "$(dirname "$0")/.." && pwd)/Packages/TimeTrackerCore"
 
-swift test --package-path "$PACKAGE" --enable-code-coverage > /dev/null
-REPORT="$(swift test --package-path "$PACKAGE" --show-codecov-path 2>/dev/null | tail -1)"
+SWIFT_TEST=(swift test --package-path "$PACKAGE" --jobs 2)
+if [[ -n "${TT_COVERAGE_SCRATCH_PATH:-}" ]]; then
+  SWIFT_TEST+=(--scratch-path "$TT_COVERAGE_SCRATCH_PATH")
+fi
+"${SWIFT_TEST[@]}" --enable-code-coverage > /dev/null
+REPORT="$("${SWIFT_TEST[@]}" --show-codecov-path 2>/dev/null | tail -1)"
 
 python3 - "$REPORT" "$THRESHOLD" <<'PY'
 import collections, json, sys

@@ -16,6 +16,7 @@ public struct KeyCombo: Equatable, Sendable {
 public enum HotkeyAction: CaseIterable, Sendable {
     case palette
     case journal
+    case note
 }
 
 /// Rules for assigning hotkeys: one shortcut cannot serve two actions.
@@ -26,8 +27,8 @@ public final class HotkeySettingsViewModel {
     private var shortcuts: [HotkeyAction: KeyCombo]
     private var errors: [HotkeyAction: String] = [:]
 
-    public init(palette: KeyCombo?, journal: KeyCombo?) {
-        shortcuts = [.palette: palette, .journal: journal].compactMapValues { $0 }
+    public init(palette: KeyCombo?, journal: KeyCombo?, note: KeyCombo? = nil) {
+        shortcuts = [.palette: palette, .journal: journal, .note: note].compactMapValues { $0 }
     }
 
     public func shortcut(for action: HotkeyAction) -> KeyCombo? { shortcuts[action] }
@@ -40,7 +41,7 @@ public final class HotkeySettingsViewModel {
     public func assign(_ combo: KeyCombo?, to action: HotkeyAction) -> Bool {
         errors[action] = nil
         if let combo, let other = HotkeyAction.allCases.first(where: { $0 != action && shortcuts[$0] == combo }) {
-            errors[action] = "Это сочетание уже занято: \(Self.name(of: other))."
+            errors[action] = "This shortcut is already used by the \(Self.name(of: other))."
             return false
         }
         shortcuts[action] = combo
@@ -49,8 +50,9 @@ public final class HotkeySettingsViewModel {
 
     private static func name(of action: HotkeyAction) -> String {
         switch action {
-        case .palette: "палитра"
-        case .journal: "журнал"
+        case .palette: "palette"
+        case .journal: "journal"
+        case .note: "note action"
         }
     }
 }

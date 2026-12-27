@@ -29,14 +29,17 @@ final class HotkeyAssignment {
     private let storage: any ShortcutStorage
 
     init(
-        names: [HotkeyAction: KeyboardShortcuts.Name] = [.palette: .togglePalette, .journal: .openJournal],
+        names: [HotkeyAction: KeyboardShortcuts.Name] = [
+            .palette: .togglePalette, .journal: .openJournal, .note: .openNote
+        ],
         storage: any ShortcutStorage = LibraryShortcutStorage()
     ) {
         self.names = names
         self.storage = storage
         viewModel = HotkeySettingsViewModel(
             palette: names[.palette].flatMap(storage.shortcut(for:))?.keyCombo,
-            journal: names[.journal].flatMap(storage.shortcut(for:))?.keyCombo
+            journal: names[.journal].flatMap(storage.shortcut(for:))?.keyCombo,
+            note: names[.note].flatMap(storage.shortcut(for:))?.keyCombo
         )
     }
 

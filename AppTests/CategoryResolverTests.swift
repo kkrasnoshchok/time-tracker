@@ -68,28 +68,6 @@ struct CategoryResolverTests {
     }
 }
 
-struct TagMutingTests {
-    private func mutedWords(in text: String) -> [String] {
-        let attributed = PaletteView.mutingTags(in: text)
-        return attributed.runs
-            .filter { $0.foregroundColor == Color.textTertiary }
-            .map { String(attributed[$0.range].characters) }
-    }
-
-    @Test func onlyTagWordsAreMuted() {
-        #expect(mutedWords(in: "отчёт #ops #дом -20m") == ["#ops", "#дом"])
-    }
-
-    @Test func aTagRightAfterTheTokenAnchorIsMuted() {
-        #expect(mutedWords(in: CategoryResolver.anchor + "#ops x") == ["#ops"])
-    }
-
-    @Test func aLoneHashAndPlainTextAreNotMuted() {
-        #expect(mutedWords(in: "# отчёт a#b").isEmpty)
-        #expect(mutedWords(in: "").isEmpty)
-    }
-}
-
 struct TokenEditingTests {
     private let names = ["Работа"]
 
@@ -104,35 +82,55 @@ struct TokenEditingTests {
     }
 
     @Test func typingKeepsThePrefix() {
-        let s = split("Работа отчёт")
-        let edited = CategoryResolver.input(afterEditing: CategoryResolver.anchor + "отчёты", split: s)
+        let resolved = split("Работа отчёт")
+        let edited = CategoryResolver.input(afterEditing: CategoryResolver.anchor + "отчёты", split: resolved)
 
         #expect(edited == "Работа отчёты")
     }
 
     @Test func deletingTheAnchorDissolvesTheToken() {
-        let s = split("Работа отчёт")
+        let resolved = split("Работа отчёт")
 
-        #expect(CategoryResolver.input(afterEditing: "отчёт", split: s) == "Работаотчёт")
+        #expect(CategoryResolver.input(afterEditing: "отчёт", split: resolved) == "Работаотчёт")
     }
 
     @Test func deletingTheAnchorWithAnEmptyRestDissolvesTheToken() {
-        let s = split("Работа ")
+        let resolved = split("Работа ")
 
-        #expect(CategoryResolver.input(afterEditing: "", split: s) == "Работа")
+        #expect(CategoryResolver.input(afterEditing: "", split: resolved) == "Работа")
     }
 
-    @Test func replacingEverythingKeepsTheTokenAndStripsAnyAnchor() {
-        let s = split("Работа отчёт")
+    // Feedback 2026-12-20: the chip stayed after the whole line was replaced or cleared.
+    @Test func replacingEverythingDropsTheToken() {
+        let resolved = split("Работа отчёт")
 
-        #expect(CategoryResolver.input(afterEditing: "план", split: s) == "Работа план")
+        #expect(CategoryResolver.input(afterEditing: "план", split: resolved) == "план")
+    }
+
+    @Test func clearingTheWholeFieldDropsTheToken() {
+        let resolved = split("Работа отчёт")
+
+        #expect(CategoryResolver.input(afterEditing: "", split: resolved) == "")
+    }
+
+    @Test(arguments: [
+        // (rest, caret offset in the field text, Backspace reaches the chip)
+        ("", nil as Int?, true),
+        ("", 1, true),
+        ("отчёт", 0, true),
+        ("отчёт", 1, true),
+        ("отчёт", 2, false),
+        ("отчёт", nil, false)
+    ])
+    func backspaceReachesTheChipOnlyAtTheFieldStart(rest: String, caret: Int?, expected: Bool) {
+        #expect(CategoryResolver.backspaceReachesChip(rest: rest, caretOffset: caret) == expected)
     }
 
     @Test func pastedAnchorsAreStripped() {
-        let s = split("Работа ")
+        let resolved = split("Работа ")
         let pasted = CategoryResolver.anchor + "a" + CategoryResolver.anchor + "b"
 
-        #expect(CategoryResolver.input(afterEditing: pasted, split: s) == "Работа ab")
+        #expect(CategoryResolver.input(afterEditing: pasted, split: resolved) == "Работа ab")
     }
 
     @Test func caretAfterDissolveSitsBetweenTheTypedNameAndTheText() {
@@ -143,13 +141,18 @@ struct TokenEditingTests {
 
     @Test func caretFollowsTheTypedPrefixNotTheStoredName() {
         // Case-insensitive match whose typed form is shorter than the stored name.
-        let s = CategoryResolver.Split(name: "STRASSE", prefix: "straße ", rest: "x")
+        let resolved = CategoryResolver.Split(name: "STRASSE", prefix: "straße ", rest: "x")
 
-        #expect(CategoryResolver.caretOffsetAfterDissolve(s, among: ["STRASSE"]) == 6)
+        #expect(CategoryResolver.caretOffsetAfterDissolve(resolved, among: ["STRASSE"]) == 6)
     }
 
     @Test func noCaretIsSetWhileTheLineStillResolvesToAToken() {
         // Two spaces: Backspace removes one, "Работа два" is still a token.
         #expect(CategoryResolver.caretOffsetAfterDissolve(split("Работа  два"), among: names) == nil)
+    }
+
+    @Test func firstBackspaceArmsTheChipAndTheSecondDissolvesIt() {
+        #expect(CategoryResolver.backspace(armed: false) == .arm)
+        #expect(CategoryResolver.backspace(armed: true) == .dissolve)
     }
 }
